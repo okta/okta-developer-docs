@@ -1,0 +1,479 @@
+---
+title: Secure a Snowflake Cortex AI agent
+excerpt: Learn how to add Okta authentication to a Snowflake Cortex AI agent
+layout: Guides
+---
+<ApiLifecycle access="ie" />
+
+This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then runs a Snowflake Cortex AI agent through the Snowflake REST API. Unlike most other platforms, Snowflake validates the Okta access token itself. Your wrapper sends that token to Snowflake, Snowflake maps it to a Snowflake user and role, and the Cortex AI agent runs with that user's grants.
+
+The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Snowflake-specific code and configuration that consumes it.
+
+<span style="color: #c0392b;">**TODO:** Confirm the guide title and slug. Snowflake's product name is Cortex Agents, and the guide currently uses "Snowflake Cortex AI agent" and `ai-agent-secure-snowflake-cortex`. The slug is a permanent URL. Also confirm whether the guide should also cover Snowflake Intelligence, which is a separate surface that this guide doesn't address.</span>
+
+> **Note**: To enable AI agent token exchange, you must first subscribe to Okta for AI Agents. Contact your Okta account team to enable the feature.
+
+---
+
+#### Learning outcomes
+
+* Understand what a registered AI agent must do to authenticate as a signed-in user with Okta.
+* Add a token exchange module to your AI agent.
+* Configure Snowflake to trust Okta access tokens with an External OAuth security integration.
+* Run a Snowflake Cortex AI agent as the signed-in user with the Okta access token.
+* Verify and test the end-to-end flow with a real Okta ID token.
+
+#### What you need
+
+* An [Identity Engine](/docs/concepts/oie-intro/) org with the Okta for AI Agents feature enabled
+* A Snowflake account where you can use the `ACCOUNTADMIN` role, and a Snowflake user whose login name matches the Okta user's login
+* A Snowflake Cortex AI agent that you can call. See [Set up Snowflake for the AI agent](#set-up-snowflake-for-the-ai-agent).
+* A Snowflake Cortex AI agent identity registered in Okta. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta).
+* [Python](https://www.python.org/) 3.10 or later
+
+---
+
+## Overview
+
+An AI agent has no inherent knowledge of an Okta user. To let it act for a specific user without sharing long-lived credentials, the AI agent exchanges the user's identity for a short-lived, narrowly scoped access token, and then uses that token to call protected resources.
+
+The integration has two parts:
+
+* Okta authentication. The AI agent performs a two-step token exchange:
+  1. Exchange the user's `id_token` for an Identity Assertion JWT authorization grant (ID-JAG) at the org authorization server.
+  1. Exchange the ID-JAG for a scoped `access_token` at a custom authorization server.
+
+  This logic is identical for any AI agent. You add it once as a reusable module. See [Add Okta authentication to your AI agent](#add-okta-authentication-to-your-ai-agent).
+
+* Platform integration (Snowflake-specific). Snowflake hosts no customer code for Cortex AI agents, so the token exchange runs in your wrapper. Your wrapper sends the Okta access token to the Snowflake REST API as the credential. Snowflake's External OAuth integration validates the token's issuer, signing keys, and audience, maps its `sub` claim to a Snowflake user, and takes the session role from a `session:role:` scope. See [Integrate the token exchange with Snowflake](#integrate-the-token-exchange-with-snowflake).
+
+<!-- TODO: Replace this text-based diagram with an image.
+
+```text
+User
+  { "prompt": "...", "id_token": "<okta_id_token>" }
+    |
+    v
+Okta authentication (token_exchange.py)
+  Step 1: id_token  ->  ID-JAG        (Org AS:    /oauth2/v1/token)
+  Step 2: ID-JAG    ->  access_token  (Custom AS: /oauth2/{custom-as-id}/v1/token)
+          scp = xaa:read session:role:XAA_AGENT_ROLE, sub = user, cid = AI agent
+    |
+    v
+Platform integration (Snowflake: main_snowflake.py)
+  Step 3: (optional) ask Snowflake who it thinks the caller is
+          (SQL API: /api/v2/statements)
+  Step 4: run the Cortex AI agent
+          (/api/v2/databases/{db}/schemas/{schema}/agents/{name}:run)
+          Authorization: Bearer <Okta access_token>
+    |
+    v
+Snowflake External OAuth: validate iss, JWKS, aud, then map sub to a user
+    |
+    v
+Cortex AI agent answer
+```-->
+
+> **Note:** The Okta `access_token` is the only credential that Snowflake sees. Your wrapper holds no Snowflake secret. The `sub` claim identifies the user, the `cid` claim identifies the AI agent, and the `session:role:` scope sets the Snowflake role. If either token exchange step fails, your wrapper doesn't call Snowflake.
+
+For the conceptual background on AI agent token exchange, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/).
+
+### Token types
+
+Several tokens are in play. Don't confuse them.
+
+| Token | Travels | Issued by | Used for |
+| --- | --- | --- | --- |
+| Okta `id_token` | Your app's sign-in session | Okta | The input to the token exchange, and the source of the user's display name |
+| ID-JAG | Your wrapper to Okta only | Okta org authorization server | An intermediate token that expires after 300 seconds |
+| Okta `access_token` | Your wrapper to Snowflake | Okta custom authorization server | The only credential that Snowflake sees. It identifies the user, the AI agent, and the role. |
+
+## Before you begin
+
+The token exchange depends on Okta objects that you configure once per org. Confirm that the following are in place before you add any integration code. For detailed steps, see [Set up imported AI agent token exchange](/docs/guides/ai-agent-third-party-token-exchange/).
+
+* An OIDC web app integration that signs users in and issues the `id_token` that your AI agent exchanges. Use the Authorization Code grant type and the `openid profile email` scopes. The `id_token` must have an `aud` claim equal to this app's client ID.
+* A custom authorization server. Use the built-in `default` server or create one.
+* A custom scope on the custom authorization server, such as `xaa:read`.
+* A Snowflake role scope on the custom authorization server, such as `session:role:XAA_AGENT_ROLE`. See [Add the Snowflake role scope in Okta](#add-the-snowflake-role-scope-in-okta).
+* A Snowflake Cortex AI agent identity registered in Okta that uses `private_key_jwt` client authentication, with its public key (JWK) registered. Link the OIDC web app, set the custom authorization server, include both scopes, and activate the AI agent. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta).
+
+  > **Note:** Okta doesn't retain the AI agent's private key. Store it in a secrets manager when you generate it, because Okta shows it only once.
+
+* An access policy rule on the custom authorization server that enables the JWT bearer grant type (`urn:ietf:params:oauth:grant-type:jwt-bearer`), adds the AI agent as an allowed client, and includes the audience, both scopes, and a user or group condition.
+
+### Register your AI agent in Okta
+
+Okta can discover Snowflake Cortex AI agents and import them as AI agent identities. Import and token exchange are independent. Importing an AI agent doesn't configure it for token exchange, and a caller that runs the token exchange doesn't need to import anything. Both paths end with an AI agent identity under **Directory** > **AI Agents**.
+
+<span style="color: #c0392b;">**TODO:** Import procedure for Snowflake. Engineering's notes describe the import from the shipping provider, but no one has run a real Okta import. Confirm the following before this guide describes import: the Snowflake OAuth security integration statement (`CREATE SECURITY INTEGRATION ... TYPE = OAUTH`) and the Admin Console steps for the client ID and secret, the app instance that supplies the Snowflake account (the notes say the OIN Snowflake app's `subDomain` custom property), how `DATABASE.SCHEMA` scoping is configured, and the Admin Console labels. Also confirm how a customer gets `snowflake` into the `ai.agents.import.eligible.app.names` org property, because it isn't in the default set, and the deployment stage.</span>
+
+After the AI agent exists in Okta, register it and set up its identity:
+
+1. In the Admin Console, go to **Directory** > **AI Agents**, select the AI agent, and then register it. If you imported the AI agent, importing doesn't create its credentials, so you must register and activate it.
+1. On the **User access** tab, click **Allow user access**, and then link the OIDC web app that signs users in. Either create a new OIDC app linked to this AI agent, or select your existing OIDC app. Click **Save**.
+
+   > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
+
+1. On the **Client registration** tab, click **Configure** next to **Public/private key**, select **Okta** to manage your public/private key, click **Add public key**, and then click **Generate new key**. Copy the private key and store it in a secrets manager, because Okta shows it only once. Click **Done**.
+1. Copy the **Client ID**, which starts with `wlp`, and the public key's **Key ID**. You need them for `AGENT_CLIENT_ID` and `AGENT_KEY_ID`, respectively.
+1. On the **Resource connections** tab, click **Add resource connection**. For **Resource type**, select **Authorization server**, and then select your custom authorization server. Under **Scopes**, select **Only allow**, enter your custom scope, for example, `xaa:read`, and then click **Add**. You add the Snowflake role scope here after you create it in [Add the Snowflake role scope in Okta](#add-the-snowflake-role-scope-in-okta).
+1. Click **Actions** > **Activate**, and then click **Confirm**.
+
+> **Note:** If you create the OIDC app from the AI agent's **User access** tab, the app shares the AI agent's client ID. In that case, the OIDC client ID and `AGENT_CLIENT_ID` are the same `wlp` value. If you select an existing OIDC app, the two values differ, and the `id_token` `aud` claim holds the OIDC app's client ID.
+>
+> Don't use the **Machine access** tab. It wires the AI agent as a resource that other callers invoke, which isn't what this guide does.
+
+### Add the Snowflake role scope in Okta
+
+Snowflake sets the session role from a scope named `session:role:<ROLE>`. Use the Snowflake role that you create in [Create the role and user](#create-the-role-and-user), for example, `XAA_AGENT_ROLE`. Add the scope in three places:
+
+1. In the Admin Console, go to **Security** > **API** > **Authorization Servers**, select your custom authorization server, and then open the **Scopes** tab. Click **Add Scope**, and enter `session:role:XAA_AGENT_ROLE`. Enter it exactly as written, because it's case-sensitive. The scope doesn't need consent, and it isn't a default scope.
+1. On the **Access Policies** tab, edit the rule that covers your AI agent, and add the scope next to `xaa:read` under **Scopes requested**.
+1. Go to **Directory** > **AI Agents**, select your AI agent, and open the **Resource connections** tab. Edit the **default** connection, and add the scope to **Only allow**, or select **Allow all**.
+
+> **Important:** Don't skip step 3. Without it, step 1 of the token exchange fails with `invalid_scope: The following scopes are not allowed for this request: [session:role:XAA_AGENT_ROLE]`, even though the scope exists on the authorization server.
+
+The issuer stays `https://{yourOktaDomain}/oauth2/default` and the audience stays `api://default`. No other Okta change is needed.
+
+<span style="color: #c0392b;">**TODO:** Confirm the Admin Console labels in this section on a current org. The steps come from the engineering notes, and the scope was added through the Admin Console in the PoC org.</span>
+
+## Collect your configuration values
+
+Your FastAPI app reads these values as environment variables. The token exchange module uses the first group. The second group is specific to Snowflake.
+
+<AiAgentOktaConfigValues/>
+
+Set `OKTA_SCOPE` to both scopes, separated by a space, for example, `xaa:read session:role:XAA_AGENT_ROLE`.
+
+**Snowflake values (used by the platform integration):**
+
+| Environment variable | Description | Where to find it |
+| --- | --- | --- |
+| `SNOWFLAKE_ACCOUNT_URL` | The full URL of your Snowflake account, for example, `https://myorg-myaccount.snowflakecomputing.com` | The Snowflake account URL in Snowsight |
+| `SNOWFLAKE_ROLE` | The role that the AI agent runs with, for example, `XAA_AGENT_ROLE`. It must match the `session:role:` scope. | See [Create the role and user](#create-the-role-and-user) |
+| `SNOWFLAKE_WAREHOUSE` | The warehouse for the SQL API check, for example, `XAA_WH` | See [Create the role and user](#create-the-role-and-user) |
+| `CORTEX_AGENT_DATABASE` | The database that holds the Cortex AI agent, for example, `XAA_DB` | See [Create the Cortex AI agent](#create-the-cortex-ai-agent) |
+| `CORTEX_AGENT_SCHEMA` | The schema that holds the Cortex AI agent, for example, `AGENTS` | See [Create the Cortex AI agent](#create-the-cortex-ai-agent) |
+| `CORTEX_AGENT_NAME` | The name of the Cortex AI agent, for example, `GREETER` | See [Create the Cortex AI agent](#create-the-cortex-ai-agent) |
+
+## Set up Snowflake for the AI agent
+
+Run the following SQL as `ACCOUNTADMIN` in a Snowsight worksheet. The names are examples. The Snowflake user's login name must be the Okta user's login, because Snowflake matches it to the access token's `sub` claim.
+
+### Create the security integration
+
+An External OAuth security integration tells Snowflake to trust access tokens from your Okta custom authorization server. Replace `<okta-org>` with your Okta domain.
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE OR REPLACE SECURITY INTEGRATION okta_xaa
+  TYPE = EXTERNAL_OAUTH
+  ENABLED = TRUE
+  EXTERNAL_OAUTH_TYPE = OKTA
+  EXTERNAL_OAUTH_ISSUER = 'https://<okta-org>/oauth2/default'
+  EXTERNAL_OAUTH_JWS_KEYS_URL = 'https://<okta-org>/oauth2/default/v1/keys'
+  EXTERNAL_OAUTH_AUDIENCE_LIST = ('api://default')
+  EXTERNAL_OAUTH_TOKEN_USER_MAPPING_CLAIM = 'sub'
+  EXTERNAL_OAUTH_SNOWFLAKE_USER_MAPPING_ATTRIBUTE = 'login_name';
+```
+
+Snowflake treats these parameters as case-sensitive, so copy the issuer and URLs exactly. Set the audience to the token's `aud` claim, which is `api://default` for the default authorization server. Don't use the account URL that Snowflake's own Okta guide uses.
+
+### Create the role and user
+
+Snowflake blocks `ACCOUNTADMIN` and `SECURITYADMIN` for External OAuth by default, so create a dedicated role.
+
+```sql
+CREATE ROLE IF NOT EXISTS XAA_AGENT_ROLE;
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER TO ROLE XAA_AGENT_ROLE;
+
+CREATE USER IF NOT EXISTS XAA_TEST_USER
+  LOGIN_NAME = '<okta login, for example user@example.com>'
+  DEFAULT_ROLE = XAA_AGENT_ROLE;
+GRANT ROLE XAA_AGENT_ROLE TO USER XAA_TEST_USER;
+
+CREATE WAREHOUSE IF NOT EXISTS XAA_WH
+  WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;
+GRANT USAGE ON WAREHOUSE XAA_WH TO ROLE XAA_AGENT_ROLE;
+```
+
+The warehouse is for the optional SQL API check in this guide. It's also required by any Cortex AI agent tool that uses a warehouse.
+
+### Create the Cortex AI agent
+
+Create a database, a schema, and a Cortex AI agent that greets the signed-in user. The AI agent needs no tools for this test.
+
+```sql
+CREATE DATABASE IF NOT EXISTS XAA_DB;
+CREATE SCHEMA IF NOT EXISTS XAA_DB.AGENTS;
+GRANT USAGE ON DATABASE XAA_DB TO ROLE XAA_AGENT_ROLE;
+GRANT USAGE ON SCHEMA XAA_DB.AGENTS TO ROLE XAA_AGENT_ROLE;
+
+CREATE OR REPLACE AGENT XAA_DB.AGENTS.GREETER
+  COMMENT = 'Okta token exchange test AI agent'
+  FROM SPECIFICATION
+  $$
+  models:
+    orchestration: auto
+  instructions:
+    response: "The message says who the signed-in user is. Reply with exactly one sentence: Hello <name>, Snowflake received your request through Okta."
+  $$;
+GRANT USAGE ON AGENT XAA_DB.AGENTS.GREETER TO ROLE XAA_AGENT_ROLE;
+```
+
+A real Cortex AI agent adds tools such as Cortex Analyst and Cortex Search. The caller's role then needs access to their semantic views, search services, and warehouses. This is where per-user delegation pays off, because the AI agent can reach only what the signed-in user's role can reach.
+
+<span style="color: #c0392b;">**TODO:** Confirm the Snowsight navigation for creating a Cortex AI agent without SQL (the notes say **AI & ML** > **Agents**), and whether the `CREATE AGENT` specification syntax is current for your Snowflake release.</span>
+
+## Add Okta authentication to your AI agent
+
+The `token_exchange.py` module that you create here has no dependency on Snowflake.
+
+<AiAgentTokenExchangeModule/>
+
+## Integrate the token exchange with Snowflake
+
+This section is specific to Snowflake. Here you send the Okta access token to Snowflake, run the Cortex AI agent, and wire the result into your FastAPI app alongside the token exchange from the previous section.
+
+### Add the FastAPI and Snowflake dependencies
+
+Add these to the same `requirements.txt`, alongside the token exchange dependencies:
+
+```text
+fastapi>=0.110.0
+uvicorn>=0.29.0
+httpx>=0.27.0
+python-dotenv>=1.0.0
+```
+
+Install the complete set of dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Project structure
+
+```text
+okta-snowflake-agent/
+├── main_snowflake.py # FastAPI entry point: token exchange + Cortex AI agent call
+├── token_exchange.py # Okta token exchange module
+├── requirements.txt
+└── .env              # Secrets (gitignored)
+```
+
+### Create your environment file
+
+Create a `.env` file with both the Okta values and the Snowflake values that you collected in [Collect your configuration values](#collect-your-configuration-values).
+
+### Send the Okta access token to Snowflake
+
+Every Snowflake REST call uses the same three headers. The `X-Snowflake-Authorization-Token-Type: OAUTH` header tells Snowflake that the bearer value is an External OAuth token.
+
+```python
+import os
+import httpx
+
+SNOWFLAKE_ACCOUNT_URL = os.environ["SNOWFLAKE_ACCOUNT_URL"]
+SNOWFLAKE_ROLE = os.environ["SNOWFLAKE_ROLE"]
+SNOWFLAKE_WAREHOUSE = os.environ["SNOWFLAKE_WAREHOUSE"]
+CORTEX_AGENT_DATABASE = os.environ["CORTEX_AGENT_DATABASE"]
+CORTEX_AGENT_SCHEMA = os.environ["CORTEX_AGENT_SCHEMA"]
+CORTEX_AGENT_NAME = os.environ["CORTEX_AGENT_NAME"]
+
+
+def snowflake_headers(access_token: str) -> dict:
+    return {
+        "Authorization": f"Bearer {access_token}",
+        "X-Snowflake-Authorization-Token-Type": "OAUTH",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+```
+
+### Confirm the Snowflake user (optional)
+
+Use the SQL API to ask Snowflake who it thinks the caller is. This proves that Snowflake accepted the Okta token and mapped it to a user and role.
+
+```python
+def snowflake_whoami(access_token: str) -> list:
+    resp = httpx.post(
+        f"{SNOWFLAKE_ACCOUNT_URL}/api/v2/statements",
+        headers=snowflake_headers(access_token),
+        json={
+            "statement": "SELECT CURRENT_USER() AS u, CURRENT_ROLE() AS r",
+            "warehouse": SNOWFLAKE_WAREHOUSE,
+            "role": SNOWFLAKE_ROLE,
+            "timeout": 60,
+        },
+    )
+    resp.raise_for_status()
+    return resp.json()["data"]  # for example, [["XAA_TEST_USER", "XAA_AGENT_ROLE"]]
+```
+
+### Run the Cortex AI agent
+
+The message text carries the signed-in user's verified name and email from the `id_token`. This is a display convenience only. Snowflake's authorization comes from the access token, not from the message.
+
+```python
+def run_cortex_agent(access_token: str, prompt: str, user_claims: dict) -> str:
+    text = (
+        f"The signed-in user is {user_claims.get('name')} ({user_claims.get('email')}), "
+        f"verified by Okta. {prompt}"
+    )
+    headers = snowflake_headers(access_token)
+    headers["X-Snowflake-Role"] = SNOWFLAKE_ROLE
+    resp = httpx.post(
+        f"{SNOWFLAKE_ACCOUNT_URL}/api/v2/databases/{CORTEX_AGENT_DATABASE}"
+        f"/schemas/{CORTEX_AGENT_SCHEMA}/agents/{CORTEX_AGENT_NAME}:run",
+        headers=headers,
+        json={
+            "messages": [{"role": "user", "content": [{"type": "text", "text": text}]}],
+            "stream": False,
+        },
+        timeout=120,
+    )
+    resp.raise_for_status()
+    content = resp.json().get("content", [])
+    return " ".join(item["text"] for item in content if item.get("type") == "text")
+```
+
+With `"stream": False` and `Accept: application/json`, the response is one JSON object, and the answer is in the `content` items with `type` set to `text`. If you omit `stream`, the default is `true` and Snowflake returns server-sent events instead.
+
+<span style="color: #c0392b;">**TODO:** Engineering ran this sequence as a private probe script (2026-10-26), not this guide's Python. Confirm with a live run that the response fields that the code reads (`data` from the SQL API and `content[].text` from the run call) match.</span>
+
+## Wire it into the FastAPI entry point
+
+In your app's entry point, call the two token exchange functions in order, decode the user's display claims from the `id_token`, and then call Snowflake with the access token. The following example `main_snowflake.py` imports the reusable token exchange module and adds only the Snowflake-specific wiring:
+
+```python
+import jwt
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from token_exchange import get_id_jag, get_access_token
+# snowflake_whoami and run_cortex_agent from the previous steps
+
+app = FastAPI()
+
+
+class InvokeRequest(BaseModel):
+    id_token: str
+    prompt: str
+
+
+@app.post("/invoke")
+def invoke(request: InvokeRequest) -> dict:
+    # Okta authentication. If either step fails, the exception stops the request
+    # before your wrapper calls Snowflake.
+    id_jag = get_id_jag(request.id_token)
+    access_token = get_access_token(id_jag)
+
+    # The org authorization server already validated the id_token in step 1.
+    # Decoding it here only reads display claims to name the user in the message.
+    # It isn't used to make an authorization decision.
+    user_claims = jwt.decode(request.id_token, options={"verify_signature": False})
+
+    # Platform integration (Snowflake)
+    snowflake_user = snowflake_whoami(access_token)
+    answer = run_cortex_agent(access_token, request.prompt, user_claims)
+
+    return {
+        "ok": True,
+        "snowflake_user": snowflake_user,
+        "answer": answer,
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+```
+
+> **Note:** Exchange the token on each request instead of caching it. The ID-JAG is valid for only five minutes, and steps 1 and 2 are one retryable unit. If step 2 fails, repeat both steps from the `id_token`, because the ID-JAG may have expired.
+
+<span style="color: #c0392b;">**TODO:** Engineering flagged an open security item. This wrapper accepts an `id_token` in the request body. The exchange proves that the token is valid, not that it came from the caller's own sign-in session, so a stolen `id_token` can be replayed until it expires. Decide with engineering whether this guide adds checks for the `aud`, `exp`, and `nonce` claims and binds the token to the session, or documents this as a prerequisite before production use.</span>
+
+## Verify the configuration
+
+<AiAgentVerifyConfiguration/>
+
+## Obtain a test ID token
+
+<AiAgentObtainTestIdToken/>
+
+## Run an end-to-end invocation
+
+Start the entry point locally:
+
+```bash
+python3 main_snowflake.py
+```
+
+In another terminal, send a request with your test ID token. This confirms the full `id_token`, ID-JAG, `access_token`, and Snowflake round trip:
+
+```bash
+curl -s -X POST http://localhost:8000/invoke \
+  -H "Content-Type: application/json" \
+  -d "{\"id_token\": \"$ID_TOKEN\", \"prompt\": \"Greet me by name in one sentence.\"}"
+```
+
+A successful response shows the Snowflake user and role that Snowflake mapped from the access token, and the Cortex AI agent's answer:
+
+```json
+{
+  "ok": true,
+  "snowflake_user": [["XAA_TEST_USER", "XAA_AGENT_ROLE"]],
+  "answer": "Hello Jessie Smith, Snowflake received your request through Okta."
+}
+```
+
+This confirms three things:
+
+* **Okta:** The final access token has the user as `sub`, the AI agent as `cid`, and the Snowflake role scope in `scp`.
+* **Snowflake:** With nothing but that token, Snowflake resolved the session to `XAA_TEST_USER` with the role `XAA_AGENT_ROLE`.
+* **Cortex AI agent:** The AI agent ran as that user and greeted them by their Okta name.
+
+<span style="color: #c0392b;">**TODO:** This sample response is illustrative. Engineering's verified run (2026-10-26) returned "Hello Arvinth Raj KK, Snowflake received your request through Okta." and the user and role pair, but it used a private probe script, not this guide's code. Replace the sample with a live run of the code above. Also confirm that the SQL API statement appears in Snowsight query history under the mapped user, which the notes say wasn't captured.</span>
+
+## Troubleshoot your integration
+
+The following errors are specific to the Snowflake integration:
+
+| Error | Root cause | Fix |
+| --- | --- | --- |
+| Okta step 1 fails with `invalid_scope: The following scopes are not allowed for this request: [session:role:...]` | The scope isn't in the AI agent's resource connection allow list. Adding it to the authorization server and the access policy rule isn't enough. | On the AI agent's **Resource connections** tab, edit the **default** connection and add the scope to **Only allow**. See [Add the Snowflake role scope in Okta](#add-the-snowflake-role-scope-in-okta). |
+| Snowflake returns `401` or `invalid OAuth access token` | The issuer, JWKS URL, or audience in the security integration doesn't match the token | Set `EXTERNAL_OAUTH_ISSUER` to the token's `iss` claim and `EXTERNAL_OAUTH_AUDIENCE_LIST` to its `aud` claim (`api://default`). Parameters are case-sensitive. |
+| Snowflake accepts the token but can't find the user | No Snowflake user has a `login_name` equal to the token's `sub` claim | Set `LOGIN_NAME` on the Snowflake user to the Okta login |
+| Wrong role, or role errors | The token has no `session:role:<ROLE>` scope, or the role isn't granted to the user | Add the scope, and run `GRANT ROLE ... TO USER ...` |
+| You can't use `ACCOUNTADMIN` or `SECURITYADMIN` | Snowflake blocks these roles for External OAuth by default | Use a dedicated role |
+| The AI agent call returns `403` or the object doesn't exist | The role lacks `SNOWFLAKE.CORTEX_AGENT_USER`, or lacks `USAGE` on the AI agent, database, or schema | Run the grants in [Set up Snowflake for the AI agent](#set-up-snowflake-for-the-ai-agent) |
+| The response is a stream, not JSON | `stream` defaults to `true` | Send `"stream": false` and `Accept: application/json` |
+| `scopes_supported` in the authorization server metadata doesn't list `session:role:...` | The metadata omits custom scopes | No action needed. The scope still works. |
+
+<span style="color: #c0392b;">**TODO:** Confirm these Snowflake errors against Snowflake's behavior, and add the exact error strings that a live run returns. The rows come from engineering's notes.</span>
+
+The following errors come from the Okta token exchange and are covered in [Set up imported AI agent token exchange: Troubleshooting](/docs/guides/ai-agent-third-party-token-exchange/main/#troubleshooting):
+
+* `invalid_scope: openid not allowed`
+* `invalid_client: JWKSet not configured`
+* `invalid_client: kid is invalid`
+* `access_denied: no_matching_policy`
+* `Only service apps can use client_credentials`
+
+## Next steps
+
+Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/) and the Okta for AI Agents documentation on governing access to AI agents.
+
+To let a caller use several Snowflake roles, add one `session:role:` scope for each role, or use the `EXTERNAL_OAUTH_ANY_ROLE_MODE` parameter with the `session:role-any` scope. To create Snowflake users automatically from Okta, see the SCIM provisioning in Okta's Snowflake app integration.
+
+## See also
+
+* [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/)
+* [Set up imported AI agent token exchange](/docs/guides/ai-agent-third-party-token-exchange/)
+* [Snowflake Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
+* [Configure Okta for External OAuth](https://docs.snowflake.com/en/user-guide/oauth-okta)
+* [Run a Cortex Agent (REST API)](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run)
