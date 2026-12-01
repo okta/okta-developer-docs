@@ -47,7 +47,7 @@ Make sure that your firewall allows the agent server to reach Okta. See [Allowli
 1. In the **Okta On-prem SCIM Agent** section, click **Download Latest**.
 1. Copy the agent RPM file to a folder on the Linux server, such as `/installers`.
 1. Download the [SAP Java Connector](https://support.sap.com/en/product/connectors/jco.html) for Linux.
-1. Extract the SDK, and copy `libsapjco3.so` and `sapjco3.jar` to a folder on the server, such as `/installers/sap`.
+1. Extract the SDK, and copy `libsapjco3.so` and `sapjco3.jar` to `/opt/OktaOnPremSCIMAgent/userlib`.
 
 ## Collect SAP details
 
