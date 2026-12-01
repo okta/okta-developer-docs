@@ -42,7 +42,7 @@ If you only use the Admin Console, you don't need to do anything. The Admin Cons
 V2 offers these benefits:
 
 - **Fewer round trips:** Most write operations return the result instead of `202 Accepted`. You no longer poll an operation after you create, update, delete, activate, or deactivate an object. Your client tracks less state, and the Operations APIs have fewer operation types.
-- **Simpler responses:** V2 drops `_links` from individual objects, and lists return plain URL strings. Use the `links` query parameter to request only the links that you need. Page through lists with the `Link` response header.
+- **Simpler responses:** V2 drops `_links` from individual objects, and a GET all request returns plain URL strings. Use the `links` query parameter to request only the links that you need. Page through lists with the `Link` response header.
 - **One model for connections:** One Resource Connections collection replaces the separate connection APIs for agents, Model Context Protocol (MCP) servers, and Agent Gateways. Reverse lookups and potential connections use `search`.
 - **Cleaner requests:** V2 removes deprecated properties, such as `appId`. Use the Delegation Links API instead. V2 groups related request properties together, and you link authorization servers by `orn`. Filtering and sorting providers are part of the base API.
 - **Asynchronous only where needed:** Long-running work, such as provider import and staging or MCP server discovery, stays asynchronous. Everything else returns immediately.
@@ -66,7 +66,7 @@ Use this table to find the API that you call. Select the link in the last column
 | Virtual MCP Server Registrations (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. Writes are synchronous. `_links` removed from individual objects. | [Virtual MCP Server Registrations](#virtual-mcp-server-registrations-agent-gateways) |
 | Virtual MCP Servers (Resource Server) (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. `_links` removed from individual objects. Read-only: authorization server add and remove calls removed. | [Virtual MCP Servers](#virtual-mcp-servers-agent-gateways) |
 | AI Agent Credentials | Available | Link format changed. `_links` returned on `GET` only when you pass the new `links` query parameter. The client secrets list returns `data`. | [AI Agent Credentials](#ai-agent-credentials) |
-| Delegation Links | Available | `_links` removed from individual objects. `to.authorizationServerOrn` removed from create requests. New `ID_TOKEN` links can't be created. | [Delegation Links](#delegation-links) |
+| Delegation Links | Available | `_links` removed from individual objects. `to.authorizationServerOrn` removed from create requests. You can't create new `ID_TOKEN` links. | [Delegation Links](#delegation-links) |
 | AI Agent Providers | Available | `_links` removed. `configuration` references a client authentication settings object instead of holding OAuth credentials. Filtering and sorting are part of the base API. | [AI Agent Providers](#ai-agent-providers) |
 | AI Agent Schema | Available | `_links` removed from the response. | [AI Agent Schema](#ai-agent-schema) |
 | **MCP, API, and Agent-to-agent (A2A) servers** | | | |
@@ -75,7 +75,7 @@ Use this table to find the API that you call. Select the link in the last column
 | MCP Server Capabilities | Available | Discovery request properties moved under `credential`. `CLIENT_AUTH_SETTINGS` renamed `BROKERED_CONSENT`. `_links` removed from individual objects. Discovery is asynchronous. | [MCP Server Capabilities](#mcp-server-capabilities) |
 | API Server Registration | Available | Writes are synchronous. `_links` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [API Server Registration](#api-server-registration) |
 | Agent-to-Agent Server Registrations | Available | `_links` removed. Authorization servers are linked by `orn`. Authorization server writes are synchronous. | [Agent-to-Agent Server Registrations](#agent-to-agent-server-registrations) |
-| Client Authentication Settings | Available | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. New `client_credentials` grant type. | [Client Authentication Settings](#client-authentication-settings) |
+| Client Authentication Settings | Available | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. New `client_credentials` grant type. (??is this right??) | [Client Authentication Settings](#client-authentication-settings) |
 | Token Request Settings | Available | Same operations and bodies. Only the version in the path changes. | [Token Request Settings](#token-request-settings) |
 | **Connections** | | | |
 | AI Agent Connections, MCP Server Connections, and Virtual MCP Connections | Available | Consolidated into one Resource Connections collection. The actor moves into the body. `connectionType` splits into `protocolType` and `resourceType`. | [Resource Connections](#resource-connections) |
@@ -87,7 +87,7 @@ Use this table to find the API that you call. Select the link in the last column
 
 ## AI Agent Registration
 
-For the V2 calls, see the [AI Agent Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentregistrationv2).
+For the V2 calls, see the [AI Agent Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentregistrationv2).
 
 The endpoints and operations are the same in V1 and V2. The request and response bodies and the response codes differ.
 
@@ -107,7 +107,7 @@ In V2, the result is in the response:
 
 V2 removes these properties from the agent response and from create, update, and patch requests:
 
-- `appId`: Use the Delegation Links API instead.
+- `appId`: Use the [Delegation Links API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinks) instead.
 - `externalId`
 - `platform`
 
@@ -117,7 +117,7 @@ V1 `_links` are objects with an `href`. V2 `_links` are plain URL strings, and `
 
 V2 adds a `links` query parameter to the list and retrieve operations. Set it to `ALL`, or name `providers`, `resourceServer`, or `delegationLinks`, to choose which links the response includes.
 
-The V2 spec documents a `Link` response header on the list operation. It has `self` and `next` links, and `next` is present only when there is another page. Use the header or `_links.next` to page through the list.
+The V2 spec documents a `Link` response header on the list operation. It has `self` and `next` links, and `next` is present only when there's another page. Use the header or `_links.next` to page through the list.
 
 ### What to change
 
@@ -241,7 +241,7 @@ When you update an agent with `PATCH`, you can no longer set or remove `appId`. 
 
 ## Virtual MCP Server Registrations (Agent Gateways)
 
-For the V2 calls, see the [Agent Gateway Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentgatewayregistrationv2).
+For the V2 calls, see the [Agent Gateway Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentgatewayregistrationv2).
 
 V2 renames virtual MCP servers to Agent Gateways. The operations are the same, but the path and the path parameter change.
 
@@ -314,7 +314,7 @@ The V1 response is `202 Accepted` with no body, and a `Location` header that poi
 }
 ```
 
-The V2 response is `201 Created` with the Agent Gateway in the body. There are no `_links`:
+The V2 response is `201 Created` with the Agent Gateway in the body. There are no `_links`: (??do we really need this example?? won't the text suffice?)
 
 ```json
 {
@@ -360,7 +360,7 @@ On a list, the V2 `_links` are plain URL strings:
 
 ## Virtual MCP Servers (Agent Gateways)
 
-For the V2 calls, see the [Agent Gateway Server API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/agentgatewayserverresource).
+For the V2 calls, see the [Agent Gateway Server API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/agentgatewayserverresource).
 
 V2 renames virtual MCP servers to Agent Gateways. The resource server API changes the path, removes `_links`, and drops the authorization server write calls.
 
@@ -421,7 +421,7 @@ This example retrieves a virtual MCP server. The V1 response from `GET /resource
 }
 ```
 
-The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4gH5iJ6k` has no `_links`:
+The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4gH5iJ6k` has no `_links`: (??do we really need this example?? won't the text suffice?)
 
 ```json
 {
@@ -555,7 +555,7 @@ The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4g
 
 ## AI Agent Credentials
 
-For the V2 calls, see the [Agent Credentials API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentpublickeyv2).
+For the V2 calls, see the [Agent Credentials API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentpublickeyv2).
 
 The endpoints, operations, request bodies, scopes, and response codes are the same in V1 and V2. This applies to JSON Web Keys (JWKs), client secrets, public key mode, and the JSON Web Key Set (JWKS) URI. The `_links` format, the list response shape, and a new `links` query parameter differ.
 
@@ -699,7 +699,7 @@ Delegation Links was already synchronous in V1, so you don't poll for results in
 Make these changes:
 
 - Stop sending `to.authorizationServerOrn` in create requests.
-- Stop creating `ID_TOKEN` links. Use `ACCESS_TOKEN`, or `SAML_ASSERTION` for SAML apps. Existing `ID_TOKEN` links are still returned on reads.
+- Stop creating `ID_TOKEN` links. Use `ACCESS_TOKEN` or `SAML_ASSERTION` for SAML apps. Okta still returns existing `ID_TOKEN` links on reads.
 - Update code that reads `_links` on single delegation links or on lists.
 
 ### Examples
@@ -741,7 +741,7 @@ The V1 response includes `_links.self` as an object with an `href`:
 }
 ```
 
-The V2 response doesn't include `_links`:
+The V2 response doesn't include `_links`: (??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -858,7 +858,7 @@ This V1 response includes `_links.self`:
 }
 ```
 
-This V2 response has the same attributes and no `_links`:
+This V2 response has the same attributes and no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -881,7 +881,7 @@ This V2 response has the same attributes and no `_links`:
 
 ### Filters and sort order
 
-The list call, `GET /workload-principals/api/v2/ai-agent-providers`, takes these query parameters.
+The `GET /workload-principals/api/v2/ai-agent-providers` list request takes these query parameters:
 
 | Parameter | V1 | V2 |
 | --- | --- | --- |
@@ -896,7 +896,7 @@ The `search` value needs URL encoding. For example, this V2 call lists active Sa
 GET /workload-principals/api/v2/ai-agent-providers?search=sourceName%20eq%20%22salesforce%22%20and%20status%20eq%20%22ACTIVE%22&orderBy=lastImportedDate&sortOrder=desc&limit=20
 ```
 
-Both versions return a `Link` response header with `self` and `next` links. `next` is present only when there is another page.
+Both versions return a `Link` response header with `self` and `next` links. `next` is present only when there's another page.
 
 ### What to change
 
@@ -935,7 +935,7 @@ This example retrieves a provider. The V1 response from `GET /workload-principal
 }
 ```
 
-The V2 response from `GET /workload-principals/api/v2/ai-agent-providers/aip-1a2b3c4d` has the same properties and no `_links`:
+The V2 response from `GET /workload-principals/api/v2/ai-agent-providers/aip-1a2b3c4d` has the same properties and no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -1054,13 +1054,14 @@ The V2 request to `POST /workload-principals/api/v2/ai-agent-providers` for the 
 }
 ```
 
-Both versions return `201 Created` with the provider. The V1 response has `_links.self`, and the V2 response doesn't. The V2 response returns the property as `configuration.clientAuthId`, with `platforms` set to `SALESFORCE_AGENTFORCE`. Requests that send `client_auth_id` still work.
+Both versions return `201 Created` with the provider. The V1 response has `_links.self`, and the V2 response doesn't.
+The V2 response returns the property as `configuration.clientAuthId`, with `platforms` set to `SALESFORCE_AGENTFORCE`. Requests that send `client_auth_id` still work.
 
 ---
 
 ## AI Agent Schema
 
-For the V2 call, see the [AI Agent Schema API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentschemav2).
+For the V2 call, see the [AI Agent Schema API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentschemav2).
 
 The endpoints and response codes are the same. V2 removes `_links` from the schema response. The property definitions are the same.
 
@@ -1068,7 +1069,7 @@ The endpoints and response codes are the same. V2 removes `_links` from the sche
 
 ## Authorization servers for resource servers
 
-For the V2 calls that create external authorization servers, see the [External Authorization Servers API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/externalauthorizationserver).
+For the V2 calls that create external authorization servers, see the [External Authorization Servers API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/externalauthorizationserver).
 
 MCP server, API server, and A2A server registrations share the same changes to how you add authorization servers. This section describes those changes once.
 
@@ -1137,7 +1138,7 @@ To change the endpoints or the `subjectMappingExpression` of an external authori
 
 ## MCP Server Registrations
 
-For the V2 calls, see the [MCP Server Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistrationv2).
+For the V2 calls, see the [MCP Server Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistrationv2).
 
 The endpoints and operations are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/mcp-servers` becomes `/resource-servers/api/v2/mcp-servers`. The request and response bodies, the response codes, and how you add authorization servers differ.
 
@@ -1149,7 +1150,7 @@ In V2, the result is in the response. Only two calls stay asynchronous.
 | --- | --- | --- |
 | Register server (`POST`), `MANUAL` or `OIN` | `202`, no body | `201` with the server |
 | Register server (`POST`), `DISCOVERABLE` | `202`, no body | `202` with a `Location` header to poll |
-| Update server (`PATCH`) | `202`, or `204` for an empty body | `200` with the server |
+| Update server (`PATCH`) | `202` or `204` for an empty body | `200` with the server |
 | Update server (`PATCH`) that changes `resourceUrl` | `202`, no body | `202` with a `Location` header to poll |
 | Delete server (`DELETE`) | `202`, no body | `204` |
 | Activate or deactivate server | `202`, no body | `200` with the server |
@@ -1397,7 +1398,8 @@ The V2 response is `201 Created` with a link object. The link object embeds the 
 }
 ```
 
-To update the link in V2, send a merge patch to `PATCH /resource-servers/api/v2/mcp-servers/{mcpServerId}/authorization-servers/{authorizationServerId}`. This request enables the STS protocol and changes the tenant. The omitted `identityAssertion.enabled` property is unchanged:
+To update the link in V2, send a merge patch to `PATCH /resource-servers/api/v2/mcp-servers/{mcpServerId}/authorization-servers/{authorizationServerId}`.
+This request enables the STS protocol and changes the tenant. The omitted `identityAssertion.enabled` property is unchanged:
 
 ```json
 {
@@ -1416,7 +1418,7 @@ To update the link in V2, send a merge patch to `PATCH /resource-servers/api/v2/
 
 ## MCP Server OAuth Client and Credentials
 
-For the V2 calls, see the [MCP Server OAuth Client API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpserverclientregistrationv2) and the [MCP Server Credentials API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpservercredentialsv2).
+For the V2 calls, see the [MCP Server OAuth Client API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpserverclientregistrationv2) and the [MCP Server Credentials API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpservercredentialsv2).
 
 An MCP server can act as an OAuth client to a downstream resource. These calls create the OAuth client identity of the MCP server. They also manage the JSON Web Keys (JWKs) that Okta uses to verify its `private_key_jwt` client assertions.
 
@@ -1485,7 +1487,7 @@ This example adds a key to an MCP server. The V1 request can include `status`:
 }
 ```
 
-The V2 request is the same without `status`:
+The V2 request is the same without `status`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -1521,7 +1523,7 @@ The V1 response includes `_links` for the actions that the current status allows
 }
 ```
 
-The V2 response has the same properties and no `_links`:
+The V2 response has the same properties and no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -1585,13 +1587,15 @@ In V1, read the same identity from the `oauthClient` property of the MCP server.
 
 For the V2 calls, see the [MCP Server Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistrationv2).
 
-The endpoints and response codes are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/mcp-servers/{mcpServerId}/metadata/discover` becomes `/resource-servers/api/v2/mcp-servers/{mcpServerId}/metadata/discover`. The same applies to the `metadata/discovery` and `tools` endpoints.
+The endpoints and response codes are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/mcp-servers/{mcpServerId}/metadata/discover` becomes `/resource-servers/api/v2/mcp-servers/{mcpServerId}/metadata/discover`.
+The same applies to the `metadata/discovery` and `tools` endpoints.
 
 The request body for starting discovery changes, and V2 removes `_links` from individual objects.
 
 ### Asynchronous discovery
 
-Starting discovery stays asynchronous in V2. The call returns `202 Accepted` with a `Location` header, and you poll the Resource Server Operations API for the result. In V2, the `Location` header points to `/resource-servers/api/v2/operations/{operationId}`.
+Starting discovery stays asynchronous in V2. The call returns `202 Accepted` with a `Location` header, and you poll the Resource Server Operations API for the result.
+In V2, the `Location` header points to `/resource-servers/api/v2/operations/{operationId}`.
 
 ### Consent required
 
@@ -1709,7 +1713,7 @@ This example retrieves a discovery. The V1 response from `GET /resource-servers/
 }
 ```
 
-The V2 response from `GET /resource-servers/api/v2/mcp-servers/ems8nUa7p0g4zrZbs2f4/metadata/discovery/emd1a2b3c4d5e6f7g8h9` has no `_links`:
+The V2 response from `GET /resource-servers/api/v2/mcp-servers/ems8nUa7p0g4zrZbs2f4/metadata/discovery/emd1a2b3c4d5e6f7g8h9` has no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -1824,7 +1828,7 @@ The `search` parameter is required on the tools list in both versions. In V2, it
 
 ## API Server Registration
 
-For the V2 calls, see the [API Server Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/apiserverregistrationv2).
+For the V2 calls, see the [API Server Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/apiserverregistrationv2).
 
 The endpoints and operations are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/api-servers` becomes `/resource-servers/api/v2/api-servers`.
 
@@ -1926,7 +1930,7 @@ The V2 request to `POST /resource-servers/api/v2/api-servers` puts `displayName`
 }
 ```
 
-The V2 response is `201 Created` with the server. The response has no `_links`:
+The V2 response is `201 Created` with the server. The response has no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -1964,7 +1968,7 @@ To add an authorization server in V1, you send the issuer and endpoints to `POST
 }
 ```
 
-In V2, you link the external authorization server that you created. The request to `POST /resource-servers/api/v2/api-servers/{apiServerId}/authorization-servers` is:
+In V2, you link the external authorization server that you created. The following is an example request to `POST /resource-servers/api/v2/api-servers/{apiServerId}/authorization-servers`:
 
 ```json
 {
@@ -2059,7 +2063,7 @@ To clear the tenant ID, send `"tenantId": null`. The response then has `"identit
 
 ## Agent-to-Agent Server Registrations
 
-For the V2 calls, see the [A2A Server Registration API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/a2aserverregistrationv2).
+For the V2 calls, see the [A2A Server Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/a2aserverregistrationv2).
 
 The endpoints and operations are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/a2a-servers` becomes `/resource-servers/api/v2/a2a-servers`. This API lists and retrieves A2A servers and manages their authorization servers.
 
@@ -2068,7 +2072,8 @@ V2 makes these changes:
 - Removes `_links` from the A2A server. The V1 `self`, `ai-agent`, and `authorization-servers` links are gone.
 - Returns `_links` on lists as plain URL strings, with no `parent` link, and documents a `Link` header for pagination.
 
-The changes in [Authorization servers for resource servers](#authorization-servers-for-resource-servers) apply, including the response codes and the link object. The add request changes from `{ "type": "OKTA", "orn": "..." }` to `{ "orn": "..." }`.
+The changes in [Authorization servers for resource servers](#authorization-servers-for-resource-servers) apply, including the response codes and the link object.
+The add request changes from `{ "type": "OKTA", "orn": "..." }` to `{ "orn": "..." }`.
 
 ### What to change
 
@@ -2104,7 +2109,7 @@ This V1 A2A server from `GET /resource-servers/api/v1/a2a-servers/wlpx9jQ16k9V8I
 }
 ```
 
-The V2 A2A server has no `_links`:
+The V2 A2A server has no `_links`:(??Do we really need an example for this??would the wording suffice?)
 
 ```json
 {
@@ -2163,7 +2168,7 @@ The V2 response is `201 Created` with a link object:
 
 ## Client Authentication Settings
 
-For the V2 calls, see the [Client Authentication Settings API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserverclientauthsettingsv2).
+For the V2 calls, see the [Client Authentication Settings API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserverclientauthsettingsv2).
 
 The endpoints, operations, and scopes are the same in V1 and V2. V2 restructures the payload so that all OAuth client fields are under one `oauthClientConfiguration` object.
 
@@ -2365,28 +2370,27 @@ Send the V2 request to `POST /resource-servers/api/v2/client-auth-settings`:
 
 Both versions return `201` with the settings, in the same shape as the previous responses. Use the Okta Resource Name (ORN) of the settings in your [STS connection to the Okta MCP Server](#connect-to-the-okta-mcp-server).
 
-
 <!-- TODO: The success path of DCR is unverified: what the COMPLETED operation looks like, and whether its resource is the new settings. That needs an authorization server with a working registration endpoint (owner: Susan). TODO: Test the authorizationServerConfiguration and additionalRequestParameters properties, which need an API server resource or an eligible app (owner: Susan). -->
 
 ---
 
 ## Token Request Settings
 
-Token request settings tell Okta where to get an access token when it discovers the tools of an MCP server. They name the Okta authorization server and the scopes to request. Use them when an Okta authorization server protects the MCP server and Okta has no client registration there. If Okta holds a client registration, use [Client Authentication Settings](#client-authentication-settings) instead.
+Token request settings tell Okta where to get an access token when it discovers an MCP server's tools. They name the Okta authorization server and the scopes to request. Use them when an Okta authorization server protects the MCP server, and Okta has no client registration there. If Okta holds a client registration, use [Client Authentication Settings](#client-authentication-settings) instead.
 
-The endpoints, operations, request bodies, response bodies, scopes, and response codes are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/token-request-settings` becomes `/resource-servers/api/v2/token-request-settings`. For the details, see the [Token Request Settings API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceservertokenrequestsettingsv2).
+The endpoints, operations, request bodies, response bodies, scopes, and response codes are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/token-request-settings` becomes `/resource-servers/api/v2/token-request-settings`. For the details, see the [Token Request Settings API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceservertokenrequestsettingsv2).
 
-An MCP server can have several settings for the same authorization server, for example with different scope sets.
+An MCP server can have several settings for the same authorization server, for example, with different scope sets.
 
 ### Use with MCP server discovery
 
-When an Okta authorization server protects the MCP server, you start discovery with `credential.tokenRequestSettingsOrn` instead of the old `authorizationServerOrn` and `scopes` properties. The settings supply both values. For details, see [MCP Server Capabilities](#mcp-server-capabilities).
+When an Okta authorization server protects the MCP server, you start discovery with `credential.tokenRequestSettingsOrn` instead of the `authorizationServerOrn` and `scopes` properties. The settings supply both values. For details, see [MCP Server Capabilities](#mcp-server-capabilities).
 
 The discovery response returns `credential.tokenRequestSettingsId`. To list the discoveries or tools that came from one settings object, search with `credential.tokenRequestSettingsId eq "{tokenRequestSettingsId}"`.
 
 ### What to change
 
-- Replace `/resource-servers/api/v1/token-request-settings` with `/resource-servers/api/v2/token-request-settings` in your calls.
+Replace `/resource-servers/api/v1/token-request-settings` with `/resource-servers/api/v2/token-request-settings` in your calls.
 
 ### Examples
 
@@ -2448,7 +2452,7 @@ GET /resource-servers/api/v2/token-request-settings?search=resourceOrn%20eq%20%2
 
 ## Resource Connections
 
-For the V2 calls, see the [Resource Connections API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/resourceconnectionsv2).
+For the V2 calls, see the [Resource Connections API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/resourceconnectionsv2).
 
 V2 consolidates the AI Agent Connections, MCP Server Connections, Virtual MCP Connections, Managed Connections, and Potential Connections APIs into the Resource Connections API.
 
@@ -2518,9 +2522,9 @@ Okta links the org authorization server when you register the Okta MCP Server fr
 
 The Okta MCP Server registers with `identityAssertion.enabled` set to `false`, so it supports STS only. Turn identity assertion on before you create an identity assertion connection. Otherwise the request fails with a `400` error. To turn it on, send a merge patch to the authorization server link.
 
-Scopes must be among the Okta MCP Server's `scopesSupported`, or the request returns `400`.
+Scopes must be among the Okta MCP Server's `scopesSupported` or the request returns `400`.
 
-The V1 request to `POST /workload-principals/api/v1/ai-agents/wlpkhjm0jnDp8RrUu0g4/connections`:
+The following is an example of a V1 request to `POST /workload-principals/api/v1/ai-agents/wlpkhjm0jnDp8RrUu0g4/connections`:
 
 ```json
 {
@@ -2623,8 +2627,8 @@ For an `STS` access token connection, `protocol.credential` is an object with `c
 | --- | --- | --- |
 | `id` and `orn` | Present | Present and unchanged. Existing connection IDs and ORNs carry over between V1 and V2. |
 | `actor` | Not in the body | `actor` with `wlpId`, `wlpType`, and `displayName` |
-| `authorizationServer` | `orn`, `name`, `issuerUrl`, `logo`, and `_links` | `orn`, `displayName`, and `issuerUrl`. `name` is renamed `displayName`. `logo` and `_links` are removed. |
-| App instance | `appInstance.orn` or `app` with `orn`, `name`, `logo`, and `_links` | `resource.appInstance` with `orn`, `displayName`, and `logo`. Read-only, on `API_SERVER` and `SERVICE_ACCOUNT` resources. |
+| `authorizationServer` | `orn`, `name`, `issuerUrl`, `logo`, and `_links` | `orn`, `displayName` and `issuerUrl`. `name` is renamed `displayName`. `logo` and `_links` are removed. |
+| App instance | `appInstance.orn` or `app` with `orn`, `name`, `logo`, and `_links` | `resource.appInstance` with `orn`, `displayName`, and `logo`. Read-only on `API_SERVER` and `SERVICE_ACCOUNT` resources. |
 | Vaulted secret | `secret` with `orn`, `name`, `description`, `path`, and `_links` | `resource` with `resourceType`, `orn`, `displayName`, `description`, and `location`. `name` becomes `displayName`, and `path` becomes `location`. |
 | Service account | `serviceAccount` with `orn`, `name`, and `_links` | `resource` with `resourceType`, `orn`, `displayName`, and `appInstance` |
 | A2A or MCP server | `resource` with `orn` and `name` | `resource` with `resourceType`, `orn`, `displayName`, and `location` |
@@ -2650,7 +2654,7 @@ An update still uses JSON Merge Patch on `PATCH /connections/{connectionId}`. Th
 | --- | --- | --- |
 | Create | `201`. A duplicate connection returns `400`. | `201`. A duplicate connection returns `409`. An unknown `actor.wlpId` returns `400`, not `404`. An `MCP_SERVER` actor that isn't active returns `404`. |
 | Retrieve, update | `200` | `200` |
-| Delete | `204` | `204`. Only an `INACTIVE` connection can be deleted. An `ACTIVE` connection returns `409`. |
+| Delete | `204` | `204`. Youc an only delete an `INACTIVE` connection. An `ACTIVE` connection returns `409`. |
 | Activate, deactivate | `200` | `200`. Activate follows the create rules for the actor. An unsupported combination returns `400`, and an inactive `MCP_SERVER` actor returns `404`. |
 
 ### Scopes
@@ -2694,14 +2698,14 @@ V1 answers one question: which targets of one `connectionType` exist. V2 answers
 | Type | `connectionType eq "{type}"` | `protocol.protocolType` and `resource.resourceType`. Combine them with an anchor to narrow the results to one type. |
 | Actor | `actorId` is optional. It only adds `clientIdAtResource` to app instance rows. | `actor.wlpId eq "{wlpId}"` runs a forward query. An unknown `wlpId` returns `400`. |
 | Reverse query | Not available | `resource.orn eq "{orn}"` returns one row for each actor and protocol. Okta lists a row only when the resource is set up for that protocol. An unknown ORN returns `400`. |
-| App instance | `appInstanceOrn eq "{orn}"`, for `STS_SERVICE_ACCOUNT` only | `resource.appInstance.orn eq "{orn}"`, for `API_SERVER` and `SERVICE_ACCOUNT` rows |
-| STS access token type | `resourceType eq "APP_INSTANCE"`, `"MCP_SERVER"`, or `"API_SERVER"` | `resource.resourceType eq "API_SERVER"` or `"MCP_SERVER"`, with `protocol.protocolType eq "STS"`. There is no `APP_INSTANCE` type. |
-| `match` | Fuzzy substring of 3 to 50 characters on the typed list | The same length rule applies to every query. On forward and app instance queries, it matches the resource name. On reverse queries, it matches the actor's display name. |
+| App instance | `appInstanceOrn eq "{orn}"` for `STS_SERVICE_ACCOUNT` only | `resource.appInstance.orn eq "{orn}"` for `API_SERVER` and `SERVICE_ACCOUNT` rows |
+| STS access token type | `resourceType eq "APP_INSTANCE"`, `"MCP_SERVER"`, or `"API_SERVER"` | `resource.resourceType eq "API_SERVER"` or `"MCP_SERVER"`, with `protocol.protocolType eq "STS"`. There's no `APP_INSTANCE` type. |
+| `match` | Fuzzy substring of three to 50 characters on the typed list | The same length rule applies to every query. On forward and app instance queries, it matches the resource name. On reverse queries, it matches the actor's display name. |
 | `after`, `limit` | `limit` defaults to 20, with a maximum of 200. | Same |
 
 In V2, the client authentication settings of an app instance come back as an `API_SERVER` row. The row has `resource.appInstance` set.
 
-V2 requires `search`, and the expression must include `actor.wlpId`, `resource.orn`, or `resource.appInstance.orn`. Without one of them, the request returns `400`. Add `protocol.protocolType` and `resource.resourceType` to narrow the results to one type.
+V2 requires `search` and the expression must include `actor.wlpId`, `resource.orn`, or `resource.appInstance.orn`. Without one of these, the request returns `400`. Add `protocol.protocolType` and `resource.resourceType` to narrow the results to one type.
 
 You can combine `resource.orn` with `resource.appInstance.orn`. Okta returns the candidates of the resource only if the resource belongs to the app instance. Otherwise, the page is empty.
 
@@ -2718,7 +2722,8 @@ V2 also returns `400` for these `search` values:
 
 #### Query mapping
 
-Use this table to convert a V1 `filter`. V2 requires an anchor, so most V2 examples anchor on an actor. A V1 call without `actorId` listed the candidates of one type for every actor. V2 has no equivalent, so make one call for each actor.
+Use this table to convert a V1 `filter`. V2 requires an anchor, so most V2 examples anchor on an actor.
+A V1 call without `actorId` listed the candidates of one type for every actor. V2 has no equivalent, so make one call for each actor.
 
 | V1 `filter` | V2 `search` |
 | --- | --- |
@@ -2735,22 +2740,23 @@ Use this table to convert a V1 `filter`. V2 requires an anchor, so most V2 examp
 
 #### Row changes
 
-V1 rows differ by `connectionType`. V2 rows use one shape, with the same property names as the V2 create request. Every V2 row includes `actor`. Every row except a custom authorization server row also includes `resource`. A reverse query returns the forward rows of the resource, plus the actor that can connect to each one.
+V1 rows differ by `connectionType`. V2 rows use one shape with the same property names as the V2 create request. Every V2 row includes `actor`. Every row except a custom authorization server row also includes `resource`.
+A reverse query returns the forward rows of the resource, plus the actor that can connect to each one.
 
 | Property | V1 | V2 |
 | --- | --- | --- |
-| Actor | Not returned. You pass `actorId` in the request. | `actor` with `wlpId`, `wlpType`, and `displayName`, on every row |
+| Actor | Not returned. You pass `actorId` in the request. | `actor` with `wlpId`, `wlpType`, and `displayName` on every row |
 | Type | `connectionType` | `protocol.protocolType` and `resource.resourceType` |
-| Resource | Differs by type: `authorizationServer`, `appInstance`, `resource` with `orn` and `name`, `secret`, `app` with `serviceAccount`, or a `resource` with `resourceType` | `resource`, with the same schema as a connection. Omitted on custom authorization server rows. |
+| Resource | Differs by type: `authorizationServer`, `appInstance`, `resource` with `orn` and `name`, `secret`, `app` with `serviceAccount`, or a `resource` with `resourceType` | `resource` with the same schema as a connection. Omitted on custom authorization server rows. |
 | `authorizationServer` | `orn`, `name`, `issuerUrl`, `logo`, and `_links` | `orn`, `displayName`, and `issuerUrl` |
-| `clientIdAtResource` | Top level, on app instance rows only. Returned only when you pass `actorId`. | `protocol.clientIdAtResource`, on `IDENTITY_ASSERTION` rows for an `API_SERVER` |
-| Declared scopes | `scopes`, on app instance rows only | `scopesSupported`, which is read-only. For an `API_SERVER`, these are the scopes on the API server. For an `MCP_SERVER`, they come from the catalog, or else from the protected resource metadata. |
+| `clientIdAtResource` | Top level, on app instance rows only. Returned only when you pass `actorId`. | `protocol.clientIdAtResource` on `IDENTITY_ASSERTION` rows for an `API_SERVER` |
+| Declared scopes | `scopes` on app instance rows only | `scopesSupported` which is read-only. For an `API_SERVER`, these are the scopes on the API server. For an `MCP_SERVER`, they come from the catalog or else from the protected resource metadata. |
 | STS credential | `resource.clientAuthSettings` with `orn`, `name`, `oauthConfiguration.scopes`, and `_links` | `protocol.credential` with `credentialType`, `orn`, `displayName`, and `scopes` |
 | Resource identifier | `resourceIndicator` | Renamed `resourceIdentifier` |
-| Raw IDs | `appInstanceId`, `apiServerId`, and `mcpServerId`, on STS access token rows | Removed. Use ORNs. |
+| Raw IDs | `appInstanceId`, `apiServerId`, and `mcpServerId` on STS access token rows | Removed. Use ORNs. |
 | `_links` | `_links.self` and `_links.web` on referenced objects | Removed from rows |
 
-#### Create a connection from a row
+#### Create a connection from a row (??what are rows??)
 
 A row isn't a complete create request. Add these values before you call `POST /resource-connections/api/v2/connections`.
 
@@ -2781,7 +2787,7 @@ Remove the read-only properties of the row, such as `displayName`, `appInstance`
 
 This example creates an identity assertion connection to a custom authorization server for an AI agent.
 
-The V1 request to `POST /workload-principals/api/v1/ai-agents/wlpkhjm0jnDp8RrUu0g4/connections`:
+The following is an example of a V1 request to `POST /workload-principals/api/v1/ai-agents/wlpkhjm0jnDp8RrUu0g4/connections`:
 
 ```json
 {
@@ -2797,7 +2803,7 @@ The V1 request to `POST /workload-principals/api/v1/ai-agents/wlpkhjm0jnDp8RrUu0
 }
 ```
 
-The V2 request to `POST /resource-connections/api/v2/connections` moves the agent into the body. There's no `resource`, because the target is the authorization server:
+The V2 request to `POST /resource-connections/api/v2/connections` moves the agent into the body. There's no `resource` because the target is the authorization server:
 
 ```json
 {
@@ -3070,7 +3076,7 @@ V1 managed connections and the AI agent, MCP server, and virtual MCP server conn
 
 ## Workload Principal Operations
 
-For the V2 calls, see the [Workload Principal Operations API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/workloadprincipaloperationsv2).
+For the V2 calls, see the [Workload Principal Operations API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/workloadprincipaloperationsv2).
 
 V2 makes these changes:
 
@@ -3132,7 +3138,9 @@ In V1, a registration write creates an operation. This V1 response from `GET /wo
 }
 ```
 
-V2 doesn't create this operation, because registering an agent is synchronous. V2 operations are provider operations, such as an import. This V2 response from `GET /workload-principals/api/v2/operations/op-1a2b3c5d` is for a completed `ai-agent:Import` operation. The response body for an import operation is the same in V1 and V2:
+V2 doesn't create this operation, because registering an agent is synchronous. V2 operations are provider operations, such as an import.
+This V2 response from `GET /workload-principals/api/v2/operations/op-1a2b3c5d` is for a completed `ai-agent:Import` operation.
+The response body for an import operation is the same in V1 and V2:
 
 ```json
 {
@@ -3204,7 +3212,7 @@ In V2, the list `_links` are plain URL strings:
 
 ## Resource Server Operations
 
-For the V2 calls, see the [Resource Server Operations API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserveroperationsv2).
+For the V2 calls, see the [Resource Server Operations API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserveroperationsv2).
 
 The list and retrieve endpoints are the same in V1 and V2. Only the version in the path changes: `/resource-servers/api/v1/operations` becomes `/resource-servers/api/v2/operations`.
 
@@ -3212,7 +3220,7 @@ V2 makes these changes:
 
 - Returns fewer operation types. Most resource server writes are now synchronous, so they don't create an operation.
 - Adds `orn` to the `resource` object and removes `_links` from it.
-- Returns `_links` on lists as plain URL strings, and documents a `Link` header for pagination.
+- Returns `_links` on lists as plain URL strings and documents a `Link` header for pagination.
 - Doesn't document a `404` response on the list operation.
 
 ### Operation types
@@ -3232,7 +3240,8 @@ The `type` property of an operation identifies the action that created it.
 | `resource-server-authorization-server:Unlink` | Yes | No |
 | `resource-server-authorization-server:Patch` | Yes | No |
 
-In V2, `resource-server:Register` and `resource-server:Patch` apply only when Okta detects the metadata of an MCP server asynchronously. If your code branches on the operation `type`, update it to handle only the V2 types. The `status` values are the same in both versions.
+In V2, `resource-server:Register` and `resource-server:Patch` apply only when Okta detects the metadata of an MCP server asynchronously.
+If your code branches on the operation `type`, update it to handle only the V2 types. The `status` values are the same in both versions.
 
 ### Examples
 
@@ -3278,7 +3287,8 @@ This V2 response from `GET /resource-servers/api/v2/operations/op-1a2b3c4d` has 
 }
 ```
 
-A failed operation has a `status` of `FAILED` and an `errorDetails` object. This V2 response is from a `client-auth-settings:Create` operation for Dynamic Client Registration (DCR) settings, where registration with the authorization server failed. The `resource` is missing, because Okta didn't create the settings. V1 returns the same `errorDetails`:
+A failed operation has a `status` of `FAILED` and an `errorDetails` object. This V2 response is from a `client-auth-settings:Create` operation for ??Dynamic Client Registration?? (DCR) settings, where registration with the authorization server failed.
+The `resource` is missing, because Okta didn't create the settings. V1 returns the same `errorDetails`:
 
 ```json
 {
@@ -3309,7 +3319,7 @@ There's no V2 version of this API. Keep using the V1 STS callback endpoint.
 4. Update code that reads `_links`.
 5. Update code that branches on operation `type` values.
 6. Stop sending `to.authorizationServerOrn` and stop creating `ID_TOKEN` links in Delegation Links calls.
-7. Rename `purpose` to `purposes` and move the OAuth fields under `oauthClientConfiguration` in client authentication settings calls.
+7. Rename `purpose` to `purposes` and move the OAuth fields under `oauthClientConfiguration` in Client Authentication Settings API calls.
 8. Read the client secrets list from `data` and pass `links=ALL` on credential `GET` operations if you use the action links.
 9. Move `displayName`, `description`, `scopesSupported`, and `app` under `metadata` in MCP server and API server create and update requests. Read `detectedMetadata` values from `metadata`.
 10. Create external authorization servers with the External Authorization Servers API, then link them to resource servers by `orn`. Move `subjectMappingExpression` and endpoint changes to that API.
