@@ -9,6 +9,21 @@ title: Okta Classic Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### Bugs fixed in 2026.48.0
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* When an admin attempted to update a custom profile attribute that was already in use, an incorrect error message sometimes appeared. (OKTA-1317958)
+
 ## November
 
 ### Version 2026.46.0

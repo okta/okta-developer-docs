@@ -11,6 +11,77 @@ title: Okta Identity Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [New endpoints for device OS accounts is GA in Preview](#new-endpoints-for-device-os-accounts-is-ga-in-preview) | July 15, 2026 |
+| [AI agent lifecycle events have new event types](#ai-agent-lifecycle-events-have-new-event-types) | December 2, 2026 |
+| [New event types for Secure Access Monitor plugin registration and deletion](#new-event-types-for-secure-access-monitor-plugin-registration-and-deletion) | December 2, 2026 |
+| [Self-service registration policy for ITP is GA in Production](#self-service-registration-policy-for-itp-is-ga-in-production) | October 7, 2026 |
+| [Delegation links API now supports MCP server metadata](#delegation-links-api-now-supports-mcp-server-metadata) | December 2, 2026 |
+| [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
+| [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### New endpoints for device OS accounts is GA in Preview
+
+The `GET /api/v1/devices/{deviceId}/os-accounts` and `GET /api/v1/devices/{deviceId}/os-accounts/{osAccountId}` endpoints return fields for each OS account, including `status`, `lastSeenAt`, and linked device resource details. Use the `expand` query parameter to include user profile or enrollment details in the response. Set `expand` to `users` for the Okta user profile, or to `account_linked_enrollments` for Platform SSO and desktop MFA enrollment status and last authentication time. This supports the Device Visibility feature for macOS and Windows devices. See [List all OS accounts for a device](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/listdeviceosaccounts) and [Retrieve an OS account](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/getdeviceosaccount).
+<!-- OKTA-847027 OKTA-1195839 OKTA-1161889 DEVICE_ACCESS_DEVICE_VISIBILITY -->
+
+#### AI agent lifecycle events have new event types
+
+AI agent operations now generate System Log events with `workload_principal.ai_agent.` event types instead of the shared `workload_principal.` types. The renamed events are `register`, `update`, `activate`, `deactivate`, `delete`, `sign_on_provider.add`, and `sign_on_provider.remove`. For example, deactivating an AI agent now generates `workload_principal.ai_agent.deactivate` instead of `workload_principal.deactivate`. Update any System Log queries, event hooks, or log streaming filters that use the previous event types for AI agents. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.ai_agent).
+<!-- OKTA-1194888 OKTA-1095175 -->
+
+#### New event types for Secure Access Monitor plugin registration and deletion
+
+Secure Access Monitor now generates the `workload_principal.secure_access_monitor.register` event when a plugin is registered and the `workload_principal.secure_access_monitor.delete` event when a plugin is deleted. Previously, it generated the shared `workload_principal.register` and `workload_principal.delete` events. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.secure_access_monitor).
+<!-- OKTA-1194895 OKTA-1322762 -->
+
+#### Self-service registration policy for ITP is GA in Production
+
+The [Policies](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) API now supports the `SELF_SERVICE_REGISTRATION` policy type for ITP. Use it to control self-service registration attempts based on network zone and email domain checks.
+
+A self-service registration policy rule can evaluate the requester's network zone and check whether the registration email domain is on Okta's list of known suspicious or disposable domains. When a rule matches, its action allows or denies the registration attempt.
+
+Use the [Map a resource to a policy](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/other/mapresourcetopolicy) API with the new `PROFILE_ENROLLMENT` resource type to link a self-service registration policy to a profile enrollment policy.
+<!-- OKTA-1182716 OKTA-1204105 SELF_SERVICE_REGISTRATION_POLICY -->
+
+#### Delegation links API now supports MCP server metadata
+
+The List all delegation links operation (`GET /workload-principals/api/v1/delegation-links`) now supports `expand=mcpServerMetadata`. When a link's source (`from.clientOrn`) is an MCP server, the response includes `_embedded.mcpServerMetadata` with the MCP server's ID and name.
+<!-- OKTA-1310808 -->
+
+#### Updates to the user.risk.detect System Log event
+
+The `user.risk.detect` System Log event now includes more context for select Identity Threat Protection detections:
+
+* A `Session` target is added for session-bound detections.
+* An `AuthenticatorEnrollment` target is added for the Suspected Brute Force Attack detection when an authenticator was involved.
+* `securityContext.indicators` now contains the flagged IP address for the Entity Critical Action From High Threat IP and Okta Threat Intelligence detections, and the flagged user agent for the Suspicious Authenticator Enrollment from an emulator detection.
+
+See [Event Types](/docs/reference/api/event-types/?q=user.risk.detect).
+<!-- OKTA-1316271 -->
+
+#### Runtime Kill Switch for Agent Gateway AI agents is GA in Preview
+
+AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent), the Runtime Kill Switch revokes every token that the agent holds in its downstream resources instead of waiting until the tokens expire. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
+<!-- OKTA-1323039 SECURE_AI_AGENT_KILL_SWITCH_UI -->
+
+#### Bugs fixed in 2026.48.0
+
+* The Test integration step of the OIN Wizard had design inconsistencies and unclear text. (OKTA-1238473)
+
+* For orgs with a custom domain and a custom authorization server whose issuer was set to the custom URL, ID-JAG token exchanges for Agent-to-Agent and MCP server connections returned an `invalid_target` error from the `/token` endpoint. (OKTA-1313061)
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* When an admin attempted to update a custom profile attribute that was already in use, an incorrect error message sometimes appeared. (OKTA-1317958)
+
 ## November
 
 ### Version 2026.47.1
