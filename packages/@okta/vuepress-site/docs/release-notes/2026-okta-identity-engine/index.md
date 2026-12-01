@@ -22,6 +22,7 @@ title: Okta Identity Engine API release notes 2026
 | [AI agent lifecycle events have new event types](#ai-agent-lifecycle-events-have-new-event-types) | December 2, 2026 |
 | [New event types for Secure Access Monitor plugin registration and deletion](#new-event-types-for-secure-access-monitor-plugin-registration-and-deletion) | December 2, 2026 |
 | [Self-service registration policy for ITP is GA in Production](#self-service-registration-policy-for-itp-is-ga-in-production) | October 7, 2026 |
+| [Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview](#device-visibility-for-windows-desktop-mfa-and-device-bound-sso-is-ga-in-preview) | November 18, 2026 |
 | [Delegation links API now supports MCP server metadata](#delegation-links-api-now-supports-mcp-server-metadata) | December 2, 2026 |
 | [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
 | [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
@@ -51,6 +52,11 @@ A self-service registration policy rule can evaluate the requester's network zon
 Use the [Map a resource to a policy](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/other/mapresourcetopolicy) API with the new `PROFILE_ENROLLMENT` resource type to link a self-service registration policy to a profile enrollment policy.
 <!-- OKTA-1182716 OKTA-1204105 SELF_SERVICE_REGISTRATION_POLICY -->
 
+#### Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview
+
+The device details page for managed Windows devices now shows Desktop MFA (DMFA) enrollments and Device-Bound SSO (DBSSO) sessions. When a Windows device registered through Okta Device Access has a DMFA enrollment, the OS account is linked to the Okta user. The offline factors enrolled for that OS account appear in the account details alongside DBSSO session status and factors. This makes it easier for IT and security admins to confirm which users and offline factors are enrolled on a Windows device. See [View Windows device details](https://help.okta.com/okta_help.htm?type=oie&id=devices-view-details-win).
+<!-- OKTA-1255602 -->
+
 #### Delegation links API now supports MCP server metadata
 
 The List all delegation links operation (`GET /workload-principals/api/v1/delegation-links`) now supports `expand=mcpServerMetadata`. When a link's source (`from.clientOrn`) is an MCP server, the response includes `_embedded.mcpServerMetadata` with the MCP server's ID and name.
@@ -75,6 +81,10 @@ AI agents that are linked to an Agent Gateway now have Runtime Kill Switch funct
 #### Bugs fixed in 2026.48.0
 
 * The Test integration step of the OIN Wizard had design inconsistencies and unclear text. (OKTA-1238473)
+
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
 
 * For orgs with a custom domain and a custom authorization server whose issuer was set to the custom URL, ID-JAG token exchanges for Agent-to-Agent and MCP server connections returned an `invalid_target` error from the `/token` endpoint. (OKTA-1313061)
 

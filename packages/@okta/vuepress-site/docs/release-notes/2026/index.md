@@ -20,6 +20,10 @@ title: Okta Classic Engine API release notes 2026
 
 #### Bugs fixed in 2026.48.0
 
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
+
 * When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
 
 * When an admin attempted to update a custom profile attribute that was already in use, an incorrect error message sometimes appeared. (OKTA-1317958)
