@@ -70,7 +70,7 @@ The following diagrams and steps describe the **<StackSnippet snippet="resource-
 
 ### Initial authentication
 
-To initiate token exchange, the AI agent (user access configuration) or client (machine access configuration) must first authenticate with the appropriate Okta authorization server and obtain a subject token (either an ID token or an access token). This token must satisfy the access requirements for the AI agent.
+To initiate token exchange, the AI agent (user access configuration) or client (machine access configuration) must first authenticate with the appropriate Okta authorization server and obtain a subject token (either an ID token or an access token). This token must satisfy the access requirements for the AI agent. The subject token can also be an access token from an external IdP, such as Microsoft Entra. See [Set up AI agent token exchange with an external IdP](/docs/guides/ai-agent-external-authority-token-exchange/).
 
 > **Note**: Okta also accepts the CIMD URL as the `client_id` in an OAuth request, just as it would a static client ID. See [Use the CIMD client ID in a token request](/docs/guides/ai-agent-cimd-registration/main/#use-the-cimd-client-id-in-a-token-request) for more detailed information.
 
