@@ -9,6 +9,31 @@ title: Okta Classic Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
+
+#### Bugs fixed in 2026.48.0
+
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* The API request `PUT /api/v1/users/{userId}` returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
+
 ## November
 
 ### Version 2026.46.0
