@@ -293,7 +293,8 @@ This example creates an Agent Gateway. The request is the same in V1 and V2. Sen
 }
 ```
 
-The V1 response is `202 Accepted` with no body, and a `Location` header that points to `/workload-principals/api/v1/operations/{operationId}`. After the operation completes, `GET /workload-principals/api/v1/virtual-mcp-servers/wlp7lM8nO9pQ0rS1tU2v` returns the virtual MCP server with `_links`:
+The V1 response is `202 Accepted` with no body, and a `Location` header that points to `/workload-principals/api/v1/operations/{operationId}`.
+After the operation completes, `GET /workload-principals/api/v1/virtual-mcp-servers/wlp7lM8nO9pQ0rS1tU2v` returns the virtual MCP server with `_links`:
 
 ```json
 {
@@ -314,21 +315,7 @@ The V1 response is `202 Accepted` with no body, and a `Location` header that poi
 }
 ```
 
-The V2 response is `201 Created` with the Agent Gateway in the body. There are no `_links`: (??do we really need this example?? won't the text suffice?)
-
-```json
-{
-  "id": "wlp7lM8nO9pQ0rS1tU2v",
-  "orn": "orn:okta:directory:00o1gjjp4jsdR3Sww4x7:workload-principals:virtual-mcp:wlp7lM8nO9pQ0rS1tU2v",
-  "status": "INACTIVE",
-  "profile": {
-    "displayName": "Staging MCP Servers",
-    "description": "Groups all staging MCP servers for testing"
-  },
-  "created": "2025-06-10T08:00:00Z",
-  "lastUpdated": "2025-06-10T08:00:00Z"
-}
-```
+The V2 response is `201 Created` with the Agent Gateway in the body. There are no `_links`.
 
 A V2 call to `POST /workload-principals/api/v2/agent-gateways/wlp7lM8nO9pQ0rS1tU2v/lifecycle/activate` returns `200` with the same object and a `status` of `ACTIVE`. The V1 call returns `202` with no body.
 
@@ -421,23 +408,7 @@ This example retrieves a virtual MCP server. The V1 response from `GET /resource
 }
 ```
 
-The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4gH5iJ6k` has no `_links`: (??do we really need this example?? won't the text suffice?)
-
-```json
-{
-  "id": "wlp1aB2cD3eF4gH5iJ6k",
-  "orn": "orn:okta:directory:00o1gjjp4jsdR3Sww4x7:resource-servers:virtual-mcp:wlp1aB2cD3eF4gH5iJ6k",
-  "resourcePath": "production",
-  "resourceUrl": "https://{yourOktaSubdomain}.gateway.okta.com/mcp/production",
-  "status": "ACTIVE",
-  "profile": {
-    "displayName": "Production MCP Servers",
-    "description": "Groups all production MCP servers for the engineering team"
-  },
-  "created": "2025-06-01T10:00:00Z",
-  "lastUpdated": "2025-06-15T14:30:00Z"
-}
-```
+The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4gH5iJ6k` has no `_links`.
 
 The `expand` query parameter works the same way on the list call in both versions. Pass `connectedResources`, `attachedAgents`, or both. The summaries appear under `_embedded`, and the single-object `GET` doesn't return them.
 
@@ -741,22 +712,7 @@ The V1 response includes `_links.self` as an object with an `href`:
 }
 ```
 
-The V2 response doesn't include `_links`: (??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "id": "dlk1a2b3c4d5e6f7g8h9",
-  "from": {
-    "type": "OKTA_AUTHORIZATION_SERVER",
-    "clientOrn": "orn:okta:directory:00o4p0z0f8s5rNkEJ8g6:workload-principals:ai-agents:wlp19kc5yr3UTqS8o2p8",
-    "tokenType": "ACCESS_TOKEN"
-  },
-  "to": {
-    "resourceOrn": "orn:okta:directory:00o4p0z0f8s5rNkEJ8g6:workload-principals:ai-agents:wlp25spbxqmZzyS4f0h8",
-    "authorizationServerOrn": "orn:okta:idp:00o11edPwGqbUrsDm0g4:authorization_servers:aus1gjh63g214q0Hq0g4"
-  }
-}
-```
+The V2 response has the same attributes and doesn't include `_links`.
 
 On a list, the V1 `_links.self` is an object with an `href`:
 
@@ -858,26 +814,7 @@ This V1 response includes `_links.self`:
 }
 ```
 
-This V2 response has the same attributes and no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "data": [
-    {
-      "name": "source.Id",
-      "type": "string"
-    },
-    {
-      "name": "source.Description",
-      "type": "string"
-    },
-    {
-      "name": "source.MasterLabel",
-      "type": "string"
-    }
-  ]
-}
-```
+This V2 response has the same attributes and no `_links`.
 
 ### Filters and sort order
 
@@ -935,26 +872,7 @@ This example retrieves a provider. The V1 response from `GET /workload-principal
 }
 ```
 
-The V2 response from `GET /workload-principals/api/v2/ai-agent-providers/aip-1a2b3c4d` has the same properties and no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "id": "aip-1a2b3c4d",
-  "sourceOrn": "orn:okta:idp:00o11edPwGqbUrsDm0g4:apps:salesforce:0oafxqCAJWWGELFTYASJ",
-  "sourceId": "0oafxqCAJWWGELFTYASJ",
-  "sourceName": "salesforce",
-  "sourceType": "apps",
-  "status": "ACTIVE",
-  "integrationDate": "2024-01-01T12:00:00Z",
-  "lastImportDate": "2024-06-01T12:00:00Z",
-  "owners": {
-    "userOrns": [
-      "orn:okta:directory:00o11edPwGqbUrsDm0g4:users:00u10sfroCwbHQO4a0g4",
-      "orn:okta:directory:00o11edPwGqbUrsDm0g4:users:00u10sfroCwbHQO4a0g5"
-    ]
-  }
-}
-```
+The V2 response from `GET /workload-principals/api/v2/ai-agent-providers/aip-1a2b3c4d` has the same properties and no `_links`.
 
 This example lists providers. In V1, the `_links` on the list and on each provider are objects with an `href`:
 
@@ -1487,18 +1405,7 @@ This example adds a key to an MCP server. The V1 request can include `status`:
 }
 ```
 
-The V2 request is the same without `status`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "kty": "RSA",
-  "alg": "RS256",
-  "use": "sig",
-  "kid": "SIMcCQNY3uwXoW3y0vf6VxiBb5n9pf8L2fK8d-FIbm4",
-  "e": "AQAB",
-  "n": "mkC6yAJVvFwUlmM9gKjb2d......fMVjH-bUec9j2Tl40qDTktrYgYfxz9pfj"
-}
-```
+The V2 request has the same attributes, excluding `status`.
 
 The V1 response includes `_links` for the actions that the current status allows:
 
@@ -1523,22 +1430,7 @@ The V1 response includes `_links` for the actions that the current status allows
 }
 ```
 
-The V2 response has the same properties and no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "id": "pks2f4zrZbs8nUa7p0g4",
-  "kty": "RSA",
-  "alg": "RS256",
-  "use": "sig",
-  "kid": "SIMcCQNY3uwXoW3y0vf6VxiBb5n9pf8L2fK8d-FIbm4",
-  "e": "AQAB",
-  "n": "mkC6yAJVvFwUlmM9gKjb2d......fMVjH-bUec9j2Tl40qDTktrYgYfxz9pfj",
-  "status": "ACTIVE",
-  "created": "2023-02-21T20:08:24.000Z",
-  "lastUpdated": "2023-02-21T20:08:24.000Z"
-}
-```
+The V2 response has the same properties and no `_links`.
 
 The V2 response from `GET /workload-principals/api/v2/mcp-servers/{mcpServerId}/credentials/jwks` wraps the keys in `data`. The V1 response also has a top-level `_links` object with a `self` link.
 
@@ -1713,21 +1605,7 @@ This example retrieves a discovery. The V1 response from `GET /resource-servers/
 }
 ```
 
-The V2 response from `GET /resource-servers/api/v2/mcp-servers/ems8nUa7p0g4zrZbs2f4/metadata/discovery/emd1a2b3c4d5e6f7g8h9` has no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "id": "emd1a2b3c4d5e6f7g8h9",
-  "mcpServerId": "ems8nUa7p0g4zrZbs2f4",
-  "credential": {
-    "authType": "BROKERED_CONSENT",
-    "clientAuthSettingsId": "rsc2c8xwvBn4h2Ry50g7"
-  },
-  "status": "READY",
-  "lastDiscoveredAt": "2026-01-29T12:00:00Z",
-  "toolsCount": 12
-}
-```
+The V2 response from `GET /resource-servers/api/v2/mcp-servers/ems8nUa7p0g4zrZbs2f4/metadata/discovery/emd1a2b3c4d5e6f7g8h9` has the same attributes and has no `_links`.
 
 For an `IDENTITY_ASSERTION` discovery through an Okta authorization server, the V2 `credential` returns `tokenRequestSettingsId` instead of `clientAuthSettingsId`:
 
@@ -1930,28 +1808,7 @@ The V2 request to `POST /resource-servers/api/v2/api-servers` puts `displayName`
 }
 ```
 
-The V2 response is `201 Created` with the server. The response has no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "id": "api8nUa7p0g4zrZbs2f4",
-  "orn": "orn:okta:directory:00o1gjjp4jsdR3Sww4x7:resource-servers:api:api8nUa7p0g4zrZbs2f4",
-  "resourceUrl": "https://api.example.com",
-  "status": "ACTIVE",
-  "metadata": {
-    "displayName": "Example API",
-    "description": "Example API server"
-  },
-  "created": "2025-01-29T10:00:00Z",
-  "lastUpdated": "2025-01-29T10:00:00Z",
-  "_embedded": {
-    "counts": {
-      "authorizationServers": 2,
-      "clientAuthSettings": 5
-    }
-  }
-}
-```
+The V2 response is `201 Created` with the server. The response has the same attributes as the v1 response, but has no `_links`.
 
 To add an authorization server in V1, you send the issuer and endpoints to `POST /resource-servers/api/v1/api-servers/{apiServerId}/authorization-servers`:
 
@@ -2109,17 +1966,7 @@ This V1 A2A server from `GET /resource-servers/api/v1/a2a-servers/wlpx9jQ16k9V8I
 }
 ```
 
-The V2 A2A server has no `_links`:(??Do we really need an example for this??would the wording suffice?)
-
-```json
-{
-  "a2aServerId": "wlpx9jQ16k9V8IFEL0g3",
-  "orn": "orn:okta:directory:00o5rb5mt2H3d1TJd0h7:resource-servers:a2a:wlpx9jQ16k9V8IFEL0g3",
-  "resourceUrl": "https://demo-agent.example.com",
-  "created": "2025-01-27T08:00:00Z",
-  "lastUpdated": "2025-01-29T10:00:00Z"
-}
-```
+The V2 A2A server response has the same attributes and has no `_links`.
 
 To add an Okta custom authorization server in V1, send a request with a `type` to `POST /resource-servers/api/v1/a2a-servers/{a2aServerId}/authorization-servers`:
 
@@ -3287,7 +3134,7 @@ This V2 response from `GET /resource-servers/api/v2/operations/op-1a2b3c4d` has 
 }
 ```
 
-A failed operation has a `status` of `FAILED` and an `errorDetails` object. This V2 response is from a `client-auth-settings:Create` operation for ??Dynamic Client Registration?? (DCR) settings, where registration with the authorization server failed.
+A failed operation has a `status` of `FAILED` and an `errorDetails` object. This V2 response is from a `client-auth-settings:Create` operation for Dynamic Client Registration (DCR) settings, where registration with the authorization server failed.
 The `resource` is missing, because Okta didn't create the settings. V1 returns the same `errorDetails`:
 
 ```json
