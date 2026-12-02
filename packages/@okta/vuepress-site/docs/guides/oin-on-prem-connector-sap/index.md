@@ -10,7 +10,7 @@ Use the On-prem Connector for SAP NetWeaver ABAP to manage SAP NetWeaver users a
 #### What you need
 
 * An Okta org with [Okta Identity Governance](https://help.okta.com/okta_help.htm?type=oie&id=ext-iga)
-* An Okta admin account with permissions to add apps and configure provisioning
+* An Okta admin role with permissions to add apps and configure provisioning
 * An SAP NetWeaver ABAP instance
 * A Linux server in the same network as SAP NetWeaver that meets the [system requirements](#system-requirements)
 * Okta On-prem SCIM Agent version 3.0.0 or later
@@ -63,7 +63,7 @@ You need the following details to connect the agent to SAP:
 
 ## Add the app integration
 
-1. In the Admin Console, go to **Applications** > **Applications**, and click **Browse App Catalog**.
+1. In the Admin Console, go to **Applications and Resources** > **Applications**, and click **Browse App Catalog**.
 1. Search for **On-prem Connector for SAP NetWeaver ABAP**, select it, and click **Add Integration**.
 1. Enter an **Application label**, click **Next**, and then click **Done**.
 1. On the **General** tab, click **Edit** in the **Entitlement Management** section, select **Enable**, and click **Save**.
