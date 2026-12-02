@@ -210,22 +210,26 @@ After discovery succeeds, create the connection and then select the tools to exp
 
 <!--
   TODO before publishing (confirm, then remove this comment):
-  - Justin Abrokwah: confirm tool discovery for Okta-hosted MCP servers (Okta org authorization server) ships with this GA. The program page (2026-11-19, v61) says it uses the same UI as the custom authorization server, with scopes chosen at configuration time and fine-grained control through tool-level policy. His PR was due to merge the week of 2026-11-16. Add a bullet once he confirms.
-  - Kevin Tang (OKTA-1318840, Resolved 2026-11-13): the discovery API layer is merged. Still confirm whether this guide documents the discovery API or the Admin Console (Help Center) owns discovery. Add request and response examples only if the API is public.
-  - Ted Zhou / Kevin Huang / Ishan Korde: error handling when a requested scope isn't offered, or when the scope list comes back empty. Document the error once it is defined.
+  - Justin Abrokwah: confirm tool discovery for Okta-hosted MCP servers (Okta org authorization server) ships with this GA. The program page (v68) marks the tool discovery row, which includes org AS, as DONE. It says the org AS case uses the same UI as the custom authorization server, with scopes chosen at configuration time and fine-grained control through tool-level policy. But Kevin Tang couldn't set up an Okta-managed MCP server in rain on 2026-11-30, and the page lists no end-to-end test of it. Add a bullet once Justin confirms.
+  - Kevin Tang (OKTA-1318840, Resolved): the discovery API layer is merged. Still confirm whether this guide documents the discovery API or the Admin Console (Help Center) owns discovery. Add request and response examples only if the API is public.
+  - Ted Zhou / Kevin Huang / Ishan Korde: error handling when a requested scope isn't offered, or when the scope list comes back empty. The program page (v68, issue 7) still says NEEDS SCOPING. Document the error once it is defined.
   - Raymond Jia / Kevin Huang: whether choosing all available scopes saves an explicit list or a wildcard. Affects how this section describes scope selection.
 -->
 
 ## Create a connection to a remote MCP server
 
-A resource connection authorizes the gateway to obtain tokens for a remote MCP server at runtime. Create one connection per remote MCP server, and then activate each connection before tool calls can succeed. Okta supports `STS_ACCESS_TOKEN` connections to `MCP_SERVER` resources. How you configure the MCP server determines how the gateway gets its access token. It uses either the OAuth STS token exchange or XAA, which uses an ID-JAG. See [Create a virtual MCP connection](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection).
+A resource connection authorizes the gateway to obtain tokens for a remote MCP server at runtime. Create one connection per remote MCP server, and then activate each connection before tool calls can succeed. The connection type depends on the authorization server that protects the remote MCP server:
+
+* `IDENTITY_ASSERTION_MCP_SERVER`: Use this type when an Okta custom authorization server protects the remote MCP server. The gateway gets the access token through XAA.
+* `STS_ACCESS_TOKEN`: Use this type for all other remote MCP servers. If an external authorization server protects the MCP server and you configured XAA, the connection references client authentication settings that have the XAA purpose. Okta then uses an ID-JAG to get the access token. Otherwise, the gateway uses the OAuth STS token exchange.
+
+See [Create a virtual MCP connection](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection).
 
 <!--
   TODO before publishing (confirm, then remove this comment):
-  - Isaiah Cummins / Daniel Zeller (OKTA-1306547, Resolved 2026-11-06): confirm the public connectionType for each XAA case. Per the 2026-11-01 thread in #agent-gateway-xaa, an external AS connection is modeled as STS_ACCESS_TOKEN and Okta uses the ID-JAG internally. The custom AS case is not confirmed. On 2026-11-20 Raymond Jia questioned this in #agent-gateway-xaa (okta-core PR 145019, whose 400 error says to "create an STS connection that uses client auth settings with the XAA purpose"). Daniel Zeller and Kamron Batmanghelich were tagged and had not replied. Wait for the answer before rewording this section or the "Separate credentials for XAA and STS" bullet.
-  - Isaiah Cummins / Kamron Batmanghelich: what customers see in the API and the System Log when an ID-JAG is used. The thread left this open.
-  - Gianfranco Monzon / Isaiah Cummins: the final connection request shape. The v2 draft adds a credential object with credentialType (CLIENT_AUTH_SETTINGS or INTERNAL_AUTH_SETTINGS) and an orn. Not final. Also ask whether the V1 connection API accepts the XAA cases at GA, or only V2. The program page (v61) says gateway XAA must work with both V1 and V2 virtual MCP servers behind the V2 flag. This guide is V1-only today. If XAA is V2-only, write the XAA examples once during the post-release V2 rewrite (about 2026-12-09) instead of twice.
-  - Isaiah Cummins / Mohamed Moselhy (OKTA-1308930, in progress, due 2026-11-20): how an admin adds the gateway to the custom AS policy so ID-JAG exchanges work. Nakul Joshi and Daniel Zeller accepted an extra call to the existing /clients endpoint as a short-term workaround, with clients normalized on /oauth2/v1/clients longer term. Add a step to this guide when the UI ships.
+  - Kamron Batmanghelich / Isaiah Cummins: what customers see in the API and the System Log when an ID-JAG is used. Still open as of 2026-12-02.
+  - Isaiah Cummins / Gianfranco Monzon: add a request and response example for IDENTITY_ASSERTION_MCP_SERVER. The V1 spec (okta-oas3 specs/monolith/secures-ai/spec/v1/ai-agents/connections/virtual-mcp-connections.yaml, behind SECURE_AI_GATEWAY_XAA) takes connectionType, resource.orn, authorizationServer.orn, credential (credentialType TOKEN_REQUEST_SETTINGS plus an orn), scopeCondition, and scopes. Two things to settle first: where an admin gets the token request settings ORN, and its format. The spec example uses orn:okta:idp:{orgId}:token-request-settings:{id}, but the program page (v68) records a decision on OKTA-1322492 that the ORN uses hyphens and sits under resource-servers:token-request-settings, not idp.
+  - Mohamed Moselhy (OKTA-1308930, Resolved): add the steps for adding the gateway to the custom AS policy so ID-JAG exchanges work. Confirm the steps with the CT24 build, and whether the guide or the Help Center owns them. The program page (v68, 2026-12-01) still says the front end was not yet deployed to CT24.
 -->
 
 ### Create the connection
@@ -286,7 +290,7 @@ The `resource.orn` value references the `ClientAuthSettings` record for the remo
 
 Repeat this step for each remote MCP server that you want to connect to this gateway.
 
-To change a connection later, send a `PATCH` request to the same connection URL. Okta supports updating only the `resourceIndicator` field.
+To change a connection later, send a `PATCH` request to the same connection URL. On an `STS_ACCESS_TOKEN` connection, you can update only the `resourceIndicator` field. On an `IDENTITY_ASSERTION_MCP_SERVER` connection, you can update only the `scopeCondition` and `scopes` fields.
 
 ### Considerations
 
@@ -301,8 +305,9 @@ Keep the following in mind when the gateway uses XAA to get access tokens for a 
   TODO before publishing (confirm, then remove this comment):
   - Antoine Crepin / Kevin Huang: "Shared client identity" comes from the 2026-10-01 decisions. On 2026-10-21 Raymond Jia said the design must support multiple credential sets for gateways, so confirm it still holds.
   - Kevin Huang / Raymond Jia: the program page says one XAA configuration per authorization server. The 2026-10-28 design (option 3a) allows multiple configurations per MCP server. Confirm the limit before adding it here.
-  - Kevin Huang decided on 2026-11-12 to block deletion of an authorization server or credential set that tool discovery or the gateway uses, matching brokered consent. The follow-up stories OKTA-1326716, OKTA-1326717, and OKTA-1326718 (IDENTITY_ASSERTION removal error message) were still open on the program page (v61). Confirm with Justin Abrokwah and Kevin Tang that "Blocked deletion" ships at GA.
-  - Daniel Zeller / Antoine Crepin: where scopes are stored (a single scopes field or scopes plus accessTokenScopes) before describing scope behavior in more detail.
+  - Kevin Tang / Justin Abrokwah: OKTA-1326716, OKTA-1326717, and OKTA-1326718 are Resolved (checked in Jira 2026-12-02), but their titles cover deletion blocks for "XAA tool discovery" only. The "Blocked deletion" bullet says "while a gateway connection uses it". Confirm that a gateway connection is also blocked, or reword the bullet to say tool discovery.
+  - Antoine Crepin / Kevin Huang: the V1 spec lets you PATCH scopeCondition and scopes on an IDENTITY_ASSERTION_MCP_SERVER connection, and the create request requires both. That may conflict with the "No scope downscoping" bullet above and the matching Limitations row in the concept page. Confirm whether admins can narrow scopes on a connection for the custom AS case.
+  - Daniel Zeller / Antoine Crepin: the program page (v68, issue 2) still lists one scopes field versus scopes plus accessTokenScopes as in progress. The V1 specs show only scopes, with no accessTokenScopes. Confirm before describing scope behavior in more detail.
 -->
 
 ## Add tools
