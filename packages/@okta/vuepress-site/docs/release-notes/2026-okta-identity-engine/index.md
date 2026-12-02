@@ -27,6 +27,7 @@ title: Okta Identity Engine API release notes 2026
 | [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
 | [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
 | [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Choose which IdP federated users re-authenticate with is EA](#choose-which-idp-federated-users-re-authenticate-with-is-ea) | December 2, 2026 |
 | [Developer documentation updates in 2026.48.0](#developer-documentation-updates-in-2026-48-0) | December 2, 2026 |
 | [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
 
@@ -85,6 +86,11 @@ AI agents that are linked to an Agent Gateway now have Runtime Kill Switch funct
 The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
 <!-- OKTA-1335930 -->
 
+#### Choose which IdP federated users re-authenticate with is EA
+
+The identity claims sourcing policy now supports two new `refresh.redirectType` values. Set `SPECIFIC` to redirect users to an identity provider (IdP) that you choose, or `IDP_DISCOVERY` to redirect users to the IdP that your IdP routing rules select. You can also set `refresh.fallback.redirectType` to define the behavior when no IdP is selected. This helps orgs with more than one IdP keep re-authentication tied to the IdP they trust most. See [Configure the identity claims sourcing policy](/docs/guides/configure-identity-claims-sourcing-policy/main/).
+<!-- OKTA-1331253 -->
+
 #### Developer documentation updates in 2026.48.0
 
 * The [API Integration Actions reference](/docs/guides/oin-api-actions-contracts/) has been updated to include required properties in the schema output, actions error handling, as well as property strictness, defaults, and constraints. JSON examples are also included for each action schema contract. This is helpful if you're integrating your app with Okta using API integration actions in the Integration Builder. <!-- OKTA-1298765 -->
@@ -105,7 +111,7 @@ The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users an
 
 * When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
 
-* When an admin attempted to update a custom profile attribute that was already in use, an incorrect error message sometimes appeared. (OKTA-1317958)
+* The API request `PUT /api/v1/users/{userId}` returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
 
 ## November
 
