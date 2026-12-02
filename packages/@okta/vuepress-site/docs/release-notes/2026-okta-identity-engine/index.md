@@ -78,7 +78,7 @@ See [Event Types](/docs/reference/api/event-types/?q=user.risk.detect).
 
 #### Runtime Kill Switch for Agent Gateway AI agents is GA in Preview
 
-AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent), the Runtime Kill Switch revokes every token that the agent holds in its downstream resources instead of waiting until the tokens expire. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
+AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent),  the Agent Gateway immediately stops accepting requests from that agent, usually within seconds, so it can no longer reach its resources through the gateway. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
 <!-- OKTA-1323039 SECURE_AI_AGENT_KILL_SWITCH_UI -->
 
 #### On-prem Connector for SAP NetWeaver ABAP is GA in Production
