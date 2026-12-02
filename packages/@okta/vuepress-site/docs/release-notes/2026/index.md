@@ -16,7 +16,13 @@ title: Okta Classic Engine API release notes 2026
 
 | Change | Expected in Preview Orgs |
 | ------ | ------------------------ |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
 | [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
 
 #### Bugs fixed in 2026.48.0
 

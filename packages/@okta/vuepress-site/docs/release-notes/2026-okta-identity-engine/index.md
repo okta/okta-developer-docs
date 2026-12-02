@@ -26,6 +26,8 @@ title: Okta Identity Engine API release notes 2026
 | [Delegation links API now supports MCP server metadata](#delegation-links-api-now-supports-mcp-server-metadata) | December 2, 2026 |
 | [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
 | [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Developer documentation updates in 2026.48.0](#developer-documentation-updates-in-2026-48-0) | December 2, 2026 |
 | [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
 
 #### New endpoints for device OS accounts is GA in Preview
@@ -77,6 +79,19 @@ See [Event Types](/docs/reference/api/event-types/?q=user.risk.detect).
 
 AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent), the Runtime Kill Switch revokes every token that the agent holds in its downstream resources instead of waiting until the tokens expire. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
 <!-- OKTA-1323039 SECURE_AI_AGENT_KILL_SWITCH_UI -->
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
+
+#### Developer documentation updates in 2026.48.0
+
+* The [API Integration Actions reference](/docs/guides/oin-api-actions-contracts/) has been updated to include required properties in the schema output, actions error handling, as well as property strictness, defaults, and constraints. JSON examples are also included for each action schema contract. This is helpful if you're integrating your app with Okta using API integration actions in the Integration Builder. <!-- OKTA-1298765 -->
+
+* The new [Secure a ServiceNow AI Agent Studio agent](/docs/guides/ai-agent-secure-servicenow-ai-agent-studio/main/) guide is now available. Learn how to add Okta authentication to an existing ServiceNow AI Agent Studio agent. <!-- OKTA-1230264 -->
+
+* The new [Secure a Databricks Genie AI agent](/docs/guides/ai-agent-secure-databricks/main/) guide is now available. Learn how to add Okta authentication to an existing Databricks Genie AI agent. <!-- OKTA-1291961 -->
 
 #### Bugs fixed in 2026.48.0
 
