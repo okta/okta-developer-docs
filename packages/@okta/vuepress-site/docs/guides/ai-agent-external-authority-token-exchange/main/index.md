@@ -52,10 +52,10 @@ Complete the following steps to configure that flow:
 
 ## Entra requirements
 
-If you use Microsoft Entra as your external IdP, review the following requirements in Entra before you start. Okta doesn't configure these items. See the linked Microsoft documentation for the steps.
+If you use Microsoft Entra as your external IdP, review the following requirements. Okta doesn't configure these items. See the linked Microsoft documentation for the steps.
 
 - You need an app registration with an Application ID URI. The Application ID URI is the value of the `aud` claim in the access token. See [Configure an application to expose a web API](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-configure-app-expose-web-apis).
-- You need an access token that the AI agent obtains through the on-behalf-of flow. See [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
+- You need an access token that an AI agent obtains through the on-behalf-of flow. See [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
 
 Entra's `sub` claim is unique to each app, so the subject claim for Entra tokens is usually `oid`. The client ID claim is `azp` in v2.0 tokens, or `appid` in v1.0 tokens. See [Access token claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference).
 
@@ -117,7 +117,7 @@ An IdP with only the `EXTERNAL_AUTHORITY` capability doesn't need an authorizati
 
 ### Add the external authority profile
 
-Add a profile to the IdP that names the claims that Okta reads from the access tokens. Different IdPs put the user and the calling client in different claims. For example, Entra identifies the user in `oid` and the client in `azp`. Okta can't match a token to a user or to a delegation link until the profile tells it which claims to read.
+Add a profile to the IdP that names the claims that Okta reads from the access tokens. Different IdPs put the user and the calling client in different claims. For example, Entra identifies the user in `oid` and the client in `azp`. The IdP profile determines the claims that Okta reads from the access token. Okta can't match a token to a user or to a delegation link until it knows the claims that it needs to read.
 
 1. Send a `POST` request to the [Create an IdP profile](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProviderProfile) endpoint.
    1. Set `type` to match the IdP's `capabilities`. Use `EXTERNAL_AUTHORITY` for `["EXTERNAL_AUTHORITY"]`, or `SSO_EXTERNAL_AUTHORITY` for `["SSO", "EXTERNAL_AUTHORITY"]`.
@@ -192,19 +192,19 @@ A delegation link maps a client at the external IdP to the Okta resource that th
 
 Create the link for the type of access that the client needs.
 
-- [Direct access to an AI agent](#direct-access-to-an-ai-agent): The AI agent exchanges the external token itself. Use this when you build the AI agent in code, for example in Azure AI Foundry, so that your code can send the token exchange request to Okta.
+- [Direct access to an AI agent](#direct-access-to-an-ai-agent): An AI agent exchanges the external token itself. Use this when you build an AI agent in code, for example in Azure AI Foundry, so that your code can send the token exchange request to Okta.
 - [Gateway access](#gateway-access): The client reaches an Agent Gateway that trusts the IdP. Use this for low-code AI agents, such as Copilot Studio, that can't change how they send their tokens, so the gateway validates the external token for them.
 
 ### Direct access to an AI agent
 
-Create a delegation link from the external client to the AI agent.
+Create a delegation link from the external client to an AI agent.
 
 1. Send a `POST` request to the [Create a delegation link](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinks/other/createdelegationlink) endpoint.
    1. Set `from.type` to `EXTERNAL_AUTHORITY` and `from.tokenType` to `ACCESS_TOKEN`.
    1. Set `from.externalAuthorityOrn` to the ORN of the IdP. The IdP must be active and have an external authority profile.
    1. Set `from.externalClientIdClaimValue` to the value of the client ID claim (`claims.clientId`) in the tokens that the client presents.
    1. Set `from.externalAudienceClaimValue` to the value of the `aud` claim in the tokens that the client presents.
-   1. Set `to.resourceOrn` to the ORN of the AI agent.
+   1. Set `to.resourceOrn` to the ORN of an AI agent.
    [[style="list-style-type:lower-alpha"]]
 
    ```bash
@@ -261,9 +261,9 @@ You don't set `externalAudienceClaimValue` for gateway access. You can omit `fro
 
 ## Exchange the token
 
-You configured the IdP, linked your users to it, and created a delegation link for the external client. The last step is the token exchange itself. In this step, the AI agent sends the external access token to Okta, and Okta validates it against that configuration.
+You configured the IdP, linked your users to it, and created a delegation link for the external client. The last step is the token exchange itself. In this step, an AI agent sends the external access token to Okta, and Okta validates it against that configuration.
 
-The AI agent authenticates with its own credentials and sends the external access token as the `subject_token` in a token exchange request to the org authorization server. For the remaining request parameters and the response, see [Exchange subject token for resource token](/docs/guides/ai-agent-token-exchange/#exchange-subject-token-for-resource-token) in Set up AI agent token exchange.
+An AI agent authenticates with its own credentials and sends the external access token as the `subject_token` in a token exchange request to the org authorization server. For the remaining request parameters and the response, see [Exchange subject token for resource token](/docs/guides/ai-agent-token-exchange/#exchange-subject-token-for-resource-token).
 
 | Parameter | Description and value |
 | --- | --- |
@@ -271,7 +271,7 @@ The AI agent authenticates with its own credentials and sends the external acces
 | `subject_token` | The access token that the external IdP issued. |
 | `subject_token_type` | The value must be `urn:ietf:params:oauth:token-type:access_token`. |
 | `client_assertion_type` | The value must be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`. |
-| `client_assertion` | A signed JWT that authenticates the AI agent. |
+| `client_assertion` | A signed JWT that authenticates an AI agent. |
 
 Okta validates the external access token as follows:
 
