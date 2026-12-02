@@ -1,6 +1,6 @@
 {
-  "release" : "2026.48.0",
-  "build" : "2026.48.0-begin-294-gc153e2dd8639",
+  "release" : "2026.50.1",
+  "build" : "2026.50.1-begin-555-g5679e6d6b935",
   "categories" : [ {
     "id" : "access-gateway",
     "name" : "Access Gateway"
@@ -82,6 +82,9 @@
   }, {
     "id" : "device-access",
     "name" : "Device Access"
+  }, {
+    "id" : "device-authenticators",
+    "name" : "Device Authenticators"
   }, {
     "id" : "device-identity",
     "name" : "Device Identity"
@@ -23484,13 +23487,13 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
         "debugData" : "WorkloadPrincipalDebugData",
         "actor" : null,
-        "targets" : [ "WorkloadPrincipalResourceDetails" ],
+        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalSignOnProviderDetails", "OAuthClientDetails" ],
         "changeDetails" : [ ]
       }
     }, {
@@ -23569,13 +23572,13 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
         "debugData" : "WorkloadPrincipalDebugData",
         "actor" : null,
-        "targets" : [ "WorkloadPrincipalResourceDetails" ],
+        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalSignOnProviderDetails", "OAuthClientDetails" ],
         "changeDetails" : [ ]
       }
     }, {
@@ -23586,13 +23589,13 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
         "debugData" : "WorkloadPrincipalDebugData",
         "actor" : null,
-        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails" ],
+        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails", "WorkloadPrincipalSignOnProviderDetails", "OAuthClientDetails" ],
         "changeDetails" : [ ]
       }
     }, {
@@ -23603,13 +23606,13 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
         "debugData" : "WorkloadPrincipalDebugData",
         "actor" : null,
-        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails" ],
+        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails", "WorkloadPrincipalSignOnProviderDetails", "OAuthClientDetails" ],
         "changeDetails" : [ ]
       }
     }, {
@@ -23637,7 +23640,7 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
@@ -23654,7 +23657,7 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
@@ -23671,13 +23674,13 @@
         "created" : "2026-06-05",
         "release" : "2026.07.0"
       },
-      "beta" : true,
+      "beta" : false,
       "internal" : false,
       "tags" : [ "event-hook-eligible", "workload-principal" ],
       "schema" : {
         "debugData" : "WorkloadPrincipalDebugData",
         "actor" : null,
-        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails" ],
+        "targets" : [ "WorkloadPrincipalResourceDetails", "WorkloadPrincipalAiAgentImportDetails", "WorkloadPrincipalSignOnProviderDetails", "OAuthClientDetails" ],
         "changeDetails" : [ "WorkloadPrincipalChangeDetailsEntry" ]
       }
     }, {
@@ -56304,6 +56307,22 @@
             "customer" : false,
             "format" : "id",
             "examples" : [ "X2VCdlgDiOx8wuRzdWiZ6gAABOk", "X04hrZh4mEb9dgc6GkD5@AAACPU" ]
+          },
+          "failed_app_instance_ids" : {
+            "type" : "List",
+            "sensitive" : false,
+            "personal" : false,
+            "customer" : false,
+            "format" : "text",
+            "examples" : [ "[]", "[0oa9trrz4ezn3eA6y1t7, 0oahz5y1qAZHenikC0g4]" ]
+          },
+          "logged_out_app_instance_ids" : {
+            "type" : "List",
+            "sensitive" : false,
+            "personal" : false,
+            "customer" : false,
+            "format" : "text",
+            "examples" : [ "[]", "[0oa9trrz4ezn3eA6y1t7, 0oahz5y1qAZHenikC0g4]" ]
           },
           "app_instance_ids" : {
             "type" : "List",

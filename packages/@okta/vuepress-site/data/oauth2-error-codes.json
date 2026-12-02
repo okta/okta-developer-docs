@@ -1,6 +1,6 @@
 {
-  "release" : "2026.48.0",
-  "build" : "2026.48.0-begin-294-gc153e2dd8639",
+  "release" : "2026.50.1",
+  "build" : "2026.50.1-begin-555-g5679e6d6b935",
   "errors" : [ {
     "title" : "Access denied",
     "statusCode" : 403,
@@ -1268,6 +1268,13 @@
     "internalErrorCode" : "expired_password_credentials",
     "errorCode" : "invalid_grant",
     "errorDescription" : "Password has expired."
+  }, {
+    "title" : "Breached password credentials",
+    "statusCode" : 400,
+    "statusReasonPhrase" : "Bad Request",
+    "internalErrorCode" : "breached_password_credentials",
+    "errorCode" : "invalid_grant",
+    "errorDescription" : "Breached credential recognized. Reset your password."
   }, {
     "title" : "Missing password enrollment",
     "statusCode" : 400,
@@ -2997,6 +3004,13 @@
     "internalErrorCode" : "too_many_resources",
     "errorCode" : "invalid_target",
     "errorDescription" : "Too many 'resource' parameters in the request; maximum allowed is en."
+  }, {
+    "title" : "Ambiguous resource",
+    "statusCode" : 400,
+    "statusReasonPhrase" : "Bad Request",
+    "internalErrorCode" : "ambiguous_resource",
+    "errorCode" : "invalid_target",
+    "errorDescription" : "The 'resource' parameter is required because more than one resource was used in the authorization request."
   }, {
     "title" : "Token exchange invalid audience",
     "statusCode" : 400,
