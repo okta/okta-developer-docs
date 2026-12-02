@@ -6,8 +6,6 @@ layout: Guides
 
 Learn how the Okta for AI Agents V2 APIs differ from the V1 APIs, and what to change in your API calls.
 
-<!-- TODO: Re-check the spec-derived V2 examples against the final specs before release. Most V2 examples come from the okta-oas3 specs on master (specs/monolith/secures-ai/spec/v2). Verified against live calls in the test org on 2026-11-17 and 2026-11-24: AI agent registration, Agent Gateway registration, client authentication settings (the DCR success path is not verified), token request settings, connections to the Okta MCP Server and a custom authorization server, potential connections, the MCP server OAuth client and JWKs routes, and the API server tenantId link and PATCH. TODO: Recheck every V2 API reference link before the PR (owner: Susan). On 2026-11-24 all 17 links with the v2 suffix returned 404. The same tag names without the suffix returned 200 for 10 tags, but curl can't show whether those pages are V1 or V2. Seven tags returned 404 either way: agentgatewayserverresource, externalauthorizationserver, resourceserveroperations, resourceservertokenrequestsettings, agentgatewayregistration, mcpservercredentials, and resourceconnections. The guide has no See also section (Susan, 2026-11-24). -->
-
 ---
 
 #### Learning outcomes
@@ -62,7 +60,7 @@ Use this table to find the API that you call. Select the link in the last column
 | V1 API | V2 availability | Summary of changes | Details |
 | --- | --- | --- | --- |
 | **Agents and Agent Gateways** | | | |
-| AI Agent Registration | Available | Writes are synchronous. `appId`, `externalId`, and `platform` removed. Link format changed, and a `links` parameter selects the links returned. | [AI Agent Registration](#ai-agent-registration) |
+| AI Agent Registration | Available | Writes are synchronous. `appId` removed. `externalId` and `platform` returned only in `profile`. Link format changed, and a `links` parameter selects the links returned. | [AI Agent Registration](#ai-agent-registration) |
 | Virtual MCP Server Registrations (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. Writes are synchronous. `_links` removed from individual objects. | [Virtual MCP Server Registrations](#virtual-mcp-server-registrations-agent-gateways) |
 | Virtual MCP Servers (Resource Server) (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. `_links` removed from individual objects. Read-only: authorization server add and remove calls removed. | [Virtual MCP Servers](#virtual-mcp-servers-agent-gateways) |
 | AI Agent Credentials | Available | Link format changed. `_links` returned on `GET` only when you pass the new `links` query parameter. The client secrets list returns `data`. | [AI Agent Credentials](#ai-agent-credentials) |
@@ -75,7 +73,7 @@ Use this table to find the API that you call. Select the link in the last column
 | MCP Server Capabilities | Available | Discovery request properties moved under `credential`. `CLIENT_AUTH_SETTINGS` renamed `BROKERED_CONSENT`. `_links` removed from individual objects. Discovery is asynchronous. | [MCP Server Capabilities](#mcp-server-capabilities) |
 | API Server Registration | Available | Writes are synchronous. `_links` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [API Server Registration](#api-server-registration) |
 | Agent-to-Agent Server Registrations | Available | `_links` removed. Authorization servers are linked by `orn`. Authorization server writes are synchronous. | [Agent-to-Agent Server Registrations](#agent-to-agent-server-registrations) |
-| Client Authentication Settings | Available | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. New `client_credentials` grant type. (??is this right??) | [Client Authentication Settings](#client-authentication-settings) |
+| Client Authentication Settings | Available | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. `AGENT_IMPORT` can use the `client_credentials` grant type. | [Client Authentication Settings](#client-authentication-settings) |
 | Token Request Settings | Available | Same operations and bodies. Only the version in the path changes. | [Token Request Settings](#token-request-settings) |
 | **Connections** | | | |
 | AI Agent Connections, MCP Server Connections, and Virtual MCP Connections | Available | Consolidated into one Resource Connections collection. The actor moves into the body. `connectionType` splits into `protocolType` and `resourceType`. | [Resource Connections](#resource-connections) |
@@ -103,13 +101,12 @@ In V2, the result is in the response:
 | Delete agent (`DELETE`) | `202`, no body | `204` |
 | Activate or deactivate agent | `202`, no body | `204` |
 
-### Removed properties
+### Property changes
 
-V2 removes these properties from the agent response and from create, update, and patch requests:
+V1 deprecated `appId`, and V2 removes it from the agent response and from create, update, and patch requests. Use the [Delegation Links API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinksv2) instead.
 
-- `appId`: Use the [Delegation Links API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinks) instead.
-- `externalId`
-- `platform`
+V2 returns `externalId` and `platform` only in `profile`. In V1, some orgs return them at the top level of the agent, and others return them in `profile`.
+Okta returns them only for imported agents, or when you set them in the create request.
 
 ### Link changes
 
@@ -124,7 +121,8 @@ The V2 spec documents a `Link` response header on the list operation. It has `se
 Make these changes:
 
 - Stop polling an operation after you register, replace, update, delete, activate, or deactivate an agent. Read the response instead.
-- Remove `appId`, `externalId`, and `platform` from your requests. Use the Delegation Links API instead of `appId`.
+- Remove `appId` from your requests. Use the Delegation Links API instead.
+- Send and read `externalId` and `platform` in `profile`.
 - Stop reading `_links.self`. Read `providers` as an array of URL strings.
 - Pass the `links` query parameter to choose which links a list or retrieve response includes.
 - Page through agent lists with the `Link` response header or `_links.next`.
@@ -152,18 +150,16 @@ HTTP/1.1 202 Accepted
 Location: https://{yourOktaDomain}/workload-principals/api/v1/operations/op-1a2b3c4d
 ```
 
-After the operation completes, `GET /workload-principals/api/v1/ai-agents/wlpx8kR27j0U7HGDM1h4` returns the agent. The V1 agent includes `externalId`, `appId`, `platform`, and `_links` objects with an `href`. A new agent has a `status` of `STAGED` until you activate it:
+After the operation completes, `GET /workload-principals/api/v1/ai-agents/wlpx8kR27j0U7HGDM1h4` returns the agent. The V1 agent includes `appId` and `_links` objects with an `href`. A new agent has a `status` of `STAGED` until you activate it:
 
 ```json
 {
   "id": "wlpx8kR27j0U7HGDM1h4",
-  "externalId": "7TTZGRL8PV",
   "created": "2022-04-04T15:56:05.000Z",
   "lastUpdated": "2022-05-05T18:15:44.000Z",
   "status": "STAGED",
   "source": "MANUAL",
   "appId": "0oab1234EXAMPLEID5d6",
-  "platform": "OKTA",
   "profile": {
     "name": "Orchestrator Agent",
     "description": "Orchestrator Agent"
@@ -198,7 +194,7 @@ The V2 request to `POST /workload-principals/api/v2/ai-agents` doesn't include `
 }
 ```
 
-The V2 response is `201 Created` with the agent. The agent has no `externalId`, `appId`, or `platform`. The `_links` values are plain URL strings, and there's no `self` link. The new agent has a `status` of `STAGED`. Call the activate operation to make it `ACTIVE`:
+The V2 response is `201 Created` with the agent. The agent has no `appId`. The `_links` values are plain URL strings, and there's no `self` link. The new agent has a `status` of `STAGED`. Call the activate operation to make it `ACTIVE`:
 
 ```json
 {
@@ -223,7 +219,7 @@ The V2 response is `201 Created` with the agent. The agent has no `externalId`, 
 }
 ```
 
-<!-- TODO: The V1 agent in the test org had no externalId, appId, or platform, but the V1 example shows them because the request sends appId. Check whether they appear only for agents that have an appId or only for imported agents (owner: Mymoona, or retest with an imported agent). The providers link in both examples is spec-derived, because no test agent has a provider. -->
+<!-- Mymoona confirmed on 2026-12-02 that Okta returns externalId and platform only for imported agents or when the create request sets them. V2 returns them only in profile. V1 returns them at the top level, or in profile when SECURE_AI_AGENTS_UNIFY_IDENTITY is on. The providers link in both examples is spec-derived, because no test agent has a provider. -->
 
 V1 and V2 return the same agents. You can read a V2-created agent through the V1 path, and the reverse.
 
@@ -520,8 +516,6 @@ The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4g
 }
 ```
 
-<!-- Okta auto-generates the custom authorization server for each Agent Gateway, so V2 has no add or remove calls (engineering, 2026-11-12). The optional authorizationServer property on create (EXTERNAL_AUTHORITY, SECURE_AI_EXTERNAL_IDP_GATEWAY) applies to V1 and V2, but the guide doesn't document it because it's under development. TODO: Revisit when SECURE_AI_EXTERNAL_IDP_GATEWAY goes GA (owner: Ted Zhou). -->
-
 ---
 
 ## AI Agent Credentials
@@ -649,7 +643,7 @@ With `links=ALL`, each credential includes `activate`, `deactivate`, and `delete
 
 ## Delegation Links
 
-<!-- TODO: Add the V2 API reference link for Delegation Links. Susan's list of V2 reference URLs on 2026-11-19 left it blank (owner: Susan). The spec tag is DelegationLinksV2, so the page is probably under secures-ai-workload-principals/tags/delegationlinksv2, but that is a guess. -->
+For the V2 calls, see the [Delegation Links API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinksv2).
 
 The endpoints, operations, query parameters, scopes, and response codes are the same in V1 and V2. The request and response bodies and the `_links` format differ.
 
@@ -1471,7 +1465,7 @@ The create call for the OAuth client takes no request body in either version. Th
 
 In V1, read the same identity from the `oauthClient` property of the MCP server. The delete call doesn't change, apart from the path.
 
-<!-- TODO: Confirm the V2 MCP server OAuth client and JWKs routes ship by the Dec 4 code freeze, because the summary row says Available (owner: Susan). TODO: SECURE_AI_MCP_AS_CLIENT needs a customer-facing name (owner: Kenton or Lalitha). The V2 spec still says DELETE oauth-client returns 409 while keys remain, but Okta now deletes the keys with the client. Dylan Cooper offered to fix the V1 and V2 specs, and the guide already follows the behavior. The ai-mcp-server-token-exchange guide can switch to the V2 paths after release. -->
+<!-- The V2 spec still says DELETE oauth-client returns 409 while keys remain, but Okta now deletes the keys with the client. Dylan Cooper offered to fix the V1 and V2 specs, and the guide already follows the behavior. The ai-mcp-server-token-exchange guide can switch to the V2 paths after release. -->
 
 ---
 
@@ -1700,8 +1694,6 @@ On a V2 list, such as `GET /resource-servers/api/v2/mcp-servers/ems8nUa7p0g4zrZb
 
 The `search` parameter is required on the tools list in both versions. In V2, it supports `eq` on `credential.authType` (`BROKERED_CONSENT` or `IDENTITY_ASSERTION`), `credential.clientAuthSettingsId`, and `credential.tokenRequestSettingsId`. In V1, the brokered consent value is `CLIENT_AUTH_SETTINGS`. The discoveries list supports the same `search` filter, but it's optional.
 
-<!-- TODO: Confirm the customer-facing name of SECURE_AI_GATEWAY_XAA, and whether V2 keeps CLIENT_AUTH_SETTINGS for the V1 value only (owner: Kenton or Lalitha). TODO: Discovery through an Okta custom authorization server ends FAILED in the test org with "Resource not found: pcav7ittzufGrQkHGao5 (User)". Kevin Tang said that ID is the public client app and asked for a rebuild, which failed the same way. Hypothesis sent to Kevin: all test calls use a service app token, not a signed-in admin (owner: Kevin Tang, OKTA-1311476). The guide's tokenRequestSettingsOrn instructions stand. TODO: Test discovery through an external authorization server with a jwt-bearer settings object once the test org has one with a working token endpoint (owner: Susan). -->
-
 ---
 
 ## API Server Registration
@@ -1914,7 +1906,7 @@ The response is `200` with the link. Only the `lastUpdated` of the link changes.
 
 To clear the tenant ID, send `"tenantId": null`. The response then has `"identityAssertion": {}`.
 
-<!-- The V2 examples for adding a link with a tenantId and changing it match live calls from 2026-11-24. The other V2 examples in this section are spec-derived. TODO: SECURE_AI_APIS_V2 and SECURE_AI_XAA_PHASE_3, which gate the app instance examples, need customer-facing names (owner: Kenton or Lalitha). -->
+<!-- The V2 examples for adding a link with a tenantId and changing it match live calls from 2026-11-24. The other V2 examples in this section are spec-derived. -->
 
 ---
 
@@ -2217,8 +2209,6 @@ Send the V2 request to `POST /resource-servers/api/v2/client-auth-settings`:
 
 Both versions return `201` with the settings, in the same shape as the previous responses. Use the Okta Resource Name (ORN) of the settings in your [STS connection to the Okta MCP Server](#connect-to-the-okta-mcp-server).
 
-<!-- TODO: The success path of DCR is unverified: what the COMPLETED operation looks like, and whether its resource is the new settings. That needs an authorization server with a working registration endpoint (owner: Susan). TODO: Test the authorizationServerConfiguration and additionalRequestParameters properties, which need an API server resource or an eligible app (owner: Susan). -->
-
 ---
 
 ## Token Request Settings
@@ -2292,8 +2282,6 @@ This example lists the settings for one MCP server. The V2 call:
 ```http
 GET /resource-servers/api/v2/token-request-settings?search=resourceOrn%20eq%20%22orn:okta:directory:00o1n8sbwArJ7OQRw406:resource-servers:mcp:ems8nUa7p0g4zrZbs2f4%22&limit=20
 ```
-
-<!-- TODO: SECURE_AI_GATEWAY_XAA, which gates Token Request Settings in V1 and V2, needs a customer-facing name (owner: Kenton or Lalitha). Not tested: a create with a second settings object for the same authorization server. The guide covers both versions even though no customer has V1 token request settings (Lalitha Pidaparthi, 2026-11-16). -->
 
 ---
 
@@ -2537,6 +2525,8 @@ V1 answers one question: which targets of one `connectionType` exist. V2 answers
 - Reverse: which actors can connect to a resource?
 - App instance: which API servers and service accounts of an app instance can actors connect to?
 
+Each item in the response is a row: one candidate connection for each combination of actor, resource, and protocol.
+
 #### Query changes
 
 | Aspect | V1 | V2 |
@@ -2603,7 +2593,7 @@ A reverse query returns the forward rows of the resource, plus the actor that ca
 | Raw IDs | `appInstanceId`, `apiServerId`, and `mcpServerId` on STS access token rows | Removed. Use ORNs. |
 | `_links` | `_links.self` and `_links.web` on referenced objects | Removed from rows |
 
-#### Create a connection from a row (??what are rows??)
+#### Create a connection from a row
 
 A row isn't a complete create request. Add these values before you call `POST /resource-connections/api/v2/connections`.
 
@@ -2913,10 +2903,6 @@ The V2 call anchors `search` on the agent, and the type properties are optional:
 GET /resource-connections/api/v2/potential-connections?search=actor.wlpId%20eq%20%22wlpkhjm0jnDp8RrUu0g4%22%20and%20protocol.protocolType%20eq%20%22IDENTITY_ASSERTION%22%20and%20resource.resourceType%20eq%20%22A2A_SERVER%22
 ```
 
-<!-- TODO: XAA_OKTA_MCP_SERVER, which gates connections to the Okta MCP Server, needs a customer-facing name (owner: Kenton or Lalitha). -->
-
-<!-- TODO: Ask engineering whether the relative hrefs in V1 connection _links are intended. They have no host and no leading slash, for example workload-principals/api/v1/ai-agents/{id}/connections/{connectionId}. The guide keeps the spec's absolute URLs (owner: Susan decides who). -->
-
 V1 managed connections and the AI agent, MCP server, and virtual MCP server connection APIs remain until April 30, 2027.
 
 ---
@@ -3162,7 +3148,7 @@ There's no V2 version of this API. Keep using the V1 STS callback endpoint.
 
 1. Change the path prefix in your calls from `/api/v1` to `/api/v2`.
 2. Stop polling operations for write calls that are synchronous in V2.
-3. Remove references to `appId`, `externalId`, and `platform` on AI agents.
+3. Remove references to `appId` on AI agents, and read `externalId` and `platform` from `profile`.
 4. Update code that reads `_links`.
 5. Update code that branches on operation `type` values.
 6. Stop sending `to.authorizationServerOrn` and stop creating `ID_TOKEN` links in Delegation Links calls.
