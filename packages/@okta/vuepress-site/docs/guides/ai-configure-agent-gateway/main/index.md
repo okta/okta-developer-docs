@@ -102,6 +102,54 @@ When the operation completes, retrieve the Agent Gateway ([Retrieve a virtual MC
 
 > **Note**: Make note of the `orn` in the response. You need this for additional requests.
 
+## Use an external IdP as the authorization server
+<ApiLifecycle access="ie" />
+
+By default, Okta creates a custom authorization server for the Agent Gateway. Instead, you can set an external IdP, such as Microsoft Entra, as the authorization server. The gateway then accepts access tokens that the external IdP issues. Okta doesn't create a custom authorization server for the gateway in this case.
+
+To use an external IdP, add the `authorizationServer` object to the request when you [create the Agent Gateway](#create-the-agent-gateway).
+
+### Before you begin
+
+- Configure the IdP as an external authority, with an external authority profile. See [Configure the IdP](/docs/guides/ai-agent-external-authority-token-exchange/#configure-the-idp) in Set up AI agent token exchange with an external IdP.
+- The IdP must be active and must be an OIDC IdP with an issuer.
+- The admin or API token that creates the gateway needs permission to view the IdP.
+
+### Request
+
+```json
+POST /workload-principals/api/v1/virtual-mcp-servers
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "resourcePath": "engineering-tools",
+  "profile": {
+    "displayName": "Engineering Tools",
+    "description": "Aggregated MCP tools for engineering workflows"
+  },
+  "authorizationServer": {
+    "type": "EXTERNAL_AUTHORITY",
+    "identityProviderOrn": "orn:okta:idp:{orgId}:identity_providers:{idpId}",
+    "audience": "{audience}"
+  }
+}
+```
+
+| Property | Description |
+| --- | --- |
+| `authorizationServer.type` | The value must be `EXTERNAL_AUTHORITY`. If you omit `authorizationServer`, Okta creates a custom authorization server for the gateway. |
+| `authorizationServer.identityProviderOrn` | The ORN of the IdP. Required when `type` is `EXTERNAL_AUTHORITY`. |
+| `authorizationServer.audience` | The value that the IdP puts in the `aud` claim of tokens that it issues for this gateway. For Microsoft Entra, this is the client ID of the gateway's app registration. Required when `type` is `EXTERNAL_AUTHORITY`. The maximum length is 512 characters. |
+
+> **Note**: A gateway has one authorization server. You set it when you create the gateway and you can't change it afterward. Deleting the IdP removes its link to the gateway.
+
+The response and the operation polling are the same as for a gateway that uses a custom authorization server. See [Create the Agent Gateway](#create-the-agent-gateway).
+
+### Give agents access
+
+For a gateway that uses an external IdP, create a delegation link with `from.type` set to `EXTERNAL_AUTHORITY` for each client that calls the gateway. Set `from.externalClientIdClaimValue` to the client ID that the external IdP puts in its tokens. See [Gateway access](/docs/guides/ai-agent-external-authority-token-exchange/#gateway-access) in Set up AI agent token exchange with an external IdP.
+
 ## Create a delegation link
 
 The delegation link declares that the MCP client app is authorized to delegate to this Agent Gateway on behalf of users. The gateway rejects token exchanges without a valid delegation link in place. See [Create a delegation link](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinks/other/createdelegationlink).

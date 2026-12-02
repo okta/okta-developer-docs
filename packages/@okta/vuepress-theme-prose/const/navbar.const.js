@@ -596,6 +596,10 @@ export const guides = [
             guideName: "ai-agent-third-party-token-exchange",
           },
           {
+            title: "Set up AI agent token exchange with an external IdP",
+            guideName: "ai-agent-external-authority-token-exchange",
+          },
+          {
             title: "Configure an AI agent for Agent Gateway",
             guideName: "ai-configure-agent-for-gateway",
           },
