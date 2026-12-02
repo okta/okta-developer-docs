@@ -32,7 +32,7 @@ The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users an
 
 * When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
 
-* The API request `PUT /api/v1/users/{userId}` returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
+* The API request `PUT /api/v1/users/{userId}` sometimes returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
 
 ## November
 
