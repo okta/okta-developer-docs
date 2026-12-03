@@ -1,12 +1,28 @@
 import { Api } from "../util/api.service";
 
+const embargoMessageKeys = {
+  belarus: 'signupBlockedBelarus',
+  cuba: 'signupBlockedCuba',
+  iran: 'signupBlockedIran',
+  northKorea: 'signupBlockedNorthKorea',
+  russia: 'signupBlockedRussia',
+  syria: 'signupBlockedSyria',
+};
+
 export class SignUpValidation {
   errorDictionary = {
     email: "Invalid email.",
     firstName: "Invalid first name.",
     lastName: "Invalid last name.",
     notWorkEmail: "Business email is required.",
-    emptyField: "This field is required."
+    emptyField: "This field is required.",
+    signupBlocked: "We can't complete your sign-up at this time.",
+    signupBlockedBelarus: 'Okta sign-up is blocked in Belarus.',
+    signupBlockedCuba: 'Okta sign-up is blocked in Cuba.',
+    signupBlockedIran: 'Okta sign-up is blocked in Iran.',
+    signupBlockedNorthKorea: 'Okta sign-up is blocked in North Korea.',
+    signupBlockedRussia: 'Okta sign-up is blocked in Russia.',
+    signupBlockedSyria: 'Okta sign-up is blocked in Syria.',
   };
 
   constructor(form, baseUri) {
@@ -54,8 +70,17 @@ export class SignUpValidation {
       return;
     }
 
-    // If not a work email, display errror
-    if (!(await this._isWorkEmail(this.form[key].value))) {
+    const { isBusinessEmail, embargoedCountry } = await this._validateEmailDomain(this.form[key].value);
+
+    // If the email domain belongs to an embargoed country, block sign-up
+    if (embargoedCountry) {
+      const messageKey = embargoMessageKeys[embargoedCountry] || 'signupBlocked';
+      this._setInputError(key, this.errorDictionary[messageKey]);
+      return;
+    }
+
+    // If not a work email, display error
+    if (!isBusinessEmail) {
       this._setInputError(key, this.errorDictionary.notWorkEmail);
     }
   }
@@ -92,21 +117,21 @@ export class SignUpValidation {
     return re.test(value);
   }
 
-  async _isWorkEmail(email) {
+  async _validateEmailDomain(email) {
     const oktaApi = new Api(this.baseUri);
     try {
       const email_domain = email.split('@')[1];
-      const { data: { isBusinessEmail } } = await oktaApi
+      const { data: { isBusinessEmail, embargoedCountry } } = await oktaApi
         .get('/free-trial/api/email-validation/', {
           params: { email_domain },
         });
 
-      return isBusinessEmail;
+      return { isBusinessEmail, embargoedCountry };
     } catch (err) {
       console.error(err);
       // If the API fails, log the error
-      // and assume the email was a work email
-      return true;
+      // and assume the email was a work email that isn't embargoed
+      return { isBusinessEmail: true, embargoedCountry: null };
     };
   }
 }
