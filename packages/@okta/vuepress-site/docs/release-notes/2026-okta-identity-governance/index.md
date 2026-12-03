@@ -11,6 +11,39 @@ title: Okta Identity Governance API release notes 2026
 
 Okta Identity Governance is available for both Okta Classic Engine and Okta Identity Engine.
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Automate access request management with Tasks APIs is GA in Preview](#automate-access-request-management-with-tasks-apis-is-ga-in-preview) | May 20, 2026 |
+| [Cancel request APIs are GA in Preview](#cancel-request-apis-are-ga-in-preview) | September 10, 2026 |
+
+#### Automate access request management with Tasks APIs is GA in Preview
+
+The Tasks APIs allow admins to automate the management of in-flight access requests and build custom approval logic using tools like Okta Workflows. These APIs enable the integration of the access request lifecycle into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These APIs are only available for access requests managed by conditions:
+
+* **Management APIs** > **Access Request - V2** > [Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/tasks)
+* **End user APIs** > [My Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-tasks)
+
+See [Manage and customize open-access requests](/docs/guides/iga-ar-tasks/main/).
+<!-- OKTA-1328920 OKTA-1162968 IN_FLIGHT_REQUEST_API -->
+
+#### Cancel request APIs are GA in Preview
+
+Okta Identity Governance (OIG) has added three new cancel-request API endpoints to give orgs improved control over the lifecycles of active and pending access requests. These endpoints allow admins and end users to programmatically cancel unnecessary requests. They enable the integration of access request lifecycle management into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These new cancel request endpoints support canceling both requests built with Request Types (V1 APIs) and those built with Request Conditions (V2 APIs). See
+
+* **Management APIs** > **Access Request - V2** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/updaterequestv2)
+* **Management APIs** > **Access Request - V1** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v1-reference/requests/updaterequest)
+* **End user APIs** > **My requests** > [Update my request](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-requests/updatemyrequestv2)
+<!-- OKTA-1328920 OKTA-1263857 IN_FLIGHT_REQUEST_API -->
+
 ## November
 
 ### Version 2026.47.1

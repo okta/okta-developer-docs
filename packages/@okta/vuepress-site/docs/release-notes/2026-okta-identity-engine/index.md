@@ -11,6 +11,108 @@ title: Okta Identity Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [New endpoints for device OS accounts is GA in Preview](#new-endpoints-for-device-os-accounts-is-ga-in-preview) | July 15, 2026 |
+| [AI agent lifecycle events have new event types](#ai-agent-lifecycle-events-have-new-event-types) | December 2, 2026 |
+| [New event types for Secure Access Monitor plugin registration and deletion](#new-event-types-for-secure-access-monitor-plugin-registration-and-deletion) | December 2, 2026 |
+| [Self-service registration policy for ITP is GA in Production](#self-service-registration-policy-for-itp-is-ga-in-production) | October 7, 2026 |
+| [Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview](#device-visibility-for-windows-desktop-mfa-and-device-bound-sso-is-ga-in-preview) | November 18, 2026 |
+| [Delegation links API now supports MCP server metadata](#delegation-links-api-now-supports-mcp-server-metadata) | December 2, 2026 |
+| [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
+| [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Choose which IdP federated users re-authenticate with is EA](#choose-which-idp-federated-users-re-authenticate-with-is-ea) | December 2, 2026 |
+| [Developer documentation updates in 2026.48.0](#developer-documentation-updates-in-2026-48-0) | December 2, 2026 |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### New endpoints for device OS accounts is GA in Preview
+
+The `GET /api/v1/devices/{deviceId}/os-accounts` and `GET /api/v1/devices/{deviceId}/os-accounts/{osAccountId}` endpoints return fields for each OS account, including `status`, `lastSeenAt`, and linked device resource details. Use the `expand` query parameter to include user profile or enrollment details in the response. Set `expand` to `users` for the Okta user profile, or to `account_linked_enrollments` for Platform SSO and desktop MFA enrollment status and last authentication time. This supports the Device Visibility feature for macOS and Windows devices. See [List all OS accounts for a device](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/listdeviceosaccounts) and [Retrieve an OS account](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/getdeviceosaccount).
+<!-- OKTA-847027 OKTA-1195839 OKTA-1161889 DEVICE_ACCESS_DEVICE_VISIBILITY -->
+
+#### AI agent lifecycle events have new event types
+
+AI agent operations now generate System Log events with `workload_principal.ai_agent.` event types instead of the shared `workload_principal.` types. The renamed events are `register`, `update`, `activate`, `deactivate`, `delete`, `sign_on_provider.add`, and `sign_on_provider.remove`. For example, deactivating an AI agent now generates `workload_principal.ai_agent.deactivate` instead of `workload_principal.deactivate`. Update any System Log queries, event hooks, or log streaming filters that use the previous event types for AI agents. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.ai_agent).
+<!-- OKTA-1194888 OKTA-1095175 -->
+
+#### New event types for Secure Access Monitor plugin registration and deletion
+
+Secure Access Monitor now generates the `workload_principal.secure_access_monitor.register` event when a plugin is registered and the `workload_principal.secure_access_monitor.delete` event when a plugin is deleted. Previously, it generated the shared `workload_principal.register` and `workload_principal.delete` events. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.secure_access_monitor).
+<!-- OKTA-1194895 OKTA-1322762 -->
+
+#### Self-service registration policy for ITP is GA in Production
+
+The [Policies](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) API now supports the `SELF_SERVICE_REGISTRATION` policy type for ITP. Use it to control self-service registration attempts based on network zone and email domain checks.
+
+A self-service registration policy rule can evaluate the requester's network zone and check whether the registration email domain is on Okta's list of known suspicious or disposable domains. When a rule matches, its action allows or denies the registration attempt.
+
+Use the [Map a resource to a policy](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/other/mapresourcetopolicy) API with the new `PROFILE_ENROLLMENT` resource type to link a self-service registration policy to a profile enrollment policy.
+<!-- OKTA-1182716 OKTA-1204105 SELF_SERVICE_REGISTRATION_POLICY -->
+
+#### Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview
+
+The device details page for managed Windows devices now shows Desktop MFA (DMFA) enrollments and Device-Bound SSO (DBSSO) sessions. When a Windows device registered through Okta Device Access has a DMFA enrollment, the OS account is linked to the Okta user. The offline factors enrolled for that OS account appear in the account details alongside DBSSO session status and factors. This makes it easier for IT and security admins to confirm which users and offline factors are enrolled on a Windows device. See [View Windows device details](https://help.okta.com/okta_help.htm?type=oie&id=devices-view-details-win).
+<!-- OKTA-1255602 -->
+
+#### Delegation links API now supports MCP server metadata
+
+The List all delegation links operation (`GET /workload-principals/api/v1/delegation-links`) now supports `expand=mcpServerMetadata`. When a link's source (`from.clientOrn`) is an MCP server, the response includes `_embedded.mcpServerMetadata` with the MCP server's ID and name.
+<!-- OKTA-1310808 -->
+
+#### Updates to the user.risk.detect System Log event
+
+The `user.risk.detect` System Log event now includes more context for select Identity Threat Protection detections:
+
+* A `Session` target is added for session-bound detections.
+* An `AuthenticatorEnrollment` target is added for the Suspected Brute Force Attack detection when an authenticator was involved.
+* `securityContext.indicators` now contains the flagged IP address for the Entity Critical Action From High Threat IP and Okta Threat Intelligence detections, and the flagged user agent for the Suspicious Authenticator Enrollment from an emulator detection.
+
+See [Event Types](/docs/reference/api/event-types/?q=user.risk.detect).
+<!-- OKTA-1316271 -->
+
+#### Runtime Kill Switch for Agent Gateway AI agents is GA in Preview
+
+AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent),  the Agent Gateway immediately stops accepting requests from that agent, usually within seconds, so it can no longer reach its resources through the gateway. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
+<!-- OKTA-1323039 SECURE_AI_AGENT_KILL_SWITCH_UI -->
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
+
+#### Choose which IdP federated users re-authenticate with is EA
+
+The identity claims sourcing policy now supports two new `refresh.redirectType` values. Set `SPECIFIC` to redirect users to an identity provider (IdP) that you choose, or `IDP_DISCOVERY` to redirect users to the IdP that your IdP routing rules select. You can also set `refresh.fallback.redirectType` to define the behavior when no IdP is selected. This helps orgs with more than one IdP keep re-authentication tied to the IdP they trust most. See [Configure the identity claims sourcing policy](/docs/guides/configure-identity-claims-sourcing-policy/main/).
+<!-- OKTA-1331253 -->
+
+#### Developer documentation updates in 2026.48.0
+
+* The [API Integration Actions reference](/docs/guides/oin-api-actions-contracts/) has been updated to include required properties in the schema output, actions error handling, as well as property strictness, defaults, and constraints. JSON examples are also included for each action schema contract. This is helpful if you're integrating your app with Okta using API integration actions in the Integration Builder. <!-- OKTA-1298765 -->
+
+* The new [Secure a ServiceNow AI Agent Studio agent](/docs/guides/ai-agent-secure-servicenow-ai-agent-studio/main/) guide is now available. Learn how to add Okta authentication to an existing ServiceNow AI Agent Studio agent. <!-- OKTA-1230264 -->
+
+* The new [Secure a Databricks Genie AI agent](/docs/guides/ai-agent-secure-databricks/main/) guide is now available. Learn how to add Okta authentication to an existing Databricks Genie AI agent. <!-- OKTA-1291961 -->
+
+#### Bugs fixed in 2026.48.0
+
+* The Test integration step of the OIN Wizard had design inconsistencies and unclear text. (OKTA-1238473)
+
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
+
+* For orgs with a custom domain and a custom authorization server whose issuer was set to the custom URL, ID-JAG token exchanges for Agent-to-Agent and MCP server connections returned an `invalid_target` error from the `/token` endpoint. (OKTA-1313061)
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* The API request `PUT /api/v1/users/{userId}` sometimes returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
+
 ## November
 
 ### Version 2026.47.1
