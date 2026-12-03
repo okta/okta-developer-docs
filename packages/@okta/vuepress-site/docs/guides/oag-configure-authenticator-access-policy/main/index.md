@@ -6,11 +6,7 @@ meta:
 layout: Guides
 ---
 
-<ApiLifecycle access="ea" />
-
 This guide explains how to configure Smart Card authentication and access policies for Access Gateway when in offline mode. An access policy controls which authentication methods a group of users must use to sign in to an app when Access Gateway is in offline mode.
-
-> **Note:** The Access Gateway APIs that are used for Smart Card authentication and access policy configuration are available in a Limited Early Access program and may be updated or changed based on feedback.
 
 ---
 
@@ -392,6 +388,8 @@ You've configured a Smart Card authenticator and an access policy for Access Gat
 
 ## See also
 
+* [Configure Smart Card authentication for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_SMART_CARD)
+* [Configure access policies for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_ACCESS_POLICY)
 * [Configure offline mode for Access Gateway](/docs/guides/oag-offline-mode/main/)
 * [Identity Providers Offline Mode Authenticators API documentation](https://developer.okta.com/docs/api/openapi/oag/oag/tags/idps-offline-mode-authenticators)
 * [Identity Providers Offline Mode Access Policy API documentation](https://developer.okta.com/docs/api/openapi/oag/oag/tags/idps-offline-mode-access-policy)

@@ -6,11 +6,7 @@ meta:
 layout: Guides
 ---
 
-<ApiLifecycle access="ea" />
-
 This guide explains how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
-
-> **Note:** The Access Gateway APIs that are used for offline mode configuration are available in a Limited Early Access program and may be updated or changed based on feedback. Be aware that the APIs may change.
 
 ---
 
@@ -370,5 +366,9 @@ Users are able to sign in to the offline mode app and access resources when Acce
 
 ## See also
 
+* [Temporary offline mode for Access Gateway](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_OVERVIEW)
+* [Configure Smart Card authentication for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_SMART_CARD)
+* [Configure access policies for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_ACCESS_POLICY)
+* [Customize the offline mode sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_BRANDING)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)
