@@ -304,17 +304,10 @@ To change a connection later, send a `PATCH` request to the same connection URL.
 Keep the following in mind when the gateway uses XAA to get access tokens for a remote MCP server:
 
 * **No scope downscoping**: The gateway requests all of the scopes that are configured for the connection. For an external authorization server, the scopes come from the client authentication settings. For a custom authorization server, they come from the token request settings. To limit what an AI agent can do, select specific tools in [Add tools](#add-tools). Connections that an AI agent makes directly to an MCP server, without the gateway, still support downscoping.
-* **Shared client identity**: All gateways that use the same MCP server share one client identity. The remote authorization server can't tell one gateway from another. The gateway is the policy boundary, so use its tool selection and authorization policy to control access.
 * **One set of XAA credentials per gateway**: An authorization server can have more than one set of XAA credentials. A gateway uses only one of those sets to connect to the authorization server that protects a remote MCP server.
 * **Subject mapping**: When an AI agent calls a tool, Okta sets the ID-JAG subject for the user whose agent made the call. It uses the external authorization server's optional `subjectMappingExpression`. If you don't set one, it uses the user's email address. If you change the expression, Okta issues a new access token instead of reusing a cached one.
 * **Separate credentials for XAA and STS**: You can't share one set of client credentials between XAA and the OAuth STS token exchange. An MCP server can have both, so create a separate set of credentials for each.
 * **Blocked deletion**: You can't delete token request settings while an active gateway connection uses them. Delete the connection first. You also can't delete an authorization server or a set of client credentials that XAA tool discovery uses.
-
-<!--
-  TODO before publishing (confirm, then remove this comment):
-  - Q9 (Raymond Jia, confirmed by Kevin Tang): an authorization server can have multiple XAA credential sets, but one gateway uses only one. Choosing all scopes saves an explicit list. The program page (decision 14) still says one XAA configuration per authorization server. Ask Kevin Huang to update it. Also confirm with Antoine Crepin / Kevin Huang that "Shared client identity" still holds, since the 2026-10-01 decision predates the multiple-credential-set design.
-  - Q11 half answered (Kevin Tang): token request settings are blocked from deletion while an active connection uses them. OKTA-1326716, OKTA-1326717, and OKTA-1326718 are Resolved, but their titles cover deletion blocks for XAA tool discovery only. The "Blocked deletion" bullet says exactly that. Ask Justin Abrokwah whether an authorization server or client credential set is also blocked while a gateway connection uses it, then widen the bullet.
--->
 
 ## Add tools
 
