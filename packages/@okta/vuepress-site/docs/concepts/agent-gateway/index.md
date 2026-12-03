@@ -104,7 +104,7 @@ When the connection to the remote MCP server uses XAA, the AI agent authenticate
 <!--
   TODO before publishing (confirm, then remove this comment):
   - Susan: paste each PlantUML source below into plantuml.com, export the SVG, and save it as the file named in the source image comment above that source. There are two: agent-gateway-xaa-custom-as-flow.svg and agent-gateway-xaa-external-as-flow.svg. The STS diagram in the previous section is unchanged from master.
-  - Kevin Tang confirmed the custom authorization server flow and the external authorization server flow on 2026-12-03. Kevin asked "What validation are we referring to?" about delegation link validation under XAA. The diagrams and steps omit it and consent, because Kevin didn't mention them. Susan explained the question to Kevin by direct message on 2026-12-03. Wait for his answer, or ask Isaiah Cummins whether delegation link validation applies to an XAA exchange.
+  - Kevin Tang confirmed both XAA flows and, on 2026-12-03, that delegation link validation applies to an XAA exchange. The steps now say so. The diagrams leave it out to stay small. Kevin's answer was "yes" to a question about both authorization server types. Consent isn't covered in the XAA flows, because Kevin didn't mention it.
 -->
 
 #### XAA with an Okta custom authorization server
@@ -141,7 +141,7 @@ GW -> MCP: Tool call\n(Bearer: downstream access token)
 @enduml
 -->
 
-1. The gateway sends a token exchange request to Okta. Okta returns an ID-JAG.
+1. The gateway sends a token exchange request to Okta. Okta validates the delegation link and returns an ID-JAG.
 1. The gateway redeems the ID-JAG at the custom authorization server that protects the remote MCP server. The authorization server returns a downstream access token.
 1. The gateway injects the downstream access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
 
@@ -179,7 +179,7 @@ GW -> MCP: Tool call\n(Bearer: downstream access token)
 @enduml
 -->
 
-1. The gateway sends an OAuth STS token exchange request to Okta.
+1. The gateway sends an OAuth STS token exchange request to Okta. Okta validates the delegation link.
 1. Okta checks for a cached downstream access token for that user and subject mapping. If there isn't one, Okta creates an ID-JAG. It redeems the ID-JAG at the external authorization server's token endpoint with the `jwt-bearer` grant type. The external authorization server returns a downstream access token, which Okta caches.
 1. Okta returns the downstream access token to the gateway. The gateway never sees the ID-JAG.
 1. The gateway injects the downstream access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
