@@ -1,12 +1,13 @@
 import { Api } from "../util/api.service";
 
-const embargoMessageKeys = {
-  belarus: 'signupBlockedBelarus',
-  cuba: 'signupBlockedCuba',
-  iran: 'signupBlockedIran',
-  northKorea: 'signupBlockedNorthKorea',
-  russia: 'signupBlockedRussia',
-  syria: 'signupBlockedSyria',
+// Maps embargoedCountry values from the email-validation API to display names
+const embargoedCountryDisplayNames = {
+  belarus: 'Belarus',
+  cuba: 'Cuba',
+  iran: 'Iran',
+  northKorea: 'North Korea',
+  russia: 'Russia',
+  syria: 'Syria',
 };
 
 export class SignUpValidation {
@@ -17,12 +18,6 @@ export class SignUpValidation {
     notWorkEmail: "Business email is required.",
     emptyField: "This field is required.",
     signupBlocked: "We can't complete your sign-up at this time.",
-    signupBlockedBelarus: 'Okta sign-up is blocked in Belarus.',
-    signupBlockedCuba: 'Okta sign-up is blocked in Cuba.',
-    signupBlockedIran: 'Okta sign-up is blocked in Iran.',
-    signupBlockedNorthKorea: 'Okta sign-up is blocked in North Korea.',
-    signupBlockedRussia: 'Okta sign-up is blocked in Russia.',
-    signupBlockedSyria: 'Okta sign-up is blocked in Syria.',
   };
 
   constructor(form, baseUri) {
@@ -74,8 +69,11 @@ export class SignUpValidation {
 
     // If the email domain belongs to an embargoed country, block sign-up
     if (embargoedCountry) {
-      const messageKey = embargoMessageKeys[embargoedCountry] || 'signupBlocked';
-      this._setInputError(key, this.errorDictionary[messageKey]);
+      const displayName = embargoedCountryDisplayNames[embargoedCountry];
+      const message = displayName
+        ? `Okta sign-up is blocked in ${displayName}.`
+        : this.errorDictionary.signupBlocked;
+      this._setInputError(key, message);
       return;
     }
 
