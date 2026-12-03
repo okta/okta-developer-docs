@@ -56,7 +56,10 @@ Many V2 APIs share the same changes:
 
 ## V1 to V2 summary by API
 
-Use this table to find the API that you call. Select the link in the last column for the details of the change. The table groups the APIs by the task that you do, and the sections that follow use the same order.
+Use this table to find the API that you call. The table groups the APIs by the task that you do, and the API sections that follow use that same order.
+
+- Select the link in the last column for the details of the change.
+- Each API section, except STS Authorization, links to the V2 API reference and shows the V2 resource path.
 
 | V1 API | Summary of changes | Details<br>(click link to access API section in the doc) |
 | --- | --- | --- |
@@ -87,6 +90,8 @@ Use this table to find the API that you call. Select the link in the last column
 ## AI Agent Registration
 
 For the V2 calls, see the [AI Agent Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentregistrationv2).
+
+The V2 path is `/workload-principals/api/v2/ai-agents`.
 
 The endpoints and operations are the same in V1 and V2. The request and response bodies and the response codes differ.
 
@@ -528,6 +533,8 @@ The V2 response from `GET /resource-servers/api/v2/agent-gateways/wlp1aB2cD3eF4g
 
 For the V2 calls, see the [Agent Credentials API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentpublickeyv2).
 
+The V2 paths start with `/workload-principals/api/v2/ai-agents/{agentId}/credentials`, followed by `secrets`, `jwks`, `jwks-uri`, or `public-key-mode`.
+
 The endpoints, operations, request bodies, scopes, and response codes are the same in V1 and V2. This applies to JSON Web Keys (JWKs), client secrets, public key mode, and the JSON Web Key Set (JWKS) URI. The `_links` format, the list response shape, and a new `links` query parameter differ.
 
 Errors are still `E0000001` with the same `errorCauses` messages. For example, the 50-key limit and the message that you can't delete an active key are unchanged.
@@ -651,6 +658,8 @@ With `links=ALL`, each credential includes `activate`, `deactivate`, and `delete
 
 For the V2 calls, see the [Delegation Links API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinksv2).
 
+The V2 path is `/workload-principals/api/v2/delegation-links`.
+
 The endpoints, operations, query parameters, scopes, and response codes are the same in V1 and V2. The request and response bodies and the `_links` format differ.
 
 Delegation Links was already synchronous in V1, so you don't poll for results in either version.
@@ -769,6 +778,8 @@ In V2, `_links.self` is a plain URL string:
 ## AI Agent Providers
 
 For the V2 calls, see the [AI Agent Providers API reference](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentprovidersv2).
+
+The V2 path is `/workload-principals/api/v2/ai-agent-providers`.
 
 V2 makes these changes:
 
@@ -980,6 +991,8 @@ The V2 response returns the property as `configuration.clientAuthId`, with `plat
 ## AI Agent Schema
 
 For the V2 call, see the [AI Agent Schema API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentschemav2).
+
+The V2 path is `/workload-principals/api/v2/ai-agents/schema/default`.
 
 The endpoints and response codes are the same. V2 removes `_links` from the schema response. The property definitions are the same.
 
@@ -1337,6 +1350,8 @@ This request enables the STS protocol and changes the tenant. The omitted `ident
 ## MCP Server OAuth Client and Credentials
 
 For the V2 calls, see the [MCP Server OAuth Client API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpserverclientregistrationv2) and the [MCP Server Credentials API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpservercredentialsv2).
+
+The V2 paths are under `/workload-principals/api/v2/mcp-servers/{mcpServerId}`, followed by `oauth-client` or `credentials/jwks`.
 
 An MCP server can act as an OAuth client to a downstream resource. These calls create the OAuth client identity of the MCP server. They also manage the JSON Web Keys (JWKs) that Okta uses to verify its `private_key_jwt` client assertions.
 
@@ -2014,6 +2029,8 @@ The V2 response is `201 Created` with a link object:
 ## Client Authentication Settings
 
 For the V2 calls, see the [Client Authentication Settings API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserverclientauthsettingsv2).
+
+The V2 path is `/resource-servers/api/v2/client-auth-settings`.
 
 The endpoints, operations, and scopes are the same in V1 and V2. V2 restructures the payload so that all OAuth client fields are under one `oauthClientConfiguration` object.
 
@@ -2916,6 +2933,8 @@ V1 managed connections and the AI agent, MCP server, and virtual MCP server conn
 ## Workload Principal Operations
 
 For the V2 calls, see the [Workload Principal Operations API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/workloadprincipaloperationsv2).
+
+The V2 path is `/workload-principals/api/v2/operations`.
 
 V2 makes these changes:
 
