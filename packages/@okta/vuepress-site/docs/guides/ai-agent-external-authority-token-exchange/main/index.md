@@ -273,7 +273,7 @@ An AI agent authenticates with its own credentials and sends the external access
 | `client_assertion_type` | The value must be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`. |
 | `client_assertion` | A signed JWT that authenticates an AI agent. |
 
-Okta validates the external access token as follows:
+Okta validates the external access token in the following way:
 
 1. Okta finds the active IdP that has the `EXTERNAL_AUTHORITY` capability and whose issuer matches the `iss` claim in the token. If no IdP matches, or more than one IdP matches, Okta rejects the request.
 1. Okta confirms that the token is signed with the RS256 algorithm and has a `kid` header.
