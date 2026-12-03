@@ -101,11 +101,6 @@ When an AI agent invokes a tool through the Agent Gateway, the following sequenc
 
 When the connection to the remote MCP server uses XAA, the AI agent authenticates to the gateway and sends a `tools/list` or `tools/call` request. This is the same as steps 1 to 3 of the [previous flow](#agent-gateway-flow). The difference is how the gateway gets the downstream access token. The gateway uses an ID-JAG instead of the OAuth STS token exchange with a stored refresh token. The sequence depends on the authorization server that protects the remote MCP server.
 
-<!--
-  TODO before publishing (confirm, then remove this comment):
-  - Kevin Tang confirmed both XAA flows and, on 2026-12-03, that delegation link validation applies to an XAA exchange. The steps now say so. The diagrams leave it out to stay small. Kevin's answer was "yes" to a question about both authorization server types. Consent isn't covered in the XAA flows, because Kevin didn't mention it.
--->
-
 #### XAA with an Okta custom authorization server
 
 The connection type is `IDENTITY_ASSERTION_MCP_SERVER`.
