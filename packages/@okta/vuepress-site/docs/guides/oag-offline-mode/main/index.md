@@ -59,6 +59,8 @@ To create an access token, use the [Access Tokens API](https://developer.okta.co
 
 The following sections explain which endpoints to use to configure offline mode for Access Gateway.
 
+You can also complete these tasks in the Admin Console. See [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=).
+
 ### Enable the authentication service
 
 The authentication service is a component of Access Gateway that handles user authentication when in offline mode. Enable the authentication service and provide the necessary configuration details so that Access Gateway can use it to authenticate users locally when in offline mode.
@@ -366,9 +368,11 @@ Users are able to sign in to the offline mode app and access resources when Acce
 
 ## See also
 
-* [Temporary offline mode for Access Gateway](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_OVERVIEW)
-* [Configure Smart Card authentication for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_SMART_CARD)
-* [Configure access policies for offline mode](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_ACCESS_POLICY)
-* [Customize the offline mode sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=PLACEHOLDER_OFFLINE_MODE_BRANDING)
+* [Configure the offline authentication service](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure an offline mode user store](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure IdP failover behavior and health checks](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure offline access for apps](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Customize the offline sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Override the offline failover manually](https://help.okta.com/okta_help.htm?type=oag&id=)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)
