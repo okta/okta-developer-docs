@@ -102,13 +102,12 @@ Register your AI agent manually:
 
 1. In the Admin Console, go to **Directory** > **AI Agents**.
 1. Click **Register AI agent**, and then select **Register manually**.
-1. On the **Profile** tab, enter a name and a description. Under **Identifier**, set **Platform** and **External ID** to identify the Copilot Studio AI agent.
-1. Link the web app that signs users in. Select **Create a new OIDC app linked to this AI agent**, or select an existing app. This link is permanent. To change it, delete the AI agent and create it again.
-1. On the **Client registration** tab, next to **Public/private key**, click **Configure** > **Add public key** > **Generate new key**. Copy the private key and store it securely, because Okta shows it only once. Copy the AI agent's **Client ID**.
-1. On the **Resource connections** tab, click **Add resource connection**. For **Resource type**, select **Authorization server**, select your custom authorization server, and then set the scopes to **Only allow** with your custom scope, such as `xaa:read`.
+1. On the **Profile** tab, enter a name and a description. Under **Identifier**, set **Platform** and **External ID** to identify the Copilot Studio AI agent. Click **Next**.
+1. Link the web app that signs users in. Select **Create a new OIDC app linked to this AI agent**, or select an existing app. This link is permanent. To change it, delete the AI agent and create it again. Click **Next**.
+1. Add individual owners or skip this step. Click **Save**.
+1. Select your AI Agent, and on the **Client registration** tab, next to **Public/private key**, click **Configure** > **Okta** > **Add public key** > **Generate new key**. Copy the private key and store it securely, because Okta shows it only once. Copy the AI agent's **Client ID**.
+1. On the **Resource connections** tab, click **Add resource connection**. For **Resource type**, select **Authorization server**, select your custom authorization server, and then set the scopes to **Only allow** with your custom scope, such as `xaa:read`. Click **Add**.
 1. Click **Actions** > **Activate**.
-
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm the exact labels in the manual registration steps against the current Admin Console, and whether to link to the Okta Help Center "Add AI agents manually" page instead of repeating the procedure.</span>
 
 ### Collect your configuration values
 
