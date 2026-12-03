@@ -26,7 +26,8 @@ The Okta authentication is a two-step token exchange that's the same for any AI 
 * An [Identity Engine](/docs/concepts/oie-intro/) org with the Okta for AI Agents feature enabled
 * A Microsoft Copilot Studio license and access to [Microsoft Copilot Studio](https://copilotstudio.microsoft.com)
 * A standalone Copilot Studio AI agent, published. See [Create a standalone Copilot Studio AI agent](#create-a-standalone-copilot-studio-ai-agent).
-* An AI agent identity registered in your Okta org. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta).
+* An AI agent identity in your Okta org, either imported or registered manually. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta).
+* An Agent 365 license in your Microsoft tenant, if you want Okta to import your AI agent. Otherwise, register the AI agent manually.
 * The [Azure CLI](https://learn.microsoft.com/cli/azure/) (`az`), installed and authenticated (`az login`)
 * Azure permissions: Resource Group Contributor access (for `az acr create` and `az containerapp create`) and Container Registry Repository Writer permissions
 * [Python](https://www.python.org/) 3.10 or later
@@ -84,7 +85,20 @@ The token exchange depends on Okta objects that you configure once per org. Conf
 
 ### Register your AI agent in Okta
 
-Okta imports AI agents from Microsoft 365 through the Microsoft Office 365 app integration. The import only finds Microsoft 365 declarative AI agents. It doesn't find standalone Copilot Studio AI agents, which are the kind that Direct Line can call. For a standalone AI agent, register an AI agent identity in Okta manually.
+Okta imports the AI agents that Microsoft lists in the Agent 365 catalog through the Microsoft Office 365 app integration. The import keeps AI agents whose platform is Copilot Studio, Microsoft Copilot Studio, or Foundry. It doesn't distinguish between Microsoft 365 declarative AI agents and standalone AI agents. The catalog requires an Agent 365 license in your Microsoft tenant. If Okta doesn't import your AI agent, register it manually.
+
+Import your AI agent from Microsoft:
+
+1. In Microsoft Entra, register an app.
+1. Add the Microsoft Graph **Application** permission `CopilotPackages.Read.All`, and then click **Grant admin consent**.
+1. Create a client secret, and then copy its **Value**, not the **Secret ID**.
+1. In the Okta Microsoft Office 365 app, open the **AI agent import** tab, and then enter the client ID, tenant ID, and client secret value.
+
+> **Note:** If your Microsoft tenant doesn't have an Agent 365 license, the catalog request returns a `403` error.
+
+For the optional owner, schedule, matching, and preview settings, see [Enable AI agent imports for an app](https://help.okta.com/oie/en-us/content/topics/ai-agents/ai-agent-imports-enable.htm). After the import, open the imported AI agent in **Directory** > **AI Agents**, and then complete the same user access, key, and resource connection setup that steps 4 through 7 of the manual procedure describe.
+
+Register your AI agent manually:
 
 1. In the Admin Console, go to **Directory** > **AI Agents**.
 1. Click **Register AI agent**, and then select **Register manually**.
@@ -94,9 +108,7 @@ Okta imports AI agents from Microsoft 365 through the Microsoft Office 365 app i
 1. On the **Resource connections** tab, click **Add resource connection**. For **Resource type**, select **Authorization server**, select your custom authorization server, and then set the scopes to **Only allow** with your custom scope, such as `xaa:read`.
 1. Click **Actions** > **Activate**.
 
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm whether standalone Copilot Studio AI agents can be imported in any way. The source material says the Microsoft import lists only Microsoft 365 declarative AI agents through Microsoft Graph. Also confirm the exact steps and labels for manual registration against the current Admin Console, and whether to link to the Okta Help Center "Add AI agents manually" page instead of repeating the procedure.</span>
-
-<span style="color: #c0392b;">**TODO (Engineering):** If you want to import Microsoft 365 declarative AI agents instead, add the import procedure here. The source material describes an Azure Entra ID app registration with the CopilotPackages.Read.All Application permission and admin consent, then entering the client ID, tenant ID, and client secret value on the Microsoft Office 365 app's AI agent import tab.</span>
+<span style="color: #c0392b;">**TODO (Engineering):** Confirm the exact labels in the manual registration steps against the current Admin Console, and whether to link to the Okta Help Center "Add AI agents manually" page instead of repeating the procedure.</span>
 
 ### Collect your configuration values
 
@@ -110,7 +122,7 @@ Your FastAPI app reads these values as environment variables. The token exchange
 | --- | --- | --- |
 | `COPILOT_DIRECT_LINE_SECRET` | The Direct Line secret key for your published standalone AI agent | **Copilot Studio** > your AI agent > **Channels** > **Custom website** > **Secret key** |
 
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm the Direct Line base URL (DIRECT_LINE_URL in the sample code). The source code uses a DIRECT_LINE_URL constant, but the source material doesn't give its value or say whether to read it from an environment variable. Confirm the regional endpoint for your tenant.</span>
+The sample code sets the Direct Line base URI in a `DIRECT_LINE_URL` constant. If your AI agent is a regional bot, change the value. See [Create the FastAPI entry point](#create-the-fastapi-entry-point).
 
 ## Add Okta authentication to your AI agent
 
@@ -124,10 +136,10 @@ The following example `token_exchange.py` module has no dependency on Copilot St
 
 Copilot Studio has two kinds of AI agents, and only one of them works with this guide.
 
-| Type | Appears in the Okta Microsoft import | Direct Line access | Use |
-| --- | --- | --- | --- |
-| Microsoft 365 Copilot AI agent (declarative) | Yes | No | Teams and Microsoft 365 only |
-| Standalone AI agent | No | Yes | Programmatic API calls |
+| Type | Direct Line access | Use |
+| --- | --- | --- |
+| Microsoft 365 Copilot AI agent (declarative) | No | Teams and Microsoft 365 only |
+| Standalone AI agent | Yes | Programmatic API calls |
 
 You must create a standalone AI agent for Direct Line access.
 
@@ -198,7 +210,7 @@ uvicorn>=0.29.0
 python-dotenv>=1.0.0
 ```
 
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm the dependency list. The source material doesn't include a requirements.txt for the Copilot Studio wrapper. The sample code reuses the requests and PyJWT packages that the token exchange module already installs.</span>
+<span style="color: #c0392b;">**TODO (Engineering):** Engineering hasn't verified this dependency list yet. The sample code imports only `fastapi`, `pydantic` (installed with `fastapi`), `uvicorn`, `jwt`, and `requests`, and the token exchange module adds `cryptography` through `PyJWT[crypto]`. The sample doesn't call `load_dotenv()`, so `python-dotenv` appears to be unused. Confirm with a clean install, and then remove `python-dotenv` or add the call.</span>
 
 Install the complete set of dependencies:
 
@@ -336,7 +348,12 @@ if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
 ```
 
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm the Direct Line base URL (https://directline.botframework.com/v3/directline) and that the standalone Copilot Studio channel uses it. The source material lists the three Direct Line calls (POST /v3/directline/conversations, POST /conversations/{id}/activities, GET /conversations/{id}/activities) but not the host.</span>
+> **Important:** The `DIRECT_LINE_URL` value in the sample is the global base URI, which is correct for global bots. For a regional bot, use the regional base URI instead. The global base URI can fail with a `403` error for a regional bot, because some requests can go beyond geographical boundaries. Append `/v3/directline` to the regional host:
+>
+> * Europe: `https://europe.directline.botframework.com`
+> * India: `https://india.directline.botframework.com`
+>
+> See [Direct Line API 3.0 reference](https://learn.microsoft.com/azure/bot-service/rest-api/bot-framework-rest-direct-line-3-0-api-reference).
 
 > **Note:** The `access_token` is available in your app after step 2 of the token exchange. You can pass it to downstream Okta-protected APIs. In this pattern, your app obtains it but doesn't forward it to the Copilot Studio AI agent. The AI agent receives only the user's name, email, and subject in the message.
 
@@ -425,7 +442,9 @@ The following errors are specific to the Copilot Studio integration:
 
 | Error | Root cause | Fix |
 | --- | --- | --- |
-| The AI agent doesn't appear in the Okta Microsoft import list | Okta imports only Microsoft 365 declarative AI agents. Standalone Copilot Studio AI agents aren't importable. | Register the AI agent manually in Okta. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta). |
+| The AI agent doesn't appear in the Okta Microsoft import list | The AI agent isn't in the Agent 365 catalog, or its platform isn't Copilot Studio, Microsoft Copilot Studio, or Foundry. | Confirm that your Microsoft tenant has an Agent 365 license and that the catalog lists the AI agent. Otherwise, register the AI agent manually. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta). |
+| The Okta import fails with a `403` error | Your Microsoft tenant doesn't have an Agent 365 license. | Get an Agent 365 license for the tenant, or register the AI agent manually. |
+| Direct Line returns a `403` error | The AI agent is a regional bot, and the app uses the global Direct Line base URI. | Set `DIRECT_LINE_URL` to the regional base URI. See [Create the FastAPI entry point](#create-the-fastapi-entry-point). |
 | No Direct Line secret is visible | You created a Microsoft 365 Copilot (declarative) AI agent, not a standalone one. | Create a new AI agent without the option to extend Microsoft 365 Copilot. |
 | **Channels** shows only **Teams** and **Microsoft 365 Copilot** | Same as the previous row. The AI agent is declarative. | Create a standalone AI agent. |
 | Direct Line returns no activities | The app polled before the AI agent had time to respond. | Poll with a one-second delay, for up to 15 retries. |
