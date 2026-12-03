@@ -114,13 +114,7 @@ When the connection to the remote MCP server uses XAA, the AI agent authenticate
 <!--
   TODO before publishing (confirm, then remove this comment):
   - Susan: paste the PlantUML source in the next comment into plantuml.com, export the SVG, and save it as the file named in the source image comment above. The STS diagram in the previous section is unchanged from master.
-  - Q2 answered by Kevin Tang (#agent-gateway-xaa thread, 2026-12-03). The diagram and steps follow his answer. Confirm them with Isaiah Cummins / Kamron Batmanghelich (question 1 in the trimmed draft in C0BPT3D0BBL), because Kevin used an AI assistant for his answers. Three points are not stated in his answer:
-    1. Kevin wrote that "the agent calls the Okta token endpoint" for the external authorization server case, then confirmed "yes" when asked if he meant the gateway relay. The diagram shows the gateway as the caller, matching the STS flow.
-    2. For the custom authorization server case, the access token coming back to the gateway is inferred, and so is the `jwt-bearer` grant for that redemption. Kevin named `jwt-bearer` only for the external case.
-    3. The diagram and steps omit delegation link validation and consent, because Kevin didn't mention them. Confirm whether delegation link validation still applies to an XAA exchange.
-  - The diagram leaves out the inbound steps, the cached access token check, and the subject mapping to stay simple. The cache check is in the steps. Subject mapping is in the gateway guide Considerations.
-  - Q1 half answered (Kevin Tang): discovery fires only grant.id_jag. Still open for Isaiah Cummins / Kamron Batmanghelich: what the System Log and API show when the gateway uses an ID-JAG at runtime.
-  - The Limitations row "No scope downscoping with XAA" covers both authorization server types (Kevin Tang, Q6 and Q7). See the TODO in the gateway guide about the scope source for a custom authorization server.
+  - Kevin Tang confirmed the custom authorization server flow and the external authorization server flow on 2026-12-03. Kevin asked "What validation are we referring to?" about delegation link validation under XAA. The diagram and steps omit it and consent, because Kevin didn't mention them. Susan explained the question to Kevin by direct message on 2026-12-03. Wait for his answer, or ask Isaiah Cummins whether delegation link validation applies to an XAA exchange.
 -->
 
 <!-- Generated using http://www.plantuml.com/plantuml/uml/
