@@ -103,7 +103,6 @@ When the connection to the remote MCP server uses XAA, the AI agent authenticate
 
 <!--
   TODO before publishing (confirm, then remove this comment):
-  - Susan: paste each PlantUML source below into plantuml.com, export the SVG, and save it as the file named in the source image comment above that source. There are two: agent-gateway-xaa-custom-as-flow.svg and agent-gateway-xaa-external-as-flow.svg. The STS diagram in the previous section is unchanged from master.
   - Kevin Tang confirmed both XAA flows and, on 2026-12-03, that delegation link validation applies to an XAA exchange. The steps now say so. The diagrams leave it out to stay small. Kevin's answer was "yes" to a question about both authorization server types. Consent isn't covered in the XAA flows, because Kevin didn't mention it.
 -->
 
@@ -113,7 +112,7 @@ The connection type is `IDENTITY_ASSERTION_MCP_SERVER`.
 
 <div class="full">
 
-   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an Okta custom authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-custom-as-flow.svg)
+   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an Okta custom authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-custom-as-flow.png)
 
    <!--
       source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-custom-as-flow.svg
@@ -151,7 +150,7 @@ The connection type is `STS_ACCESS_TOKEN`.
 
 <div class="full">
 
-   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an external authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-external-as-flow.svg)
+   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an external authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-external-as-flow.png)
 
    <!--
       source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-external-as-flow.svg
