@@ -99,23 +99,27 @@ When an AI agent invokes a tool through the Agent Gateway, the following sequenc
 
 ### Agent Gateway flow with XAA
 
-When the connection to the remote MCP server uses XAA, the AI agent authenticates to the gateway in the same way as in the previous flow. The difference is how the gateway gets the downstream access token. The gateway uses an ID-JAG instead of the OAuth STS token exchange with a stored refresh token.
-
-<div class="full">
-
-   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA, for an Okta custom authorization server and for an external authorization server](/img/authorization/agent-gateway-xaa-flow.svg)
-
-   <!--
-      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-flow.svg
-   -->
-
-</div>
+When the connection to the remote MCP server uses XAA, the AI agent authenticates to the gateway and sends a `tools/list` or `tools/call` request. This is the same as steps 1 to 3 of the [previous flow](#agent-gateway-flow). The difference is how the gateway gets the downstream access token. The gateway uses an ID-JAG instead of the OAuth STS token exchange with a stored refresh token. The sequence depends on the authorization server that protects the remote MCP server.
 
 <!--
   TODO before publishing (confirm, then remove this comment):
-  - Susan: paste the PlantUML source in the next comment into plantuml.com, export the SVG, and save it as the file named in the source image comment above. The STS diagram in the previous section is unchanged from master.
-  - Kevin Tang confirmed the custom authorization server flow and the external authorization server flow on 2026-12-03. Kevin asked "What validation are we referring to?" about delegation link validation under XAA. The diagram and steps omit it and consent, because Kevin didn't mention them. Susan explained the question to Kevin by direct message on 2026-12-03. Wait for his answer, or ask Isaiah Cummins whether delegation link validation applies to an XAA exchange.
+  - Susan: paste each PlantUML source below into plantuml.com, export the SVG, and save it as the file named in the source image comment above that source. There are two: agent-gateway-xaa-custom-as-flow.svg and agent-gateway-xaa-external-as-flow.svg. The STS diagram in the previous section is unchanged from master.
+  - Kevin Tang confirmed the custom authorization server flow and the external authorization server flow on 2026-12-03. Kevin asked "What validation are we referring to?" about delegation link validation under XAA. The diagrams and steps omit it and consent, because Kevin didn't mention them. Susan explained the question to Kevin by direct message on 2026-12-03. Wait for his answer, or ask Isaiah Cummins whether delegation link validation applies to an XAA exchange.
 -->
+
+#### XAA with an Okta custom authorization server
+
+The connection type is `IDENTITY_ASSERTION_MCP_SERVER`.
+
+<div class="full">
+
+   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an Okta custom authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-custom-as-flow.svg)
+
+   <!--
+      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-custom-as-flow.svg
+   -->
+
+</div>
 
 <!-- Generated using http://www.plantuml.com/plantuml/uml/
 
@@ -124,44 +128,61 @@ skinparam monochrome true
 
 participant "Gateway" as GW
 participant "Okta org\nauthorization server" as Okta
-participant "Authorization server that\nprotects the remote MCP server" as RemoteAS
+participant "Okta custom\nauthorization server" as CustomAS
 participant "Remote MCP server" as MCP
 
-alt Okta custom authorization server
-    GW -> Okta: Token exchange request
-    Okta -> GW: ID-JAG
-    GW -> RemoteAS: Redeem ID-JAG
-    RemoteAS -> GW: Access token
-else External authorization server
-    GW -> Okta: Token exchange request
-    Okta -> RemoteAS: Redeem ID-JAG
-    RemoteAS -> Okta: Access token
-    Okta -> GW: Access token
-end
+GW -> Okta: Token exchange request
+Okta -> GW: ID-JAG
+GW -> CustomAS: Redeem ID-JAG
+CustomAS -> GW: Downstream access token
 
-GW -> MCP: Tool call\n(Bearer: access token)
+GW -> MCP: Tool call\n(Bearer: downstream access token)
 
 @enduml
 -->
 
-When the gateway uses XAA, the AI agent first authenticates and sends a `tools/list` or `tools/call` request, as described in steps 1 to 3 of the [previous flow](#agent-gateway-flow). The next steps depend on the authorization server that protects the remote MCP server.
-
-#### XAA with an Okta custom authorization server
-
-The connection type is `IDENTITY_ASSERTION_MCP_SERVER`.
-
 1. The gateway sends a token exchange request to Okta. Okta returns an ID-JAG.
-1. The gateway redeems the ID-JAG at the custom authorization server that protects the remote MCP server. The authorization server returns an access token.
-1. The gateway injects the access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
+1. The gateway redeems the ID-JAG at the custom authorization server that protects the remote MCP server. The authorization server returns a downstream access token.
+1. The gateway injects the downstream access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
 
 #### XAA with an external authorization server
 
 The connection type is `STS_ACCESS_TOKEN`.
 
+<div class="full">
+
+   ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an external authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-external-as-flow.svg)
+
+   <!--
+      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-external-as-flow.svg
+   -->
+
+</div>
+
+<!-- Generated using http://www.plantuml.com/plantuml/uml/
+
+@startuml
+skinparam monochrome true
+
+participant "Gateway" as GW
+participant "Okta org\nauthorization server" as Okta
+participant "External\nauthorization server" as ExtAS
+participant "Remote MCP server" as MCP
+
+GW -> Okta: Token exchange request
+Okta -> ExtAS: Redeem ID-JAG
+ExtAS -> Okta: Downstream access token
+Okta -> GW: Downstream access token
+
+GW -> MCP: Tool call\n(Bearer: downstream access token)
+
+@enduml
+-->
+
 1. The gateway sends an OAuth STS token exchange request to Okta.
-1. Okta checks for a cached access token for that user and subject mapping. If there isn't one, Okta creates an ID-JAG. It redeems the ID-JAG at the external authorization server's token endpoint with the `jwt-bearer` grant type. The external authorization server returns an access token, which Okta caches.
-1. Okta returns the access token to the gateway. The gateway never sees the ID-JAG.
-1. The gateway injects the access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
+1. Okta checks for a cached downstream access token for that user and subject mapping. If there isn't one, Okta creates an ID-JAG. It redeems the ID-JAG at the external authorization server's token endpoint with the `jwt-bearer` grant type. The external authorization server returns a downstream access token, which Okta caches.
+1. Okta returns the downstream access token to the gateway. The gateway never sees the ID-JAG.
+1. The gateway injects the downstream access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
 
 > **Note:** The AI agent never holds a credential for the remote service.
 
