@@ -25,7 +25,9 @@ Learn how the Okta for AI Agents V2 APIs differ from the V1 APIs, and what to ch
 
 Okta for AI Agents has V2 versions of its APIs. The V2 endpoints use the `/api/v2` path prefix instead of `/api/v1`.
 
-> **Note:** Okta is deprecating the V1 APIs and plans to end support for them on April 30, 2027.
+<!-- April 22, 2027 is the V1 soft shutdown date (moved from April 30 for the end-of-quarter moratorium). Confirmed 2026-12-03 in the #secureai-apis-ga thread by Jeff Taylor and Lalitha Pidaparthi. Tracy Lee updated the Confluence page "O4AA API V1 Deprecation and EOL Strategy". -->
+
+> **Note**: Okta is deprecating the V1 APIs and plans to end support for them on April 22, 2027.
 
 Until then, both versions work side by side. The V1 reference pages remain available, and Okta marks them as deprecated.
 
@@ -39,11 +41,10 @@ If you only use the Admin Console, you don't need to do anything. The Admin Cons
 
 V2 offers these benefits:
 
-- **Fewer round trips:** Most write operations return the result instead of `202 Accepted`. You no longer poll an operation after you create, update, delete, activate, or deactivate an object. Your client tracks less state, and the Operations APIs have fewer operation types.
+- **Fewer round trips:** Most write operations return the result instead of `202 Accepted`. You no longer poll an operation after you create, update, delete, activate, or deactivate an object. Only long-running work, such as provider import and staging or Model Context Protocol (MCP) server discovery, stays asynchronous. Your client tracks less state, and the Operations APIs have fewer operation types.
 - **Simpler responses:** V2 drops `_links` from individual objects, and a GET all request returns plain URL strings. Use the `links` query parameter to request only the links that you need. Page through lists with the `Link` response header.
-- **One model for connections:** One Resource Connections collection replaces the separate connection APIs for agents, Model Context Protocol (MCP) servers, and Agent Gateways. Reverse lookups and potential connections use `search`.
+- **One model for connections:** The Resource Connections API replaces the separate connection APIs for agents, MCP servers, and Agent Gateways. Reverse lookups and potential connections use `search`.
 - **Cleaner requests:** V2 removes deprecated properties, such as `appId`. Use the Delegation Links API instead. V2 groups related request properties together, and you link authorization servers by `orn`. Filtering and sorting providers are part of the base API.
-- **Asynchronous only where needed:** Long-running work, such as provider import and staging or MCP server discovery, stays asynchronous. Everything else returns immediately.
 
 ### Changes that affect most APIs
 
@@ -57,31 +58,31 @@ Many V2 APIs share the same changes:
 
 Use this table to find the API that you call. Select the link in the last column for the details of the change. The table groups the APIs by the task that you do, and the sections that follow use the same order.
 
-| V1 API | V2 availability | Summary of changes | Details |
-| --- | --- | --- | --- |
-| **Agents and Agent Gateways** | | | |
-| AI Agent Registration | Available | Writes are synchronous. `appId` removed. `externalId` and `platform` returned only in `profile`. Link format changed, and a `links` parameter selects the links returned. | [AI Agent Registration](#ai-agent-registration) |
-| Virtual MCP Server Registrations (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. Writes are synchronous. `_links` removed from individual objects. | [Virtual MCP Server Registrations](#virtual-mcp-server-registrations-agent-gateways) |
-| Virtual MCP Servers (Resource Server) (Agent Gateways) | Available | Renamed to Agent Gateways, with a new path. `_links` removed from individual objects. Read-only: authorization server add and remove calls removed. | [Virtual MCP Servers](#virtual-mcp-servers-agent-gateways) |
-| AI Agent Credentials | Available | Link format changed. `_links` returned on `GET` only when you pass the new `links` query parameter. The client secrets list returns `data`. | [AI Agent Credentials](#ai-agent-credentials) |
-| Delegation Links | Available | `_links` removed from individual objects. `to.authorizationServerOrn` removed from create requests. You can't create new `ID_TOKEN` links. | [Delegation Links](#delegation-links) |
-| AI Agent Providers | Available | `_links` removed. `configuration` references a client authentication settings object instead of holding OAuth credentials. Filtering and sorting are part of the base API. | [AI Agent Providers](#ai-agent-providers) |
-| AI Agent Schema | Available | `_links` removed from the response. | [AI Agent Schema](#ai-agent-schema) |
-| **MCP, API, and Agent-to-agent (A2A) servers** | | | |
-| MCP Server Registrations | Available | Writes are synchronous, except discovery-based registration and `resourceUrl` changes. `_links` and `detectedMetadata` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [MCP Server Registrations](#mcp-server-registrations) |
-| MCP Server OAuth Client and Credentials | Available | The path version changes. `_links` removed from JWK responses and from the JWK list. `status` is no longer accepted when you add a key. | [MCP Server OAuth Client and Credentials](#mcp-server-oauth-client-and-credentials) |
-| MCP Server Capabilities | Available | Discovery request properties moved under `credential`. `CLIENT_AUTH_SETTINGS` renamed `BROKERED_CONSENT`. `_links` removed from individual objects. Discovery is asynchronous. | [MCP Server Capabilities](#mcp-server-capabilities) |
-| API Server Registration | Available | Writes are synchronous. `_links` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [API Server Registration](#api-server-registration) |
-| Agent-to-Agent Server Registrations | Available | `_links` removed. Authorization servers are linked by `orn`. Authorization server writes are synchronous. | [Agent-to-Agent Server Registrations](#agent-to-agent-server-registrations) |
-| Client Authentication Settings | Available | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. `AGENT_IMPORT` can use the `client_credentials` grant type. | [Client Authentication Settings](#client-authentication-settings) |
-| Token Request Settings | Available | Same operations and bodies. Only the version in the path changes. | [Token Request Settings](#token-request-settings) |
-| **Connections** | | | |
-| AI Agent Connections, MCP Server Connections, and Virtual MCP Connections | Available | Consolidated into one Resource Connections collection. The actor moves into the body. `connectionType` splits into `protocolType` and `resourceType`. | [Resource Connections](#resource-connections) |
-| Managed Connections and Potential Connections | Available | Consolidated into Resource Connections. Reverse lookup uses `search`. Potential connections move to `/resource-connections/api/v2`. | [Resource Connections](#resource-connections) |
-| **Operations and other APIs** | | | |
-| Workload Principal Operations | Available | `_links` removed from individual objects. Operation types for registration writes removed. | [Workload Principal Operations](#workload-principal-operations) |
-| Resource Server Operations | Available | `_links` removed from the `resource`, and `orn` added. Fewer operation types. | [Resource Server Operations](#resource-server-operations) |
-| STS Authorization | Not applicable | No V2 version. Keep using the V1 Security Token Service (STS) callback endpoint. | [STS Authorization](#sts-authorization) |
+| V1 API | Summary of changes | Details<br>(click link to access API section in the doc) |
+| --- | --- | --- |
+| **Agents and Agent Gateways** | | |
+| AI Agent Registration | Writes are synchronous. `appId` removed. `externalId` and `platform` returned only in `profile`. Link format changed, and a `links` parameter selects the links returned. | [AI Agent Registration](#ai-agent-registration) |
+| Virtual MCP Server Registrations (Agent Gateways) | Renamed to Agent Gateways, with a new path. Writes are synchronous. `_links` removed from individual objects. | [Virtual MCP Server Registrations](#virtual-mcp-server-registrations-agent-gateways) |
+| Virtual MCP Servers (Resource Server) (Agent Gateways) | Renamed to Agent Gateways, with a new path. `_links` removed from individual objects. Read-only: authorization server add and remove calls removed. | [Virtual MCP Servers](#virtual-mcp-servers-agent-gateways) |
+| AI Agent Credentials | Link format changed. `_links` returned on `GET` only when you pass the new `links` query parameter. The client secrets list returns `data`. | [AI Agent Credentials](#ai-agent-credentials) |
+| Delegation Links | `_links` removed from individual objects. `to.authorizationServerOrn` removed from create requests. You can't create new `ID_TOKEN` links. | [Delegation Links](#delegation-links) |
+| AI Agent Providers | `_links` removed. `configuration` references a client authentication settings object instead of holding OAuth credentials. Filtering and sorting are part of the base API. | [AI Agent Providers](#ai-agent-providers) |
+| AI Agent Schema | `_links` removed from the response. | [AI Agent Schema](#ai-agent-schema) |
+| **MCP, API, and Agent-to-agent (A2A) servers** | | |
+| MCP Server Registrations | Writes are synchronous, except discovery-based registration and `resourceUrl` changes. `_links` and `detectedMetadata` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [MCP Server Registrations](#mcp-server-registrations) |
+| MCP Server OAuth Client and Credentials | The path version changes. `_links` removed from JWK responses and from the JWK list. `status` is no longer accepted when you add a key. | [MCP Server OAuth Client and Credentials](#mcp-server-oauth-client-and-credentials) |
+| MCP Server Capabilities | Discovery request properties moved under `credential`. `CLIENT_AUTH_SETTINGS` renamed `BROKERED_CONSENT`. `_links` removed from individual objects. Discovery is asynchronous. | [MCP Server Capabilities](#mcp-server-capabilities) |
+| API Server Registration | Writes are synchronous. `_links` removed. Request properties moved under `metadata`. Authorization servers are linked by `orn`. | [API Server Registration](#api-server-registration) |
+| Agent-to-Agent Server Registrations | `_links` removed. Authorization servers are linked by `orn`. Authorization server writes are synchronous. | [Agent-to-Agent Server Registrations](#agent-to-agent-server-registrations) |
+| Client Authentication Settings | `_links` removed. OAuth fields moved under `oauthClientConfiguration`. `purpose` renamed `purposes`. `AGENT_IMPORT` can use the `client_credentials` grant type. | [Client Authentication Settings](#client-authentication-settings) |
+| Token Request Settings | Same operations and bodies. Only the version in the path changes. | [Token Request Settings](#token-request-settings) |
+| **Connections** | | |
+| AI Agent Connections, MCP Server Connections, and Virtual MCP Connections | Consolidated into one Resource Connections collection. The actor moves into the body. `connectionType` splits into `protocolType` and `resourceType`. | [Resource Connections](#resource-connections) |
+| Managed Connections and Potential Connections | Consolidated into Resource Connections. Reverse lookup uses `search`. Potential connections move to `/resource-connections/api/v2`. | [Resource Connections](#resource-connections) |
+| **Operations and other APIs** | | |
+| Workload Principal Operations | `_links` removed from individual objects. Operation types for registration writes removed. | [Workload Principal Operations](#workload-principal-operations) |
+| Resource Server Operations | `_links` removed from the `resource`, and `orn` added. Fewer operation types. | [Resource Server Operations](#resource-server-operations) |
+| STS Authorization | No V2 version. Keep using the V1 Security Token Service (STS) callback endpoint. | [STS Authorization](#sts-authorization) |
 
 ## AI Agent Registration
 
@@ -354,17 +355,22 @@ V2 renames virtual MCP servers to Agent Gateways. The resource server API change
 | `_links` on an object | `self`, `authorization-servers`, and `tools` | Removed |
 | `_links` on a list | Objects with an `href` | Plain URL strings |
 | `_links.parent` on a tools list | Object with an `href` | Removed |
-| Authorization server links | List, retrieve, add, and remove | List and retrieve only |
+| Authorization server link operations | List, retrieve, add, and remove | List and retrieve only |
 
 Agent Gateway calls don't take the `links` query parameter that some other V2 APIs add. Lists always return `_links`.
 
 ### Authorization servers
 
+The calls that list and retrieve the authorization servers of an Agent Gateway stay in V2. The changes in [Authorization servers for resource servers](#authorization-servers-for-resource-servers) apply to the responses:
+
+- In V1, each item is the authorization server itself, with `_links`.
+- In V2, each item is a link object with `authorizationServer`, `created`, and `lastUpdated`.
+
+> **Note**: An authorization server link connects an Agent Gateway to its authorization server.
+
 V1 lets you add and remove an Okta custom authorization server on a virtual MCP server. Both calls return `202` with a `Location` header to poll.
 
 Okta now creates a custom authorization server for each Agent Gateway automatically. V2 removes the add and remove calls, and Okta doesn't currently expose them.
-
-The changes in [Authorization servers for resource servers](#authorization-servers-for-resource-servers) apply to the responses. In V2, each item is a link object with `authorizationServer`, `created`, and `lastUpdated`. The V1 item is the authorization server itself, with `_links`.
 
 ### What to change
 
@@ -2903,7 +2909,7 @@ The V2 call anchors `search` on the agent, and the type properties are optional:
 GET /resource-connections/api/v2/potential-connections?search=actor.wlpId%20eq%20%22wlpkhjm0jnDp8RrUu0g4%22%20and%20protocol.protocolType%20eq%20%22IDENTITY_ASSERTION%22%20and%20resource.resourceType%20eq%20%22A2A_SERVER%22
 ```
 
-V1 managed connections and the AI agent, MCP server, and virtual MCP server connection APIs remain until April 30, 2027.
+V1 managed connections and the AI agent, MCP server, and virtual MCP server connection APIs remain until April 22, 2027.
 
 ---
 
@@ -3168,4 +3174,4 @@ There's no V2 version of this API. Keep using the V1 STS callback endpoint.
 20. Change the path for token request settings from `/resource-servers/api/v1/token-request-settings` to `/resource-servers/api/v2/token-request-settings`.
 21. Change the paths for MCP server OAuth client and JWK calls from `/workload-principals/api/v1/mcp-servers/{mcpServerId}` to `/workload-principals/api/v2/mcp-servers/{mcpServerId}`. Remove `status` from add key requests, and stop reading `_links` on JWK responses.
 22. For providers that use a client ID and client secret, create a client authentication settings object. Send its ID in `configuration` as `clientAuthId`. Requests that send `client_auth_id` still work. Keep sending `accessKeyId` and `secretAccessKey` directly for AWS and other API key providers.
-23. Test your integration against V2 before April 30, 2027.
+23. Test your integration against V2 before April 22, 2027.
