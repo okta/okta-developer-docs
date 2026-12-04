@@ -647,6 +647,10 @@ export const guides = [
                 title: "Secure a ServiceNow AI Agent Studio AI agent",
                 guideName: "ai-agent-secure-servicenow-ai-agent-studio",
               },
+              {
+                title: "Secure a Tines AI agent",
+                guideName: "ai-agent-secure-tines",
+              },
             ],
           },
         ],
