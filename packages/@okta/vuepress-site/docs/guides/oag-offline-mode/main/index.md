@@ -6,11 +6,7 @@ meta:
 layout: Guides
 ---
 
-<ApiLifecycle access="ea" />
-
 This guide explains how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
-
-> **Note:** The Access Gateway APIs that are used for offline mode configuration are available in a Limited Early Access program and may be updated or changed based on feedback. Be aware that the APIs may change.
 
 ---
 
@@ -24,7 +20,7 @@ Learn how to configure Temporary Offline Access (offline mode) for Access Gatewa
 * Version `2026.03.0` or later of Access Gateway
 * The Offline mode feature enabled for your org. Contact [Okta Support](https://support.okta.com) to enable this feature.
 * An LDAP server or an Active Directory (AD) server that's synced with your Okta tenant using either the [Okta LDAP agent](https://help.okta.com/okta_help.htm?type=oie&id=ext_LDAP_Provisioning) or the [Okta AD agent](https://help.okta.com/okta_help.htm?type=oie&id=ext-ad-agent-install)
-* A MySQL database and the configuration details for the database, such as the name, host, port, username, and password
+* A MySQL, PostgreSQL, or MariaDB database and the configuration details for the database, such as the name, host, port, username, and password
 * An [Okta identity provider (IdP)](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_config_idp_okta)
 * An app, such as a [generic app](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_app_gen_header)
 
@@ -63,14 +59,22 @@ To create an access token, use the [Access Tokens API](https://developer.okta.co
 
 The following sections explain which endpoints to use to configure offline mode for Access Gateway.
 
+You can also complete these tasks in the Admin Console. See [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=).
+
 ### Enable the authentication service
 
 The authentication service is a component of Access Gateway that handles user authentication when in offline mode. Enable the authentication service and provide the necessary configuration details so that Access Gateway can use it to authenticate users locally when in offline mode.
 
 This step is needed only if your authentication service isn't already configured.
 
+> **Note:** If you use a PostgreSQL database, grant the database user permissions on the `public` schema before you enable the authentication service. The authentication service creates tables in the `public` schema when it first starts.
+>
+> ```sql
+> GRANT ALL ON SCHEMA public TO <db_user>;
+> ```
+
 1. Retrieve your `certificateId` by using the List all certificates [endpoint](https://developer.okta.com/docs/api/openapi/oag/oag/tags/certificates/other/listcertificates).
-1. In the request body, include the details of your [MySQL database](#what-you-need).
+1. In the request body, include the details of your [database](#what-you-need). Set `database.type` to `mysql`, `postgres`, or `mariadb`.
 1. Then, use the Enable the authentication service setting [endpoint](https://developer.okta.com/docs/api/openapi/oag/oag/tags/settings-authentication-service/other/enableauthenticationservicesetting).
 
 #### Request example
@@ -364,5 +368,11 @@ Users are able to sign in to the offline mode app and access resources when Acce
 
 ## See also
 
+* [Configure the offline authentication service](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure an offline mode user store](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure IdP failover behavior and health checks](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Configure offline access for apps](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Customize the offline sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Override the offline failover manually](https://help.okta.com/okta_help.htm?type=oag&id=)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)

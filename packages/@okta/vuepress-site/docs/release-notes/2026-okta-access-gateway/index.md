@@ -12,6 +12,25 @@ title: Okta Access Gateway API release notes 2026
 
 Access Gateway is available for both Okta Classic Engine and Okta Identity Engine.
 
+<!--
+PLACEHOLDER: Add the OAG offline mode GA release note for 2026.51.0 here.
+To publish, move this template above the September section and remove the indentation from the headings.
+Add a "Published on" comment after the release heading.
+The headings are indented so that the RSS script doesn't publish this placeholder.
+
+    ## December
+
+    ### Monthly release 2026.51.0
+
+    | Change | Expected in Preview Orgs |
+    | ------ | ------------------------ |
+    | [Access Gateway offline mode is Generally Available](#access-gateway-offline-mode-is-generally-available) | TBD |
+
+    #### Access Gateway offline mode is Generally Available
+
+    TBD
+-->
+
 ## September
 
 ### Weekly release 2026.09.1
