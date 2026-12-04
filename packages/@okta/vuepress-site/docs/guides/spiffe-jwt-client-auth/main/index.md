@@ -23,7 +23,7 @@ Configure an OAuth 2.0 client so that a workload, such as a back-end service, a 
 - The SPIFFE ID of each workload that authenticates to Okta. See [SPIFFE ID specification](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md).
 - The trust domain of those SPIFFE IDs and the HTTPS URL of its bundle endpoint. Okta must be able to reach the endpoint. For `spiffe_jwt`, the bundle must include JWT-SVID signing keys. For `spiffe_x509`, it must include the X.509 authorities that issue your X.509-SVIDs. See [SPIFFE Trust Domain and Bundle](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md).
 - An org with SPIFFE JWT-SVID client authentication enabled. To use `spiffe_x509`, the org also needs SPIFFE X.509-SVID client authentication enabled.
-- To use `spiffe_x509`, an HTTP client that can present the X.509-SVID and its private key as the client certificate in the TLS handshake.
+- For `spiffe_x509`, an HTTP client that can present the X.509-SVID and its private key as the client certificate in the TLS handshake.
 - A super or API access management admin role to manage trust domains. An org admin or read-only admin role can view trust domains but can't manage them.
 - A scoped OAuth 2.0 [access token](/docs/guides/implement-oauth-for-okta/) with the `okta.spiffe.manage` and `okta.apps.manage` scopes.
 - An authorization server that issues tokens to the client. See [Create an authorization server](/docs/guides/customize-authz-server/).
