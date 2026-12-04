@@ -225,17 +225,28 @@ A resource connection authorizes the gateway to obtain tokens for a remote MCP s
 
 For an `IDENTITY_ASSERTION_MCP_SERVER` connection, set `scopeCondition` to `ALL_SCOPES` and `scopes` to `["*"]`. Okta uses the scopes from the token request settings.
 
-The connection's `credential` references the token request settings by ORN. The create operation returns an `id`, not an ORN, so build the ORN from that `id`: `orn:okta:idp:{orgId}:token-request-settings:{id}`. Create the token request settings first with `POST /resource-servers/api/v1/token-request-settings`.
+The connection's `credential` references the token request settings by ORN. The create operation returns an `id`, not an ORN, so build the ORN from that `id`. Create the token request settings first with `POST /resource-servers/api/v1/token-request-settings`.
 
-When an Okta custom authorization server protects the remote MCP server, add the gateway to that authorization server's policy. Use the existing custom authorization server settings in the Admin Console.
+Build the ORN in this format:
+
+```text
+orn:okta:idp:{orgId}:token-request-settings:{id}
+```
+
+Replace `{orgId}` with your org ID. The org ID is the fourth segment of any ORN that the API returns for your org. For example, the org ID in `orn:okta:directory:00o1n8sbwArJ7OQRw406:resource-servers:mcp:mcp2c8xwvBn4h2Ry50g7` is `00o1n8sbwArJ7OQRw406`. Replace `{id}` with the `id` from the create response. If the `id` is `rst1a2b3c4d5e6f7g8h9`, the ORN is:
+
+```text
+orn:okta:idp:00o1n8sbwArJ7OQRw406:token-request-settings:rst1a2b3c4d5e6f7g8h9
+```
+
+When an Okta custom authorization server protects the remote MCP server, add the gateway to that authorization server's policy. Use the existing custom authorization server settings in the Admin Console. See [Create access policies](/docs/guides/customize-authz-server/main/#create-access-policies).
 
 See [Create a virtual MCP connection](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection).
 
 <!--
   TODO before publishing (confirm, then remove this comment):
   - Add a request and response example for IDENTITY_ASSERTION_MCP_SERVER. The V1 spec (okta-oas3 specs/monolith/secures-ai/spec/v1/ai-agents/connections/virtual-mcp-connections.yaml, behind SECURE_AI_GATEWAY_XAA) takes connectionType, resource.orn, authorizationServer.orn, credential (credentialType TOKEN_REQUEST_SETTINGS plus an orn), scopeCondition (ALL_SCOPES), and scopes (["*"]).
-  - ORN (Kevin Tang, 2026-12-03): the admin builds the token request settings ORN from the id that POST token-request-settings returns. Returning the ORN in the response would probably be post-GA, so revisit this sentence after GA. The sentence uses the V1 path to match the connection example below. The V1 create operation is createTokenRequestSettings (tag ResourceServerTokenRequestSettings, behind SECURE_AI_GATEWAY_XAA, PRODUCT_DEV lifecycle in okta-oas3 master d44f8e720). The sentence has no link because the reference page may not be published yet. Add one when it is.
-  - Q14: the admin adds the gateway to the custom authorization server policy in the existing UI (Isaiah Cummins, 2026-12-03). Susan asked Barbara for her product docs topic. It isn't published yet, but Barbara will give Susan an alias. Add the link with that alias (the other product docs links in this repo use the help.okta.com/okta_help.htm?type=oie&id={alias} form), and confirm that the doc covers adding the gateway to a custom authorization server policy. The link won't resolve until the doc publishes, so check it before this guide goes live.
+  - ORN (Kevin Tang, 2026-12-03): the admin builds the token request settings ORN from the id that POST token-request-settings returns. Returning the ORN in the response would probably be post-GA, so revisit this sentence after GA. Antoine Crepin approved documenting it this way for GA on 2026-12-04 and asked for the post-GA fast-follow, because API and Terraform users will hit it. The ORN example uses the spec's sample org ID and `id` (okta-oas3 85f0033ba). The org ID source, the fourth segment of any ORN the API returns, comes from those spec examples. Nobody has confirmed it in the thread, and nobody has confirmed that the partition is always `okta`. Kevin Tang's pattern used `{partition}`. The sentence uses the V1 path to match the connection example below. The V1 create operation is createTokenRequestSettings (tag ResourceServerTokenRequestSettings, behind SECURE_AI_GATEWAY_XAA, PRODUCT_DEV lifecycle in okta-oas3 master d44f8e720). The sentence has no link because the reference page may not be published yet. Add one when it is.
   - Ashim Nanda's CT24 bugs (2026-12-02, #agent-gateway-xaa): OKTA-1343323 (P2, Open, assigned to Kevin Tang) says creating an STS_ACCESS_TOKEN connection through the V1 API with valid client auth settings fails with 400 "The resource ORN does not resolve to an active MCP server", while the V2 API accepts the same settings. Kevin Tang said on 2026-12-03 that he isn't sure it's a real bug, he hasn't been able to reproduce it, and the V2 endpoints have worked so far. The Jira was still Open and last updated 2026-12-02. The request example below stays on V1, which this guide documents. Before publishing, check the Jira status and retest the V1 create on CT24. OKTA-1343326 (P2) says tool discovery rejects valid credentials after SECURE_AI_GATEWAY_XAA is turned off and on. Check its status too.
 -->
 
