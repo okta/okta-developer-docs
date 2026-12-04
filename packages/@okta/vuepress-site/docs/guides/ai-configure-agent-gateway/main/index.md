@@ -204,17 +204,11 @@ Okta handles discovery differently for each type of authorization server:
 * **Okta custom authorization server**: Okta gets the access token directly from the custom authorization server. You don't enter a client ID or client secret. You select the scopes when you configure the MCP server.
 * **External authorization server**: Enter the client ID and client secret that the MCP server's provider registered for Okta. Okta uses them to get the access token. Direct connections don't require this step. Tool discovery and gateways do. An MCP server without credentials can't be added to a gateway. For discovery, Okta sets the ID-JAG subject for the admin who starts discovery. It uses the authorization server's optional `subjectMappingExpression`. If you don't set one, it uses the admin's email address. If the authorization server doesn't publish a well-known metadata endpoint, Okta can't discover its token endpoint. In that case, register the MCP server manually and enter the token endpoint. In the Admin Console, enter it on the **Edit Cross App Access (XAA)** page. With the API, set `tokenEndpoint` when you [add an authorization server](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistration/other/addmcpserverauthorizationserver) with `type` set to `MANUAL`. To change it later, [update the authorization server](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistration/other/updatemcpserverauthorizationserver).
 
+To start discovery with the API, see [Start the MCP server discovery](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistration/other/startmcpserverdiscovery). The reference page has a request example for each type of authorization server.
+
 Treat the discovered tool list as informational. When an AI agent connects to an MCP server directly, it performs its own discovery with its own client ID. The tools that it sees can differ from the tools that Okta discovered.
 
 After discovery succeeds, create the connection and then select the tools to expose.
-
-<!--
-  TODO before publishing (confirm, then remove this comment):
-  - Q12 still soft (Kevin Tang): the external authorization server handles an unoffered scope or an empty scope list, and discovery and the connection "probably" end in a generic error. Ask for the actual error, or leave undocumented. The program page (v68, issue 7) still says NEEDS SCOPING.
-  - Manual registration (Q13, Raymond Jia, Kevin Tang): ships with GA. The API text above comes from the okta-oas3 spec (checked 2026-12-03, master d44f8e720): POST (addMCPServerAuthorizationServer, `type: MANUAL`) and PATCH (updateMCPServerAuthorizationServer) on /resource-servers/api/v1/mcp-servers/{mcpServerId}/authorization-servers. The same PATCH also takes `protocolSupported`, `subjectMappingExpression` (behind SECURE_AI_MCP_SERVERS_XAA_FOR_EXTERNAL_AS), and `registrationEndpoint`. Decide whether to add a request and response example and document `protocolSupported` and `subjectMappingExpression`. Ashim Nanda's P1 OKTA-1344818 (assigned to Raymond Jia) said saving edited settings on the Edit Cross App Access (XAA) page returned 403, and the Jira description said the token endpoint update failed the same way. Cause, from okta-core PR 145947: the Admin Console token lacked the okta.authorizationServers scopes that the V2 external authorization server endpoints required. The PR switches them to okta.resourceServers.manage and okta.resourceServers.read. The Jira was Resolved on 2026-12-04, but nobody has confirmed that PR 145947 merged. Retested on CT24 on 2026-12-04: the API PATCH on the manual authorization server (/resource-servers/api/v1/mcp-servers/{mcpServerId}/authorization-servers/{id}) with the existing token endpoint returned 202, and the operation completed. The Edit Cross App Access (XAA) page save was NOT retested, because it needs the Admin Console. Before publishing, retest that save.
-  - Kevin Tang (OKTA-1318840, Resolved): the discovery API layer is merged. Confirm whether this guide documents the discovery API or the Admin Console (Help Center) owns discovery. Add request and response examples only if the API is public.
-  - The discovery subject text above comes from Kevin Tang (PR 145717, email claim ships at GA, discovery fires only grant.id_jag). Kevin confirmed on 2026-12-03 that the default subject is the user's email. It is not yet in the spec or the program page, so confirm the wording "email address" against the spec when it publishes.
--->
 
 ## Create a connection to a remote MCP server
 
@@ -244,13 +238,6 @@ orn:okta:idp:00o1n8sbwArJ7OQRw406:token-request-settings:rst1a2b3c4d5e6f7g8h9
 When an Okta custom authorization server protects the remote MCP server, add the gateway to that authorization server's policy. Use the existing custom authorization server settings in the Admin Console. See [Create access policies](/docs/guides/customize-authz-server/main/#create-access-policies).
 
 See [Create a virtual MCP connection](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection).
-
-<!--
-  TODO before publishing (confirm, then remove this comment):
-  - Add a request and response example for IDENTITY_ASSERTION_MCP_SERVER. The V1 spec (okta-oas3 specs/monolith/secures-ai/spec/v1/ai-agents/connections/virtual-mcp-connections.yaml, behind SECURE_AI_GATEWAY_XAA) takes connectionType, resource.orn, authorizationServer.orn, credential (credentialType TOKEN_REQUEST_SETTINGS plus an orn), scopeCondition (ALL_SCOPES), and scopes (["*"]).
-  - ORN (Kevin Tang, 2026-12-03): the admin builds the token request settings ORN from the id that POST token-request-settings returns. Returning the ORN in the response would probably be post-GA, so revisit this sentence after GA. Antoine Crepin approved documenting it this way for GA on 2026-12-04 and asked for the post-GA fast-follow, because API and Terraform users will hit it. The ORN example uses the spec's sample org ID and `id` (okta-oas3 85f0033ba). The org ID source (fourth ORN segment) was confirmed by Kevin Tang's reply on 2026-12-04. Susan confirmed that the partition is `okta` or `oktapreview` only, so the format uses `{partition}`. The sentence uses the V1 path to match the connection example below. The V1 create operation is createTokenRequestSettings (tag ResourceServerTokenRequestSettings, behind SECURE_AI_GATEWAY_XAA, PRODUCT_DEV lifecycle in okta-oas3 master d44f8e720). The sentence has no link because the reference page may not be published yet. Add one when it is.
-  - Ashim Nanda's CT24 bugs (2026-12-02, #agent-gateway-xaa): OKTA-1343323 (P2, Open, assigned to Kevin Tang) says creating an STS_ACCESS_TOKEN connection through the V1 API with valid client auth settings fails with 400 "The resource ORN does not resolve to an active MCP server", while the V2 API accepts the same settings. Kevin Tang said on 2026-12-03 that he isn't sure it's a real bug, he hasn't been able to reproduce it, and the V2 endpoints have worked so far. The Jira was still Open and last updated 2026-12-02. The request example below stays on V1, which this guide documents. Retested on CT24 on 2026-12-04: the V1 create of an STS_ACCESS_TOKEN connection returned 201 and I couldn't reproduce the 400. OKTA-1343326 (P2, still Open, assigned to Kevin Tang) says tool discovery rejects valid credentials after SECURE_AI_GATEWAY_XAA is turned off and on. It was not retested, because it needs the flag toggled in the test org. Check its status again before publishing.
--->
 
 ### Create the connection
 
@@ -303,6 +290,88 @@ The `resource.orn` value references the `ClientAuthSettings` record for the remo
   "_links": {
     "self": {
       "href": "https://{yourOktaDomain}/workload-principals/api/v1/virtual-mcp-servers/wlp1aB2cD3eF4gH5iJ6k/connections/mcn9i0j1k2l3m4n5o6p7"
+    }
+  }
+}
+```
+
+#### Request for an identity assertion connection
+
+For an `IDENTITY_ASSERTION_MCP_SERVER` connection, `authorizationServer.orn` references the Okta custom authorization server that protects the remote MCP server. The `credential.orn` value is the token request settings ORN that you built earlier.
+
+```json
+POST /workload-principals/api/v1/virtual-mcp-servers/wlp1aB2cD3eF4gH5iJ6k/connections
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "connectionType": "IDENTITY_ASSERTION_MCP_SERVER",
+  "resource": {
+    "orn": "orn:okta:directory:00o1n8sbwArJ7OQRw406:resource-servers:mcp:mcp2c8xwvBn4h2Ry50g7"
+  },
+  "authorizationServer": {
+    "orn": "orn:okta:idp:00o1n8sbwArJ7OQRw406:authorization_servers:aus5rb5mt2H3d1TJd0h7"
+  },
+  "credential": {
+    "credentialType": "TOKEN_REQUEST_SETTINGS",
+    "orn": "orn:okta:idp:00o1n8sbwArJ7OQRw406:token-request-settings:rst1a2b3c4d5e6f7g8h9"
+  },
+  "scopeCondition": "ALL_SCOPES",
+  "scopes": ["*"]
+}
+```
+
+#### Response for an identity assertion connection
+
+```http
+  201 Created
+```
+
+```json
+{
+  "connectionType": "IDENTITY_ASSERTION_MCP_SERVER",
+  "id": "mcn7g8h9i0j1k2l3m4n5",
+  "orn": "orn:okta:idp:00o1n8sbwArJ7OQRw406:connections:mcn7g8h9i0j1k2l3m4n5",
+  "status": "ACTIVE",
+  "resourceIndicator": "https://mcp.example.com",
+  "resource": {
+    "orn": "orn:okta:directory:00o1n8sbwArJ7OQRw406:resource-servers:mcp:mcp2c8xwvBn4h2Ry50g7",
+    "name": "Code Assistant MCP Server",
+    "_links": {
+      "self": {
+        "href": "https://{yourOktaDomain}/resource-servers/api/v1/mcp-servers/mcp2c8xwvBn4h2Ry50g7"
+      },
+      "web": {
+        "href": "https://{yourOktaDomain}/admin/apps/mcp-servers/mcp2c8xwvBn4h2Ry50g7",
+        "type": "text/html"
+      }
+    }
+  },
+  "authorizationServer": {
+    "orn": "orn:okta:idp:00o1n8sbwArJ7OQRw406:authorization_servers:aus5rb5mt2H3d1TJd0h7",
+    "name": "Custom Authorization Server",
+    "issuerUrl": "https://{yourOktaDomain}/oauth2/aus5rb5mt2H3d1TJd0h7",
+    "_links": {
+      "self": {
+        "href": "https://{yourOktaDomain}/api/v1/authorizationServers/aus5rb5mt2H3d1TJd0h7"
+      },
+      "web": {
+        "href": "https://{yourOktaDomain}/admin/oauth2/as/aus5rb5mt2H3d1TJd0h7",
+        "type": "text/html"
+      }
+    }
+  },
+  "credential": {
+    "credentialType": "TOKEN_REQUEST_SETTINGS",
+    "orn": "orn:okta:idp:00o1n8sbwArJ7OQRw406:token-request-settings:rst1a2b3c4d5e6f7g8h9",
+    "name": "Contacts read-only discovery",
+    "scopes": ["read:accounts", "read:contacts"]
+  },
+  "scopeCondition": "ALL_SCOPES",
+  "scopes": ["*"],
+  "_links": {
+    "self": {
+      "href": "https://{yourOktaDomain}/workload-principals/api/v1/virtual-mcp-servers/wlp1aB2cD3eF4gH5iJ6k/connections/mcn7g8h9i0j1k2l3m4n5"
     }
   }
 }
