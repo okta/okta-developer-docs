@@ -176,13 +176,13 @@ The following integrations in the [OIN catalog](https://www.okta.com/integration
 | [Atomicwork](https://www.okta.com/integrations/atomicwork/) | Resource app | — |
 | [Barndoor AI](https://www.okta.com/integrations/barndoor-ai/) | Client | — |
 | [Canva](https://www.okta.com/integrations/canva/) | Resource app | — |
-| [Claude](https://www.okta.com/integrations/claude/) | Client | ✔ Claude Managed Agents |
+| [Claude](https://www.okta.com/integrations/claude/) | Client | Claude Managed Agents |
 | [Crossbeam](https://www.okta.com/integrations/crossbeam/) | Resource app | — |
 | [Datadog](https://www.okta.com/integrations/datadog/) | Resource app | — |
 | [Dropbox Business](https://www.okta.com/integrations/dropbox-business/) | Resource app | — |
 | [Ferentin](https://www.okta.com/integrations/ferentin/) | Resource app | — |
 | [Figma](https://www.okta.com/integrations/figma/) | Resource app | — |
-| [Glean](https://www.okta.com/integrations/glean/) | Client, resource app | ✔ Glean Agent Builder |
+| [Glean](https://www.okta.com/integrations/glean/) | Client, resource app | Glean Agent Builder |
 | [Granola](https://www.okta.com/integrations/granola/) | Resource app | — |
 | [Gumloop](https://www.okta.com/integrations/gumloop/) | Gateway | — |
 | [Kindo](https://www.okta.com/integrations/kindo/) | Resource app | — |
