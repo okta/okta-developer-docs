@@ -9,7 +9,119 @@ title: Okta Classic Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
+
+#### Bugs fixed in 2026.48.0
+
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* The API request `PUT /api/v1/users/{userId}` sometimes returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
+
+## November
+
+### Version 2026.46.0
+<!-- Published on: 2026-11-19T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Support cases for ISV integration and submission help](#support-cases-for-isv-integration-and-submission-help) |
+
+#### Support cases for ISV integration and submission help
+
+Integration builders can now submit support cases in the Okta Support Center for help with building, testing, or submitting an Okta Integration Network (OIN) integration. The option to submit a support case is available only after integration builders start a draft integration. The `developers@okta.com` email address is no longer a support channel for OIN integrations. See [How to Create a Support Case](https://support.okta.com/help/s/article/How-to-Create-a-Support-Case?language=en_US) and [Publish an OIN integration](https://developer.okta.com/docs/guides/submit-app-overview/).
+
+### Version 2026.45.1
+<!-- Published on: 2026-11-04T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Bug fixed in 2026.45.1](#bug-fixed-in-2026-45-1)| November 04, 2026 |
+
+#### Bug fixed in 2026.45.1
+
+Users without the super admin role could modify the URL for a Secure Password Store app instance, such as one created from the [SWA Template app](https://www.okta.com/integrations/template-app/). (OKTA-1314535)
+
 ## October
+
+### Version 2026.44.0
+<!-- Published on: 2026-10-28T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Anything-as-a-Source device import is GA in Production](#anything-as-a-source-device-import-is-ga-in-production) | August 5, 2026 |
+| [High Risk Proxy detection is GA in Preview](#high-risk-proxy-detection-is-ga-in-preview) | October 28, 2026 |
+| [Actor claim support for OAuth 2.0 On-Behalf-Of Token Exchange is GA in Production](#actor-claim-support-for-oauth-2-0-on-behalf-of-token-exchange-is-ga-in-production) | October 7, 2026 |
+| [System Log event for indicators of compromise detection is GA in Preview](#system-log-event-for-indicators-of-compromise-detection-is-ga-in-preview) | October 28, 2026 |
+| [New System Log event for updates to the managed server's attributes in Okta Privileged Access](#new-system-log-event-for-updates-to-the-managed-server-s-attributes-in-okta-privileged-access) | October 28, 2026 |
+| [System Log event for updated IoC protection status is GA in Preview](#system-log-event-for-updated-ioc-protection-status-is-ga-in-preview) | October 28, 2026 |
+| [OAuth 2.0 client credentials grant is GA](#oauth-2-0-client-credentials-grant-is-ga) |  |
+| [Monitor integration performance](#monitor-integration-performance) ||
+| [Bugs fixed in 2026.44.0](#bugs-fixed-in-2026-44-0) | October 28, 2026 |
+
+#### Anything-as-a-Source device import is GA in Production
+
+The Identity Sources API now supports bulk device import for Anything-as-a-Source (XaaS) integrations, through the [Upload the device profiles to be upserted in Okta](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/identitysource/other/uploadidentitysourcedevicesforupsert) (`/api/v1/identity-sources/{identitySourceId}/sessions/{sessionId}/bulk-devices-upsert`) and [Upload the device external IDs to be deleted in Okta](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/identitysource/other/uploadidentitysourcedevicesfordelete) (`/api/v1/identity-sources/{identitySourceId}/sessions/{sessionId}/bulk-devices-delete`) endpoints. These calls allow you to synchronize device inventory (serial number, platform, and display name) from your identity source in the same identity-source session as your user and group data, giving you a single workflow to keep all three entity types in sync. See [Build an Anything-as-a-Source custom client integration](/docs/guides/anything-as-a-source/).
+<!-- OKTA-1214738 OKTA-1218468 OKTA-1295023 IDENTITY_SOURCE_DEVICE_IMPORT -->
+
+#### High Risk Proxy detection is GA in Preview
+
+The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/listnetworkzones#other/listnetworkzones/t=response&c=200&path=&d=2/ipservicecategories) now supports a new `HIGH_RISK_PROXIES` IP service category. This category is powered by an Okta-curated list of proxy providers that Okta CyberDefense has identified as consistently high-risk, based on correlation with observed attacks such as credential stuffing and rate-limit abuse.
+<!-- OKTA-1216387 NETWORK_ZONE_HIGH_RISK_PROXIES_DETECTION -->
+
+#### Actor claim support for OAuth 2.0 On-Behalf-Of Token Exchange is GA in Production
+
+OAuth 2.0 On-Behalf-Of Token Exchange now stamps an actor claim (`act`) onto issued access tokens to identify the service app that requested the exchange. If the subject token already carries an `act` claim from an earlier exchange, that claim nests under `act.act`, which provides a verifiable delegation chain of up to five service apps. See [Set up OAuth 2.0 On-Behalf-Of Token Exchange](/docs/guides/set-up-token-exchange/main/).
+<!-- OKTA-1265993 ON_BEHALF_TOKEN_EXCHANGE_ACT_CLAIM -->
+
+#### System Log event for indicators of compromise detection is GA in Preview
+
+The System Log now shows the `security.threat.ioc.detect` event when a request matches an indicator of compromise (IoC) from Okta Threat Intelligence. The `outcome.result` is `DENY` when Okta blocks the request, or `ALLOW` when an admin has opted out of the protection and Okta takes no action. The `securityContext.indicators` list identifies the matching indicators. See [Event Types](/docs/reference/api/event-types/?q=security.threat.ioc.detect).
+<!-- OKTA-1287415 -->
+
+#### New System Log event for updates to the managed server's attributes in Okta Privileged Access
+
+A new System Log event (`pam.server.update`) has been added to track changes for servers managed by Okta Privileged Access. The event is generated when a server becomes inactive and it stops contacting Okta for longer than its configured visibility window. See [Event Types](https://developer.okta.com/docs/reference/api/event-types/).
+<!-- OKTA-1295331 -->
+
+#### System Log event for updated IoC protection status is GA in Preview
+
+The System Log now shows the `security.ioc_protection.status.update` event when an admin disables (opts out of) or enables the protective actions that Okta takes when a request matches an indicator of compromise (IoC). The event's `target.changeDetails` shows the previous and new status, which is `ENABLED` or `DISABLED`. The event triggers only when the setting changes. See [Event Types](/docs/reference/api/event-types/?q=security.ioc_protection.status.update).
+<!-- OKTA-1295421 -->
+
+#### OAuth 2.0 client credentials grant is GA
+
+The OAuth 2.0 client credentials grant simplifies and secures SCIM and Actions integration setup. ISVs specify only a token endpoint, with no shared credentials or sign-in redirects to manage. Admins set their own tenant-specific client ID and secret. Okta generates and refreshes access tokens automatically, so user sync stays reliable without manual sign-in.
+<!-- OKTA-1293764 -->
+
+#### Monitor integration performance
+
+After your integration is published in the Okta Integration Network (OIN), you can now track its adoption and health through monthly usage reports. Independent software vendors (ISVs) can use these reports to see how customers use their integrations. Use these insights to prioritize your roadmap, focus on the capabilities that customers use most, and keep your OIN listing current.
+<!-- OKTA-1288974-->
+
+#### Bugs fixed in 2026.44.0
+
+* The [List all member users](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/group/other/listgroupusers) API (`GET /api/v1/groups/{groupId}/users`) returned the first page again instead of the remaining members when paging through large app-imported groups. (OKTA-1265598)
+
+* When you created an OIDC app (`POST /apps`) with `self_signed_tls_client_auth` as the token endpoint authentication method, the request succeeded even when the app had no JWK with an `x5c` attribute. (OKTA-1294374)
+
+* The Application Public Keys API (`POST /apps/{appId}/credentials/jwks/{keyId}/lifecycle/deactivate`) incorrectly allowed you to deactivate the last active JWK with an `x5c` attribute for an app that used `self_signed_tls_client_auth`. This caused the app's requests to the `/token` endpoint to fail. (OKTA-1299403)
 
 ### Version 2026.42.1
 <!-- Published on: 2026-10-14T12:00:00Z -->

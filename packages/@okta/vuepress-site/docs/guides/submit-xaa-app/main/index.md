@@ -108,7 +108,7 @@ Specify the following properties for your resource app:
 | ----- | ----------- |
 | **Issuer URL** `*` | URL of the resource app's authorization server. The issuer URL must support the HTTPS protocol. If you're using a per tenant design, include the variable names that you created in your URL. For example:` 'https://' + app.subdomain + '.example.com/' `. See [Dynamic properties with Okta Expression Language](#dynamic-properties-with-okta-expression-language).  |
 | **Audience tenant ID** | Enable this checkbox to require the Okta IDP to send an audience tenant claim (`aud_tenant`) in the ID-JAG token. This scopes token issuance to a specific organization, workspace, or tenant in the Resource Authorization Server when XAA is enabled. |
-| **Resource identifier** | API resource URLs available in your resource app. You can add up to 20 resource identifiers. Click **Add resource identifiers** to add another row. |
+| **Resource identifier** | API resource URLs available in your resource app. If your resource identifier varies per tenant, use integration variables. See [Dynamic properties with Okta Expression Language](#dynamic-properties-with-okta-expression-language). You can add up to 20 resource identifiers. Click **Add resource identifiers** to add another row. |
 | **Scopes** | Resource scopes that your resource app's authorization server accepts, such as read or write. You can add up to 100 scopes. Click **Add scopes** to add another row. |
 
 `*` Required properties
@@ -248,9 +248,8 @@ Choose the walkthrough that matches your role and protocol:
 
 * [Testing a SAML client app](#testing-a-saml-client-app)
 * [Testing a SAML resource app](#testing-a-saml-resource-app)
+* [Testing an OIDC client app](#testing-an-oidc-client-app)
 * [Testing an OIDC resource app](#testing-an-oidc-resource-app)
-
-> **Note:** If you're submitting the OIDC client app role, you can submit your integration directly, without testing.
 
 ### Testing a SAML client app
 
@@ -274,7 +273,7 @@ Create a counterpart resource app in Okta that points to [xaa.dev](https://xaa.d
 1. Click **Create App Integration**, and select **SAML 2.0**.
 1. Enter a name (for example, `SAML XAA Resource Testing App`), and configure the SAML properties as described in [SAML properties](/docs/guides/submit-oin-app/saml2/main/#saml-properties).
 1. Click **Save**.
-1. Select the **Resource Server** tab.
+1. Select the **Machine Assignments** tab.
 1. Set **Cross App Access (XAA)** to **Enabled**.
 1. In the **Issuer URL** field, enter the same value you copied from [xaa.dev](https://xaa.dev/developer/test-requesting-app/?tab=saml) in Step 1.
 1. Click **Save**.
@@ -358,8 +357,7 @@ Download the conformance log from [xaa.dev](https://xaa.dev/developer/test-reque
 1. Confirm that the **Single Sign-On URL** and **Entity ID** of your resource app are configured correctly on your authorization server.
 1. Click **Get started with testing**, and then go to the **Test integration** page.
 1. Click **Generate instance** to create your resource app instance, and complete the standard SAML SSO testing.
-1. On your resource app instance, open the **Resource Server** tab, and enter the **Issuer URL** of the authorization server.
-1. Confirm that **Cross App Access (XAA)** is set to **Enabled**.
+1. On your resource app instance, open the **Machine Assignments** tab, and confirm that **Cross App Access (XAA)** is set to **Enabled**.
 1. Assign your test user to the resource app instance.
 
 #### Step 2: Create a custom SAML client app
@@ -391,7 +389,7 @@ Create a counterpart client app in Okta that redirects SAML sign-in responses to
 1. Allow the required scopes (for example, `todos.read`).
 1. Go to **Actions**, and select **Activate**. Confirm that every checkmark on the agent configuration page is green.
 
-> **Important:** The client app instance and the resource app only appear as connectable if you fully configured the XAA properties and the resource server settings, including a valid Issuer URL.
+> **Important:** The client app instance and the resource app only appear as connectable if you fully configured the XAA properties and the machine assignments settings, including a valid Issuer URL.
 
 #### Step 4: Configure the xaa.dev test environment
 
@@ -407,9 +405,6 @@ You need to perform the following steps in [xaa.dev](https://xaa.dev/developer/t
 1. Enter the AI agent's **Client ID** and **Key ID** that you obtained in **Client Registration**.
 1. Enter the AI agent's private key.
 1. Enter your resource app's issuer URL in the **Resource AS Issuer (ID-JAG Audience)** field.
-
-    > **Warning:** This value becomes the `aud` claim in the ID-JAG. If you change it later, you must delete and recreate the connection.
-
 1. Enter the required scope (for example, `todos.read`).
 1. Click **Save**.
 
@@ -437,6 +432,10 @@ See [Enable your SAML resource app for Cross App Access](https://developer.okta.
 
 Follow [Step 5](#step-5-complete-testing-and-submit) in Testing a SAML client app. Upload the conformance log to the **SAML Resource** row instead of the **SAML client** row.
 
+### Testing an OIDC client app
+
+If you're submitting the OIDC client app role, you can submit your integration directly, without testing.
+
 ### Testing an OIDC resource app
 
 **Prerequisite:** An SSO submission with OIDC and Cross App Access, in draft or completed state, with **Resource app** selected under Cross App Access roles. Testing this role requires a corresponding OIDC client app, which you create in Step 3.
@@ -448,8 +447,7 @@ Follow [Step 5](#step-5-complete-testing-and-submit) in Testing a SAML client ap
 1. Click **View testing information**, and then click **Close wizard** on the **Test your integration** page.
 1. In the Okta Admin Console, go to **Applications and Resources** > **Your OIN Integrations**, select your OIDC resource app, and go directly to the **Test integration** page.
 1. Click **Generate instance** to create your OIDC SSO test instance, and complete the standard OIDC SSO testing.
-1. On your resource app instance, open the **Resource Server** tab, and enter the **Issuer URL** of the authorization server.
-1. Confirm that **Cross App Access (XAA)** is set to **Enabled**.
+1. On your resource app instance, open the **Machine Assignments** tab, and confirm that **Cross App Access (XAA)** is set to **Enabled**.
 1. Assign your test user to the resource app instance.
 
 #### Step 2: Create a custom OIDC client app
@@ -494,9 +492,6 @@ You need to perform the following steps in [xaa.dev](https://xaa.dev/developer/t
 1. Go to the client app's **General** tab and copy the value from **Client ID**, and enter it in the **Client ID** field.
 1. Go to the client app's **General** tab and copy the value from **Client secret**, and enter it in the **Client secret** field.
 1. Enter your resource app's issuer URL in the **Resource AS Issuer (ID-JAG Audience)** field.
-
-    > **Warning:** This value becomes the `aud` claim in the ID-JAG. If you change it later, you must delete and recreate the connection. This value must exactly match the **Issuer URL** you set on the resource app's **Resource Server** tab. A mismatch here still produces a correctly signed ID-JAG, but redemption fails the `aud` check.
-
 1. Enter the required scope (for example, `todos.read`).
 1. Click **Save**. Confirm that a green **Auto-discovered SSO** checkmark appears.
 
@@ -561,19 +556,31 @@ See [Understand the submission review process](/docs/guides/submit-app-overview/
 
 If you need help during your submission, Okta provides the following support stream for the various phases of your OIN submission:
 
-1. Building an integration phase
+### Support channels
 
-    * When you're constructing your app integration, you can post a question on the [Okta Developer Forum](https://devforum.okta.com/) or submit your question to <developers@okta.com>.
+For building, testing, or submitting your integration, use the following channels:
+
+*  **Open a support case (available only after you start a draft integration):**
+
+    1. In the Admin Console, go to **Resources** > **Support Center** to open the Support portal.
+
+    1. Click **Get Support** > **Open a Case**.
+
+    1. Ensure that you select the correct impacted org and select `API Access Management` as **Issue Area**. For returning users, you can sign in directly to the [Okta Support Center](https://support.okta.com/help/s/?language=en_US), click **Get Support**, and then **Open a Case**. See [How to Create a Support Case](https://support.okta.com/help/s/article/How-to-Create-a-Support-Case?language=en_US).
+
+*  **Ask the community:** You can also post a question on the [Okta Developer Forum](https://devforum.okta.com/).
+
+### Phase-specific guidance
+
+1. Building or testing an integration phase
+
+    * If you encounter any issues while building or testing your integration, use the [Support channels](#support-channels).
 
 1. Using the OIN Wizard to submit an integration phase
 
     * If you need help with the OIN Wizard, review this document or see [Publish an OIN integration](/docs/guides/submit-app-overview/).
-    * Submit your OIN Wizard question to <developers@okta.com> if you can't find an answer in the documentation.
+    * If you can't find an answer in the documentation, use the [Support channels](#support-channels).
     * If you have an integration status issue, contact <oin@okta.com>.
-
-1. Testing an integration phase
-
-    * If you have issues during your integration testing phase, you can post a question on the [Okta Developer Forum](https://devforum.okta.com/) or submit your question to <developers@okta.com>.
 
 ## See also
 

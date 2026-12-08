@@ -11,7 +11,392 @@ title: Okta Identity Engine API release notes 2026
   Subscribe to RSS
 </a>
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [New endpoints for device OS accounts is GA in Preview](#new-endpoints-for-device-os-accounts-is-ga-in-preview) | July 15, 2026 |
+| [AI agent lifecycle events have new event types](#ai-agent-lifecycle-events-have-new-event-types) | December 2, 2026 |
+| [New event types for Secure Access Monitor plugin registration and deletion](#new-event-types-for-secure-access-monitor-plugin-registration-and-deletion) | December 2, 2026 |
+| [Self-service registration policy for ITP is GA in Production](#self-service-registration-policy-for-itp-is-ga-in-production) | October 7, 2026 |
+| [Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview](#device-visibility-for-windows-desktop-mfa-and-device-bound-sso-is-ga-in-preview) | November 18, 2026 |
+| [Delegation links API now supports MCP server metadata](#delegation-links-api-now-supports-mcp-server-metadata) | December 2, 2026 |
+| [Updates to the user.risk.detect System Log event](#updates-to-the-user-risk-detect-system-log-event) | December 2, 2026 |
+| [Runtime Kill Switch for Agent Gateway AI agents is GA in Preview](#runtime-kill-switch-for-agent-gateway-ai-agents-is-ga-in-preview) | December 2, 2026 |
+| [On-prem Connector for SAP NetWeaver ABAP is GA in Production](#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production) | December 2, 2026 |
+| [Choose which IdP federated users re-authenticate with is EA](#choose-which-idp-federated-users-re-authenticate-with-is-ea) | December 2, 2026 |
+| [Developer documentation updates in 2026.48.0](#developer-documentation-updates-in-2026-48-0) | December 2, 2026 |
+| [Bugs fixed in 2026.48.0](#bugs-fixed-in-2026-48-0) | December 2, 2026 |
+
+#### New endpoints for device OS accounts is GA in Preview
+
+The `GET /api/v1/devices/{deviceId}/os-accounts` and `GET /api/v1/devices/{deviceId}/os-accounts/{osAccountId}` endpoints return fields for each OS account, including `status`, `lastSeenAt`, and linked device resource details. Use the `expand` query parameter to include user profile or enrollment details in the response. Set `expand` to `users` for the Okta user profile, or to `account_linked_enrollments` for Platform SSO and desktop MFA enrollment status and last authentication time. This supports the Device Visibility feature for macOS and Windows devices. See [List all OS accounts for a device](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/listdeviceosaccounts) and [Retrieve an OS account](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/device/other/getdeviceosaccount).
+<!-- OKTA-847027 OKTA-1195839 OKTA-1161889 DEVICE_ACCESS_DEVICE_VISIBILITY -->
+
+#### AI agent lifecycle events have new event types
+
+AI agent operations now generate System Log events with `workload_principal.ai_agent.` event types instead of the shared `workload_principal.` types. The renamed events are `register`, `update`, `activate`, `deactivate`, `delete`, `sign_on_provider.add`, and `sign_on_provider.remove`. For example, deactivating an AI agent now generates `workload_principal.ai_agent.deactivate` instead of `workload_principal.deactivate`. Update any System Log queries, event hooks, or log streaming filters that use the previous event types for AI agents. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.ai_agent).
+<!-- OKTA-1194888 OKTA-1095175 -->
+
+#### New event types for Secure Access Monitor plugin registration and deletion
+
+Secure Access Monitor now generates the `workload_principal.secure_access_monitor.register` event when a plugin is registered and the `workload_principal.secure_access_monitor.delete` event when a plugin is deleted. Previously, it generated the shared `workload_principal.register` and `workload_principal.delete` events. See [Event Types](/docs/reference/api/event-types/?q=workload_principal.secure_access_monitor).
+<!-- OKTA-1194895 OKTA-1322762 -->
+
+#### Self-service registration policy for ITP is GA in Production
+
+The [Policies](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) API now supports the `SELF_SERVICE_REGISTRATION` policy type for ITP. Use it to control self-service registration attempts based on network zone and email domain checks.
+
+A self-service registration policy rule can evaluate the requester's network zone and check whether the registration email domain is on Okta's list of known suspicious or disposable domains. When a rule matches, its action allows or denies the registration attempt.
+
+Use the [Map a resource to a policy](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/other/mapresourcetopolicy) API with the new `PROFILE_ENROLLMENT` resource type to link a self-service registration policy to a profile enrollment policy.
+<!-- OKTA-1182716 OKTA-1204105 SELF_SERVICE_REGISTRATION_POLICY -->
+
+#### Device Visibility for Windows: Desktop MFA and Device-Bound SSO is GA in Preview
+
+The device details page for managed Windows devices now shows Desktop MFA (DMFA) enrollments and Device-Bound SSO (DBSSO) sessions. When a Windows device registered through Okta Device Access has a DMFA enrollment, the OS account is linked to the Okta user. The offline factors enrolled for that OS account appear in the account details alongside DBSSO session status and factors. This makes it easier for IT and security admins to confirm which users and offline factors are enrolled on a Windows device. See [View Windows device details](https://help.okta.com/okta_help.htm?type=oie&id=devices-view-details-win).
+<!-- OKTA-1255602 -->
+
+#### Delegation links API now supports MCP server metadata
+
+The List all delegation links operation (`GET /workload-principals/api/v1/delegation-links`) now supports `expand=mcpServerMetadata`. When a link's source (`from.clientOrn`) is an MCP server, the response includes `_embedded.mcpServerMetadata` with the MCP server's ID and name.
+<!-- OKTA-1310808 -->
+
+#### Updates to the user.risk.detect System Log event
+
+The `user.risk.detect` System Log event now includes more context for select Identity Threat Protection detections:
+
+* A `Session` target is added for session-bound detections.
+* An `AuthenticatorEnrollment` target is added for the Suspected Brute Force Attack detection when an authenticator was involved.
+* `securityContext.indicators` now contains the flagged IP address for the Entity Critical Action From High Threat IP and Okta Threat Intelligence detections, and the flagged user agent for the Suspicious Authenticator Enrollment from an emulator detection.
+
+See [Event Types](/docs/reference/api/event-types/?q=user.risk.detect).
+<!-- OKTA-1316271 -->
+
+#### Runtime Kill Switch for Agent Gateway AI agents is GA in Preview
+
+AI agents that are linked to an Agent Gateway now have Runtime Kill Switch functionality. When you [deactivate an AI agent](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration/deactivateaiagent),  the Agent Gateway immediately stops accepting requests from that agent, usually within seconds, so it can no longer reach its resources through the gateway. This helps orgs quickly respond to threats, and provides an audit trail for every action taken. See [Agent Gateway](https://developer.okta.com/docs/guides/ai-configure-agent-gateway/main/).
+<!-- OKTA-1323039 SECURE_AI_AGENT_KILL_SWITCH_UI -->
+
+#### On-prem Connector for SAP NetWeaver ABAP is GA in Production
+
+The new On-prem Connector for SAP NetWeaver ABAP lets admins manage SAP users and entitlements through the Okta On-prem SCIM Agent. Orgs can use access requests, access certifications, lifecycle management, and entitlement management with their SAP environments. See [On-prem Connector for SAP NetWeaver ABAP](/docs/guides/oin-on-prem-connectors-overview/).
+<!-- OKTA-1335930 -->
+
+#### Choose which IdP federated users re-authenticate with is EA
+
+The identity claims sourcing policy now supports two new `refresh.redirectType` values. Set `SPECIFIC` to redirect users to an identity provider (IdP) that you choose, or `IDP_DISCOVERY` to redirect users to the IdP that your IdP routing rules select. You can also set `refresh.fallback.redirectType` to define the behavior when no IdP is selected. This helps orgs with more than one IdP keep re-authentication tied to the IdP they trust most. See [Configure the identity claims sourcing policy](/docs/guides/configure-identity-claims-sourcing-policy/main/).
+<!-- OKTA-1331253 -->
+
+#### Developer documentation updates in 2026.48.0
+
+* The [API Integration Actions reference](/docs/guides/oin-api-actions-contracts/) has been updated to include required properties in the schema output, actions error handling, as well as property strictness, defaults, and constraints. JSON examples are also included for each action schema contract. This is helpful if you're integrating your app with Okta using API integration actions in the Integration Builder. <!-- OKTA-1298765 -->
+
+* The new [Secure a ServiceNow AI Agent Studio agent](/docs/guides/ai-agent-secure-servicenow-ai-agent-studio/main/) guide is now available. Learn how to add Okta authentication to an existing ServiceNow AI Agent Studio agent. <!-- OKTA-1230264 -->
+
+* The new [Secure a Databricks Genie AI agent](/docs/guides/ai-agent-secure-databricks/main/) guide is now available. Learn how to add Okta authentication to an existing Databricks Genie AI agent. <!-- OKTA-1291961 -->
+
+#### Bugs fixed in 2026.48.0
+
+* The Test integration step of the OIN Wizard had design inconsistencies and unclear text. (OKTA-1238473)
+
+* The Create a network zone API (`POST /zones`) allowed you to create a network zone with duplicate IP addresses when the same address was listed both as a single IP and as an IP range. (OKTA-1277740)
+
+* When you called the Subscriptions API with `GET /api/v1/roles/REPORT_ADMIN/subscriptions`, the response was an empty array (`[]`) instead of the role's subscriptions, unlike the other standard admin roles. (OKTA-1299781)
+
+* For orgs with a custom domain and a custom authorization server whose issuer was set to the custom URL, ID-JAG token exchanges for Agent-to-Agent and MCP server connections returned an `invalid_target` error from the `/token` endpoint. (OKTA-1313061)
+
+* When a user was deactivated, group rules that used the `hasDirectoryUser()` expression evaluated against the deactivated user and removed them from their assigned groups. (OKTA-1314378)
+
+* The API request `PUT /api/v1/users/{userId}` sometimes returned an HTTP 500 error instead of an HTTP 400 error when you used a unique attribute value that was already in use. (OKTA-1317958)
+
+## November
+
+### Version 2026.47.1
+<!-- Published on: 2026-11-18T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [New Agent Gateway System Log events](#new-agent-gateway-system-log-events) | November 18, 2026 |
+| [On-demand identity verification is self-service EA in Preview](#on-demand-identity-verification-is-self-service-ea-in-preview) | November 18, 2026 |
+| [SPIFFE JWT-SVID client authentication is GA](#spiffe-jwt-svid-client-authentication-is-ga) | November 18, 2026 |
+| [Smart Card certificate policy AMR mapping is EA in Preview](#smart-card-certificate-policy-amr-mapping-is-ea-in-preview) | November 18, 2026 |
+| [Device Visibility for Windows: Desktop MFA and Device-Bound SSO is EA](#device-visibility-for-windows-desktop-mfa-and-device-bound-sso-is-ea) | November 18, 2026 |
+| [Bugs fixed in 2026.47.1](#bugs-fixed-in-2026-47-1) | November 18, 2026 |
+
+#### New Agent Gateway System Log events
+
+The [Event Types](/docs/reference/api/event-types/?q=agent_gateway) reference now lists three System Log events that Agent Gateway generates for virtual MCP servers:
+
+* `agent_gateway.mcp.session.establish`: An AI agent starts a session with a virtual MCP server.
+* `agent_gateway.mcp.tools.list`: An AI agent requests the list of tools on a virtual MCP server.
+* `agent_gateway.mcp.tool.call`: An AI agent calls a tool. The event shows the target MCP server and the outcome.
+* `agent_gateway.request.authenticate`: Agent Gateway denies a request from an AI agent that was deactivated after Okta issued its access token.
+
+Use the `mcp.*` events to audit which AI agents connect to your virtual MCP servers and which tools they call on behalf of users.
+
+Use the `agent_gateway.request.authenticate` event to confirm that a deactivated AI agent can no longer use Agent Gateway and to detect continued attempts. The `outcome.result` is always `DENY`. Successful authentication, and requests with missing, malformed, or expired tokens, don't generate this event. To trace a denial to the deactivation, match `actor.alternateId` with the `workload_principal.ai_agent.deactivate` event.
+<!-- OKTA-1316091 -->
+
+#### On-demand identity verification is self-service EA in Preview
+
+Your OIDC apps can now request identity verification (IDV) for a specific user at any point in the flow, such as before the user completes a high-risk action. Okta uses the IDV vendor configured in your org, and your app receives an ID token that indicates whether the user was verified.
+
+To start verification, send a `GET /oauth2/v1/authorize` request to the org authorization server with the new `acr_values` value `urn:okta:identity-assurance:idv`, plus the `idv_integration_id` and `login_hint` parameters. After the user completes verification, exchange the authorization code at `POST /oauth2/v1/token` using the new `urn:okta:params:oauth:grant-type:identity-assurance` grant type. The ID token is returned in the `access_token` field. To use the flow, add the new grant type to the app's `grant_types` in the Apps API.
+<!-- OKTA-1258338 IDV_TRANSACTIONAL_IDENTITY_ASSURANCE -->
+
+#### SPIFFE JWT-SVID client authentication is GA
+
+Okta now supports SPIFFE JWT-SVID client authentication, based on the [SPIFFE framework](https://spiffe.io/). An AI agent can prove its own identity to Okta with a short-lived JWT-SVID that's issued by your SPIFFE-compliant workload identity system, such as SPIRE. You don't need to create, store, or rotate a separate client secret or private key for them.
+
+To use it, register your SPIFFE trust domain (`POST /spiffe/api/v1/trust-domains`), then set the app's authentication method to `spiffe_jwt` (`POST /api/v1/apps`). The feature is available to orgs that are subscribed to Okta for AI Agents. See [Authenticate a client with a SPIFFE JWT-SVID](/docs/guides/spiffe-jwt-client-auth/main/) and [Create a SPIFFE trust domain registration](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/spiffetrustdomainregistration/other/createspiffetrustdomainregistration).
+<!-- OKTA-1320898 OAUTH2_SPIFFE_JWT_CLIENT_AUTH -->
+
+#### Smart Card certificate policy AMR mapping is EA in Preview
+
+The Identity Providers API now supports the `properties.policyBindings` property on Smart Card (X509) IdPs. This allows you to map certificate policy object identifiers (OIDs) to authentication method references (AMR). Sign-in attempts with a matching certificate carry those AMR values into an access sign-in policy evaluation. See the [Identity Providers API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/identityprovider/other/createidentityprovider#other/createidentityprovider/t=request&path=properties/policybindings).
+<!-- OKTA-1316363 X509_CERTIFICATE_POLICY_AMR_MAPPING -->
+
+#### Device Visibility for Windows: Desktop MFA and Device-Bound SSO is EA
+
+The device details page for managed Windows devices now shows Desktop MFA (DMFA) enrollments and Device-Bound SSO (DBSSO) sessions. When a Windows device registered through Okta Device Access has a DMFA enrollment, the OS account is linked to the Okta user. The offline factors enrolled for that OS account appear in the account details alongside DBSSO session status and factors. This makes it easier for IT and security admins to confirm which users and offline factors are enrolled on a Windows device. See [View Windows device details](https://help.okta.com/okta_help.htm?type=oie&id=devices-view-details-win).
+<!-- OKTA-1255602 -->
+
+#### Bugs fixed in 2026.47.1
+
+* The Devices API returned different `status` values for the same pre-registered device, depending on which endpoint was called. (OKTA-1318524)
+
+* After a native app requested tokens with the `interclient_access` and `offline_access` scopes (`/token`), users were sometimes prompted to sign in again instead of being signed in to a target web app without a prompt. (OKTA-1279818)
+
+### Version 2026.46.0
+<!-- Published on: 2026-11-11T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Source property for AI agents](#source-property-for-ai-agents) | November 11, 2026 |
+| [Passkey (FIDO2 WebAuthn) support for user identification policies is GA in Production](#passkey-fido2-webauthn-support-for-user-identification-policies-is-ga-in-production) | November 11, 2026 |
+| [Multiple platform mappings and external ID filter for AI agents](#multiple-platform-mappings-and-external-id-filter-for-ai-agents) | November 11, 2026 |
+| [AI agent attributes in custom claims is GA in preview](#ai-agent-attributes-in-custom-claims-is-ga-in-preview) | November 11, 2026 |
+| [Attack protection policy](#attack-protection-policy) | November 11, 2026 |
+| [Start API Integration Actions integrations from the Home page is GA in Production](#start-api-integration-actions-integrations-from-the-home-page-is-ga-in-production)| |
+| [Support cases for ISV integration and submission help](#support-cases-for-isv-integration-and-submission-help) |
+| [Bugs fixed in 2026.46.0](#bugs-fixed-in-2026-46-0)| November 11, 2026 |
+
+#### Source property for AI agents
+
+The AI agent registration APIs now return a read-only `source` property in agent responses. The property shows how the agent was added to Okta:
+* `IMPORTED` for agents imported from a provider
+* `MANUAL` for agents registered manually
+The `source` property appears in the GET and LIST responses for both v1 and v2 of the [AI Agent Registration API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentregistration). Okta sets the value, so requests that include `source` in the body don't change it.
+<!-- OKTA-1318926 -->
+
+#### Passkey (FIDO2 WebAuthn) support for user identification policies is GA in Production
+
+You can now manage rules in the user identification policy to control whether the **Sign in with a passkey** button appears on an app-by-app basis, instead of relying on a single org-wide setting. This makes it easier to manage pilot groups during passkey rollouts and to tailor the sign-in experience for individual apps. See [Configure a user identification policy](/docs/guides/user-identification-policies/main/).
+
+<!--FVM for UIP for Passkeys for Monthly/Weekly Release <2026.46.0> OKTA-1317708 -->
+#### Multiple platform mappings and external ID filter for AI agents
+
+AI agent provider integrations can now map attributes for more than one platform. You can also filter AI agents by external ID.
+
+Previously, each integration supported one platform mapping, so you needed a separate integration for each platform from the same provider. In the [AI Agent Providers API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentproviders/other/getaiagentproviderprofilemapping), use the `perPlatform` array on a property mapping to set a source expression for each platform. Each entry updates only the platform that it names. To remove a platform's source, send an empty `sourceExpression`. An AWS provider integration can also now include both `AWS_BEDROCK_AGENTS` and `AWS_BEDROCK_AGENTCORE`.
+
+In the [AI Agent Registrations API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentregistration), use the `search` parameter with `profile.externalId eq "{externalId}"` to find an agent by the ID from its source system. The filter supports only the `eq` operator. <!-- SECURE_AI_AGENTS_SCHEMA_POST_GA SECURE_AI_AGENTS_SCHEMA OKTA-1316311 OKTA-1264176 preview 11.12.2026 2026.46.0-->
+
+#### AI agent attributes in custom claims is GA in preview
+
+Okta Expression Language now supports the `agent` object in custom claims. Use `agent.id` and `agent.profile` attributes, such as `agent.profile.name`, to add AI agent data to access tokens. This allows resource servers to identify which AI agent is calling them. <!-- SECURE_AI_AGENTS_EL_CONTEXT OKTA-1303899 OKTA-1293195 preview 11.12.2026 2026.46.0-->
+
+#### Attack protection policy
+
+Bot protection currently uses one detection threshold and one action for every protected flow. Admins have to choose between letting more bots through on sign-up or adding friction to every sign-in. With the attack protection policy, admins create a rule for each sign-in, sign-up, and password reset flow, with its own bot likeliness threshold and action. See the [Policy API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy).This policy lets admins enforce Okta Challenge where bot traffic costs the most and monitor the rest. When you enable the feature, your existing bot protection settings migrate to the policy automatically, and, after you turn on Attack Protection, changes made with the [Bot Protection APIs](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/botprotection) no longer take effect. See also [Attack protection](https://help.okta.com/okta_help.htm?type=oie&id=itp-attack-protection).
+
+#### Start API Integration Actions integrations from the Home page is GA in Production
+
+ISVs can now start and manage API Integration Actions integrations directly from the **Home** page of their Okta Integrator Free Plan org, instead of only through the **Your OIN Integrations** dashboard. This gives ISVs one consistent place to start any integration type, making it easier to find the right path when beginning a build. See [Submit an integration with the OIN Wizard](/docs/guides/submit-wfactions-app/main/).
+
+#### Support cases for ISV integration and submission help
+
+Integration builders can now submit support cases in the Okta Support Center for help with building, testing, or submitting an Okta Integration Network (OIN) integration. The option to submit a support case is available only after integration builders start a draft integration. The `developers@okta.com` email address is no longer a support channel for OIN integrations. See [How to Create a Support Case](https://support.okta.com/help/s/article/How-to-Create-a-Support-Case?language=en_US) and [Publish an OIN integration](https://developer.okta.com/docs/guides/submit-app-overview/).
+
+#### Bugs fixed in 2026.46.0
+
+* When you sent an invalid `showSignInButton` value in a `USER_IDENTIFICATION` policy rule request (either POST or PUT `/policies/{policyId}/rules` requests), the HTTP 400 error response incorrectly referred to the `type` field. (OKTA-1307433)
+
+* When you tried to delete a `webauthn` factor that had the `PENDING_ACTIVATION` status (`DELETE /users/{userId}/factors/{factorId}`), an HTTP 500 Internal Server Error occurred, even though the factor was deleted. (OKTA-1264748)
+
+### Version 2026.45.1
+<!-- Published on: 2026-11-04T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Import staged AI agents](#import-staged-ai-agents) | November 04, 2026|
+| [Multiple AGENT_IMPORT client authentication settings per app instance](#multiple-agent-import-client-authentication-settings-per-app-instance) | November 04, 2026 |
+| [Bugs fixed in 2026.45.1](#bugs-fixed-in-2026-45-1)| November 04, 2026 |
+
+#### Import staged AI agents
+
+You can now import AI agents that are in a staged or preview state. See [Start the import of an AI agent provider](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentproviders/startaiagentproviderimport).
+<!-- OKTA-1310881 -->
+
+#### Multiple AGENT_IMPORT client authentication settings per app instance
+
+The [Client Auth Settings API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/resourceserverclientauthsettings/other/listclientauthsettings)(`POST /resource-servers/api/{version}/client-auth-settings`) now supports multiple client authentication settings with the `AGENT_IMPORT` purpose for the same Okta Integration Network (OIN) app instance. Previously, creating a second `AGENT_IMPORT` setting for an app instance returned a `400 Bad Request` error. Each setting has its own client credentials and OAuth configuration, so platforms in one app instance can authenticate separately. Settings with other purposes, such as `STS`, are still limited to one per app instance.
+<!-- OKTA-1303935 -->
+
+#### Bugs fixed in 2026.45.1
+
+* The `PUT /policies/{policyId}/rules/{ruleId}` endpoint incorrectly increased a rule's priority value each time a request omitted priority for some policy types, including `POST_AUTH_SESSION`. (OKTA-1310339)
+
+* A `POST /workload-principals/api/v1/mcp-servers/{mcpServerId}/connections` returned 400 Bad Request when the connection already existed instead of 409 Conflict. (OKTA-1307607)
+
+* Token refresh failed for MCP server connections that used `client_secret_basic` client authentication and pointed to an Okta authorization server. The refresh request sent the client credentials in both the Authorization header and the request body, which caused a `multiple_client_credentials` error. (OKTA-1304803)
+
+* Users without the super admin role could modify the URL for a Secure Password Store app instance, such as one created from the [SWA Template app](https://www.okta.com/integrations/template-app/). (OKTA-1314535)
+
+
 ## October
+
+### Version 2026.44.0
+<!-- Published on: 2026-10-28T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Self-service registration policy for ITP is GA in Preview](#self-service-registration-policy-for-itp-is-ga-in-preview) | October 7, 2026 |
+| [Anything-as-a-Source device import is GA in Production](#anything-as-a-source-device-import-is-ga-in-production) | August 5, 2026 |
+| [High Risk Proxy detection is GA in Preview](#high-risk-proxy-detection-is-ga-in-preview) | October 28, 2026 |
+| [Connect MCP servers to downstream resources as OAuth clients is GA in Preview](#connect-mcp-servers-to-downstream-resources-as-oauth-clients-is-ga-in-preview) | October 28, 2026 |
+| [Actor claim support for OAuth 2.0 On-Behalf-Of Token Exchange is GA in Production](#actor-claim-support-for-oauth-2-0-on-behalf-of-token-exchange-is-ga-in-production) | October 7, 2026 |
+| [Connect with Okta removal](#connect-with-okta-removal) | October 28, 2026 |
+| [System Log event for indicators of compromise detection is GA in Preview](#system-log-event-for-indicators-of-compromise-detection-is-ga-in-preview) | October 28, 2026 |
+| [OAuth 2.0 client credentials grant is GA](#oauth-2-0-client-credentials-grant-is-ga) ||
+| [Okta Expression Language support for XAA resource identifiers](#okta-expression-language-support-for-xaa-resource-identifiers)| |
+| [Monitor integration performance](#monitor-integration-performance) ||
+| [New System Log event for updates to the managed server's attributes in Okta Privileged Access](#new-system-log-event-for-updates-to-the-managed-server-s-attributes-in-okta-privileged-access) | October 28, 2026 |
+| [System Log event for updated IoC protection status is GA in Preview](#system-log-event-for-updated-ioc-protection-status-is-ga-in-preview) | October 28, 2026 |
+| [Cross App Access support for MCP Servers is GA in Preview](#cross-app-access-support-for-mcp-servers-is-ga-in-preview) | October 28, 2026 |
+| [Cross App Access with an external identity provider is GA in Preview](#cross-app-access-with-an-external-identity-provider-is-ga-in-preview) | October 28, 2026 |
+| [Match on AAGUID alone for passkey authenticator groups is self-service EA in Preview](#match-on-aaguid-alone-for-passkey-authenticator-groups-is-self-service-ea-in-preview) | October 28, 2026 |
+| [Single audience claim for custom authorization servers](#single-audience-claim-for-custom-authorization-servers) | October 28, 2026 |
+| [Incomplete authorization check for SAML delegation links to MCP servers](#incomplete-authorization-check-for-saml-delegation-links-to-mcp-servers) | October 28, 2026 |
+| [Developer documentation updates in 2026.44.0](#developer-documentation-updates-in-2026-44-0) | October 28, 2026 |
+| [Bugs fixed in 2026.44.0](#bugs-fixed-in-2026-44-0) | October 28, 2026 |
+
+#### Self-service registration policy for ITP is GA in Preview
+
+The [Policies](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) API now supports the `SELF_SERVICE_REGISTRATION` policy type for ITP. Use it to control self-service registration attempts based on network zone and email domain checks.
+
+A self-service registration policy rule can evaluate the requester's network zone and check whether the registration email domain is on Okta's list of known suspicious or disposable domains. When a rule matches, its action allows or denies the registration attempt.
+
+Use the [Map a resource to a policy](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/other/mapresourcetopolicy) API with the new `PROFILE_ENROLLMENT` resource type to link a self-service registration policy to a profile enrollment policy.
+<!-- OKTA-1182716 OKTA-1204105 SELF_SERVICE_REGISTRATION_POLICY -->
+
+#### Anything-as-a-Source device import is GA in Production
+
+The Identity Sources API now supports bulk device import for Anything-as-a-Source (XaaS) integrations, through the [Upload the device profiles to be upserted in Okta](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/identitysource/other/uploadidentitysourcedevicesforupsert) (`/api/v1/identity-sources/{identitySourceId}/sessions/{sessionId}/bulk-devices-upsert`) and [Upload the device external IDs to be deleted in Okta](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/identitysource/other/uploadidentitysourcedevicesfordelete) (`/api/v1/identity-sources/{identitySourceId}/sessions/{sessionId}/bulk-devices-delete`) endpoints. These calls allow you to synchronize device inventory (serial number, platform, and display name) from your identity source in the same identity-source session as your user and group data, giving you a single workflow to keep all three entity types in sync. See [Build an Anything-as-a-Source custom client integration](/docs/guides/anything-as-a-source/).
+<!-- OKTA-1214738 OKTA-1218468 IDENTITY_SOURCE_DEVICE_IMPORT -->
+
+#### High Risk Proxy detection is GA in Preview
+
+The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/listnetworkzones#other/listnetworkzones/t=response&c=200&path=&d=2/ipservicecategories) now supports a new `HIGH_RISK_PROXIES` IP service category. This category is powered by an Okta-curated list of proxy providers that Okta CyberDefense has identified as consistently high-risk, based on correlation with observed attacks such as credential stuffing and rate-limit abuse.
+<!-- OKTA-1216387 NETWORK_ZONE_HIGH_RISK_PROXIES_DETECTION -->
+
+#### Connect MCP servers to downstream resources as OAuth clients is GA in Preview
+
+MCP servers registered in Okta can now act as OAuth clients. Use the [MCP Server Connections API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/mcpserverconnections/other/createmcpserverconnection) to create a connection to each downstream resource, with its own scopes, and revoke it at any time. At runtime, the MCP server exchanges the user's access token at the /oauth2/v1/token endpoint for a downstream access token. Each call carries the user's identity, so downstream systems log the user instead of a shared service account. See [Connect MCP servers to downstream resources](/docs/guides/ai-mcp-server-token-exchange/main/).
+<!-- OKTA-1251282 SECURE_AI_MCP_AS_CLIENT -->
+
+#### Actor claim support for OAuth 2.0 On-Behalf-Of Token Exchange is GA in Production
+
+OAuth 2.0 On-Behalf-Of Token Exchange now stamps an actor claim (`act`) onto issued access tokens to identify the service app that requested the exchange. If the subject token already carries an `act` claim from an earlier exchange, that claim nests under `act.act`, which provides a verifiable delegation chain of up to five service apps. See [Set up OAuth 2.0 On-Behalf-Of Token Exchange](/docs/guides/set-up-token-exchange/main/).
+<!-- OKTA-1265993 ON_BEHALF_TOKEN_EXCHANGE_ACT_CLAIM -->
+
+#### Connect with Okta removal
+
+The Early Access **Connect with Okta** feature is no longer available. The legacy **Manage Connections** tab on the Admin Console app profile pages and the associated **Application Cross App Access Connections** APIs (`/api/v1/apps/{appId}/cwo/connections`) have been retired. Configurations created under this feature will no longer function as of release 2026.44.0. Reconfigure Cross App Access (XAA) integrations using the current [AI agent-to-app resource connections](https://help.okta.com/okta_help.htm?type=oie&id=apps-apps-manage-cross-app-access) in the Admin Console to avoid disruptions.
+See [Configure AI agent-to-app with XAA](https://developer.okta.com/docs/guides/xaa-agent-to-app/main/).
+<!-- OKTA-1268002 ENABLE_CONNECT_WITH_OKTA -->
+
+#### System Log event for indicators of compromise detection is GA in Preview
+
+The System Log now shows the `security.threat.ioc.detect` event when a request matches an indicator of compromise (IoC) from Okta Threat Intelligence. The `outcome.result` is `DENY` when Okta blocks the request, or `ALLOW` when an admin has opted out of the protection and Okta takes no action. The `securityContext.indicators` list identifies the matching indicators. See [Event Types](/docs/reference/api/event-types/?q=security.threat.ioc.detect).
+<!-- OKTA-1287415 -->
+
+#### OAuth 2.0 client credentials grant is GA
+
+The OAuth 2.0 client credentials grant simplifies and secures SCIM and Actions integration setup. ISVs specify only a token endpoint, with no shared credentials or sign-in redirects to manage. Admins set their own tenant-specific client ID and secret. Okta generates and refreshes access tokens automatically, so user sync stays reliable without manual sign-in.
+<!-- OKTA-1293764 -->
+
+#### Okta Expression Language support for XAA resource identifiers
+
+Resource identifiers (formerly protected resources) for Cross App Access (XAA) resource apps now support Okta Expression Language. See [Dynamic properties with Okta Expression Language
+](/docs/guides/submit-xaa-app/main/#dynamic-properties-with-okta-expression-language).
+<!-- OKTA-1263995 -->
+
+#### Monitor integration performance
+
+After your integration is published in the Okta Integration Network (OIN), you can now track its adoption and health through monthly usage reports. Independent software vendors (ISVs) can use these reports to see how customers use their integrations. Use these insights to prioritize your roadmap, focus on the capabilities that customers use most, and keep your OIN listing current.
+<!-- OKTA-1288974-->
+
+#### New System Log event for updates to the managed server's attributes in Okta Privileged Access
+
+A new System Log event (`pam.server.update`) has been added to track changes for servers managed by Okta Privileged Access. The event is generated when a server becomes inactive and it stops contacting Okta for longer than its configured visibility window. See [Event Types](https://developer.okta.com/docs/reference/api/event-types/).
+<!-- OKTA-1295331 -->
+
+#### System Log event for updated IoC protection status is GA in Preview
+
+The System Log now shows the `security.ioc_protection.status.update` event when an admin disables (opts out of) or enables the protective actions that Okta takes when a request matches an indicator of compromise (IoC). The event's `target.changeDetails` shows the previous and new status, which is `ENABLED` or `DISABLED`. The event triggers only when the setting changes. See [Event Types](/docs/reference/api/event-types/?q=security.ioc_protection.status.update).
+<!-- OKTA-1295421 -->
+
+#### Cross App Access support for MCP Servers is GA in Preview
+
+Cross App Access enables Okta admins to securely connect AI agents to third-party MCP servers. This gives admins full visibility and control over actions taken on behalf of users and eliminates user consent prompts at runtime.
+
+See [Cross App Access (XAA) for external authorization servers](https://help.okta.com/okta_help.htm?type=oie&id=ai-agent-mcp-server-xaa) in the product documentation and [Set up AI agent token exchange > MCP server](/docs/guides/ai-agent-token-exchange/mcpserver/main/).
+<!-- OKTA-1296037 SECURE_AI_MCP_SERVERS_XAA_FOR_EXTERNAL_AS -->
+
+#### Cross App Access with an external identity provider is GA in Preview
+
+Cross App Access (XAA) now supports an Identity Assertion JWT Authorization Grant (ID-JAG) issued directly by an external OpenID Connect (OIDC) identity provider (IdP) or by another Okta org. Until now, an AI agent could use XAA with your custom authorization server only if Okta issued its identity assertion. AI agents that signed in through another IdP, or through another Okta org, needed a separate Okta credential. Now your custom authorization server can accept an ID-JAG directly from a trusted OIDC IdP or another Okta org that supports XAA.
+
+Clients can present the ID-JAG to the custom authorization server `/token` endpoint (`POST /oauth2/{authServerId}/v1/token`) as a `jwt-bearer` grant, without first exchanging it with Okta. You can restrict which IdPs that a policy rule accepts by setting the `xaaSupportedIdentityProvider` condition. See [Configure XAA with an external IdP](/docs/guides/xaa-external-idp/main/).
+<!-- OKTA-1309544 OKTA-1305064 EXTERNAL_IDP_XAA_SUPPORT -->
+
+#### Match on AAGUID alone for passkey authenticator groups is self-service EA in Preview
+
+The Authenticators API now supports the `matchOnAaguidAlone` property on AAGUID groups for the `webauthn` authenticator. This allows users to enroll authenticators from a group that don't provide a trusted attestation certificate. See [`matchOnAaguidAlone`](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/authenticator/other/replaceauthenticatormethod#other/replaceauthenticatormethod/t=request&path=&d=8/settings/aaguidgroups[]/matchonaaguidalone).
+<!-- OKTA-1299535 WEBAUTHN_AAGUID_GROUP_MATCH_ON_AAGUID_ALONE -->
+
+#### Single audience claim for custom authorization servers
+
+For orgs with the **Multiple audiences for custom authorization servers** feature enabled, access tokens now have a single `aud` claim value by default. A custom authorization server can still list up to 100 `audiences`, but the `/token` endpoint now accepts at most one `resource` parameter. A request with more than one `resource` fails with an `invalid_target` error. For authorization code, device code, and refresh token grants, the `resource` must be one of the resources from the original `/authorize` request. It's required if that request specified more than one. See [`/token`](https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/customas/tokencustomas).
+<!-- OKTA-1296114 -->
+
+#### Incomplete authorization check for SAML delegation links to MCP servers
+
+The [Create a delegation link API](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/delegationlinks/other/createdelegationlink) didn't apply the correct permission check when linking a SAML app to a vMCP server. Some admins could create these delegation links without the intended vMCP server permission.
+<!-- OKTA-1300914 -->
+
+#### Developer documentation updates in 2026.44.0
+
+* The new [Build an XAA resource app](/docs/journeys/XAA-resource-app/main/) journey helps you plan to add Cross App Access (XAA) functionality to your resource server and the authorization server protecting it. After you build and test your resource server with the XAA flow, you can submit your resource app integration to the Okta Integration Network (OIN). <!-- OKTA-1232134 -->
+
+* The new [Build an XAA requesting app](/docs/journeys/XAA-requesting-app/main/) journey helps you plan to add Cross App Access (XAA) functionality to your existing SSO app. After you build and test your app with the XAA flow, you can submit your app integration to the Okta Integration Network (OIN). <!-- OKTA-1232133 -->
+
+* Learn how to validate ID-JAG tokens and resolve user identities on your resource authorization server for the Cross App Access (XAA) flow. See [Validate ID-JAG token for your authorization server](/docs/guides/xaa-validate-id-jag/main/). <!-- OKTA-1232139 -->
+
+#### Bugs fixed in 2026.44.0
+
+* The [List all member users](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/group/other/listgroupusers) API (`GET /api/v1/groups/{groupId}/users`) returned the first page again instead of the remaining members when paging through large app-imported groups. (OKTA-1265598)
+
+* AI agents that used SAML user delegation and CIMD client registration couldn't perform token exchange. (OKTA-1289140)
+
+* When you created an OIDC app (`POST /apps`) with `self_signed_tls_client_auth` as the token endpoint authentication method, the request succeeded even when the app had no JWK with an `x5c` attribute. (OKTA-1294374)
+
+* The Application Public Keys API (`POST /apps/{appId}/credentials/jwks/{keyId}/lifecycle/deactivate`) incorrectly allowed you to deactivate the last active JWK with an `x5c` attribute for an app that used `self_signed_tls_client_auth`. This caused the app's requests to the `/token` endpoint to fail. (OKTA-1299403)
 
 ### Version 2026.42.1
 <!-- Published on: 2026-10-14T12:00:00Z -->
@@ -633,7 +1018,7 @@ The [`issuerUrl`](https://developer.okta.com/docs/api/secures-ai/openapi/secures
 
 #### Removal of Application Cross App Access Connections API
 
-The removal of the [Application Cross App Access Connections](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/applicationcrossappaccessconnections) API is scheduled for an upcoming release. Your existing managed connection configurations will stop working. Use the corresponding [Okta for AI Agents API](https://developer.okta.com/docs/api/secures-ai) to reconfigure your [connections](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentconnections/other/createresourceconnection) with `IDENTITY_ASSERTION_APP_INSTANCE`.
+The removal of the Application Cross App Access Connections API is scheduled for an upcoming release. Your existing managed connection configurations will stop working. Use the corresponding [Okta for AI Agents API](https://developer.okta.com/docs/api/secures-ai) to reconfigure your [connections](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentconnections/other/createresourceconnection) with `IDENTITY_ASSERTION_APP_INSTANCE`.
 
 For instructions on how AI agent connections are configured in the Admin Console, see [Configure resource server connectors](https://help.okta.com/okta_help.htm?type=oie&id=ai-agent-rsc-svr-config).
 <!-- OKTA-1221183 pre XAA phase 2, Preview: July 29, 2026 -->
@@ -805,7 +1190,7 @@ The list endpoints for the [Application Interclient Trust Mappings API](https://
 
 #### Removal of Cross App Access as a self-service feature
 
-You can no longer enable or disable the **Cross App Access** feature from the Early Access section of the **Settings** > **Features** page in the Admin Console. To change the availability of this feature for your org, contact [Okta Support](https://support.okta.com). If you have an Integrator Free Plan org, contact [Developer Support](mailto:developers@okta.com) to enable the feature. This change doesn't impact any existing configurations.
+You can no longer enable or disable the **Cross App Access** feature from the Early Access section of the **Settings** > **Features** page in the Admin Console. To change the availability of this feature for your org, contact [Okta Support](https://support.okta.com). If you have an Integrator Free Plan org, contact [Developer Support](https://support.okta.com/help/s/?language=en_US) to enable the feature. This change doesn't impact any existing configurations.
 <!-- OKTA-1203672 ENABLE_CONNECT_WITH_OKTA -->
 
 #### Spec-compliant client ID claims for AI agent tokens

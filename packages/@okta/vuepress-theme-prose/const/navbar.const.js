@@ -600,6 +600,10 @@ export const guides = [
             guideName: "ai-configure-agent-for-gateway",
           },
           {
+            title: "Connect MCP servers to downstream resources",
+            guideName: "ai-mcp-server-token-exchange",
+          },
+          {
             title: "Configure an Agent Gateway",
             guideName: "ai-configure-agent-gateway",
           },
@@ -623,7 +627,11 @@ export const guides = [
                 title: "Secure Azure AI Foundry AI agents",
                 guideName: "ai-agent-secure-azure",
               },
-                            {
+              {
+                title: "Secure a Databricks Genie AI agent",
+                guideName: "ai-agent-secure-databricks",
+              },
+              {
                 title: "Secure a DataRobot AI agent",
                 guideName: "ai-agent-secure-datarobot",
               },
@@ -634,6 +642,14 @@ export const guides = [
               {
                 title: "Secure a Salesforce Agentforce AI agent",
                 guideName: "ai-agent-secure-salesforce-agentforce",
+              },
+              {
+                title: "Secure a ServiceNow AI Agent Studio AI agent",
+                guideName: "ai-agent-secure-servicenow-ai-agent-studio",
+              },
+              {
+                title: "Secure a Tines AI agent",
+                guideName: "ai-agent-secure-tines",
               },
             ],
           },
@@ -701,6 +717,10 @@ export const guides = [
             guideName: "app-cimd-registration",
           },
           {
+            title: "Authenticate a client with a SPIFFE JWT-SVID",
+            guideName: "spiffe-jwt-client-auth",
+          },
+          {
             title: "Set up On-Behalf-Of Token Exchange",
             guideName: "set-up-token-exchange",
           },
@@ -756,6 +776,10 @@ export const guides = [
           {
             title: "Configure AI agent-to-app with XAA",
             guideName: "xaa-agent-to-app",
+          },
+          {
+            title: "Configure XAA with an external IdP",
+            guideName: "xaa-external-idp",
           },
           {
             title: "Implement XAA token exchange for your requesting app",
@@ -853,6 +877,16 @@ export const guides = [
             ],
           },
           {
+            title: "On-prem connectors",
+            path: "/docs/guides/oin-on-prem-connectors-overview/",
+            subLinks: [
+              {
+                title: "On-prem Connector for SAP NetWeaver ABAP",
+                path: "/docs/guides/oin-on-prem-connector-sap/",
+              },
+            ],
+          },
+          {
             title: "API service integrations",
             path: "/docs/guides/oin-api-service-overview/",
             subLinks: [
@@ -931,6 +965,10 @@ export const guides = [
                 guideName: "submit-app",
               },
             ]
+          },
+          {
+            title: "Monitor integration performance",
+            path: "/docs/guides/oin-monitor-integration-performance/",
           },
         ],
       },
@@ -1050,6 +1088,10 @@ export const guides = [
           {
             title: "Launch a security access review",
             guideName: "iga-security-access-review"
+          },
+          {
+            title: "Manage and customize open-access requests",
+            guideName: "iga-ar-tasks"
           },
           {
             title: "Manage delegates for governance",
@@ -1421,6 +1463,19 @@ export const journeys = [
           },
         ]
       },
+      {
+        title: "Build your integration",
+        subLinks: [
+          {
+            title: "Build an XAA requesting app",
+            journeyName: "XAA-requesting-app"
+          },
+          {
+            title: "Build an XAA resource app",
+            journeyName: "XAA-resource-app"
+          },
+        ]
+      }
     ],
   }
 ];
