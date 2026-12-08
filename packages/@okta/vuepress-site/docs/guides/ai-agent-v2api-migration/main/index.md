@@ -2359,7 +2359,7 @@ Not every actor can use every connection type. This table shows which actors can
 | `IDENTITY_ASSERTION` | None (custom authorization server) | Yes | Yes | No |
 | `IDENTITY_ASSERTION` | `API_SERVER` | Yes | Yes | No |
 | `IDENTITY_ASSERTION` | `A2A_SERVER` | Yes | No | No |
-| `IDENTITY_ASSERTION` | `MCP_SERVER` | Yes | Yes | No |
+| `IDENTITY_ASSERTION` | `MCP_SERVER` | Yes | Yes | Yes |
 | `STS` | `API_SERVER` | Yes | Keep only | No |
 | `STS` | `MCP_SERVER` | Yes | Keep only | Yes |
 | `STS` | `SERVICE_ACCOUNT` or `VAULT_SECRET` | Yes | No | No |
@@ -2512,7 +2512,7 @@ An update still uses JSON Merge Patch on `PATCH /connections/{connectionId}`. Th
 | --- | --- | --- |
 | Create | `201`. A duplicate connection returns `400`. | `201`. A duplicate connection returns `409`. An unknown `actor.wlpId` returns `400`, not `404`. An `MCP_SERVER` actor that isn't active returns `404`. |
 | Retrieve, update | `200` | `200` |
-| Delete | `204` | `204`. Youc an only delete an `INACTIVE` connection. An `ACTIVE` connection returns `409`. |
+| Delete | `204` | `204`. You can only delete an `INACTIVE` connection. An `ACTIVE` connection returns `409`. |
 | Activate, deactivate | `200` | `200`. Activate follows the create rules for the actor. An unsupported combination returns `400`, and an inactive `MCP_SERVER` actor returns `404`. |
 
 ### Scopes
@@ -3168,6 +3168,8 @@ The `resource` is missing, because Okta didn't create the settings. V1 returns t
 ## STS Authorization
 
 There's no V2 version of this API. Keep using the V1 STS callback endpoint.
+
+---
 
 ## Migration checklist
 
