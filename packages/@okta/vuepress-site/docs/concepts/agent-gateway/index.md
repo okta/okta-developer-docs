@@ -110,7 +110,7 @@ The connection type is `IDENTITY_ASSERTION_MCP_SERVER`.
    ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an Okta custom authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-custom-as-flow.png)
 
    <!--
-      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-custom-as-flow.svg
+      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/XAA-with-an-okta-custom-authorization-server.svg
    -->
 
 </div>
@@ -148,7 +148,7 @@ The connection type is `STS_ACCESS_TOKEN`.
    ![Sequence diagram that displays how the gateway gets a downstream access token with XAA when an external authorization server protects the remote MCP server](/img/authorization/agent-gateway-xaa-external-as-flow.png)
 
    <!--
-      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/agent-gateway-xaa-external-as-flow.svg
+      source image: okta-developer-docs/packages/@okta/vuepress-site/.vuepress/public/img/authorization/XAA-with-an-external-authorization-server.svg
    -->
 
 </div>
