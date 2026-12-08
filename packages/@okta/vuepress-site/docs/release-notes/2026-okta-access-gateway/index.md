@@ -12,24 +12,38 @@ title: Okta Access Gateway API release notes 2026
 
 Access Gateway is available for both Okta Classic Engine and Okta Identity Engine.
 
-<!--
-PLACEHOLDER: Add the OAG offline mode GA release note for 2026.51.0 here.
-To publish, move this template above the September section and remove the indentation from the headings.
-Add a "Published on" comment after the release heading.
-The headings are indented so that the RSS script doesn't publish this placeholder.
+For Access Gateway product release notes, see [Access Gateway release notes](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_releasenotes).
 
-    ## December
+## December
 
-    ### Monthly release 2026.51.0
+### Major release 2026.51.0
+<!-- Published on: 2026-12-10T12:00:00Z -->
 
-    | Change | Expected in Preview Orgs |
-    | ------ | ------------------------ |
-    | [Access Gateway offline mode is Generally Available](#access-gateway-offline-mode-is-generally-available) | TBD |
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Access Gateway offline mode is GA](#access-gateway-offline-mode-is-ga) | December 10, 2026 |
 
-    #### Access Gateway offline mode is Generally Available
+#### Access Gateway offline mode is GA
 
-    TBD
--->
+Access Gateway offline mode is now GA. When your org can't connect to an internet network, Access Gateway's temporary offline mode enables users to still sign in to your SAML, OIDC, and legacy on-premises apps with their password or smart card. Your branded sign-in page stays available and network outages don't stop your users from accessing mission-critical apps.
+
+The following offline mode capabilities are now GA:
+
+* [Offline mode configuration](/docs/guides/oag-offline-mode/main/)
+* [SAML 2.0 apps](/docs/guides/oag-configure-apps-offline-mode/saml2/main/)
+* [OpenID Connect (OIDC) apps](/docs/guides/oag-configure-apps-offline-mode/openidconnect/main/)
+* [Smart Card authentication](/docs/guides/oag-configure-authenticator-access-policy/main/#create-a-smart-card-authenticator)
+* [Access policies](/docs/guides/oag-configure-authenticator-access-policy/main/#create-an-access-policy)
+
+Offline mode now also includes these updates:
+
+* PostgreSQL and MariaDB are now supported as the offline mode database, alongside MySQL. Set `database.type` to `mysql`, `postgres`, or `mariadb`. Any other value returns an HTTP 400 error.
+* You can now customize the offline sign-in page with a logo, favicon, background image, and theme. See [Identity Providers Offline Mode Branding](https://developer.okta.com/docs/api/openapi/oag/oag/tags/idps-offline-mode-branding) and [Customize the offline sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-branding-configure).
+* OIDC apps now support the `codeChallengeMethod` property for PKCE, sign-out properties such as `postLogoutRedirectUris` and `frontChannelLogoutUrl`, and the `dpopRequired` property.
+* You can now configure offline mode in the Admin Console as well as with the API.
+* The upload public key endpoint (`POST /api/v2/apps/{appId}/credentials/keys`) now returns HTTP 200 instead of HTTP 201.
+
+To configure offline mode in the Admin Console, see [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-overview).
 
 ## September
 

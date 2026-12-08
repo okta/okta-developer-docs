@@ -4,14 +4,14 @@
   <title>Okta Access Gateway API release notes</title>
   <link>https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/</link>
   <description>Recent release notes for Okta Access Gateway</description>
-  <pubDate>Wed, 07 Oct 2026 12:00:00 GMT</pubDate>
+  <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
   
     <item>
-      <title>Version 2026.41.0</title>
-      <link>https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/?utm_source=rss&amp;utm_medium=feed#version-2026-41-0</link>
-      <guid>https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/#version-2026-41-0</guid>
-      <pubDate>Wed, 07 Oct 2026 12:00:00 GMT</pubDate>
-      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/?utm_source=rss&utm_medium=feed#developer-documentation-update-in-2026-41-0">Developer documentation update in 2026.41.0</a>]]></description>
+      <title>Major release 2026.51.0</title>
+      <link>https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/?utm_source=rss&amp;utm_medium=feed#major-release-2026-51-0</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/#major-release-2026-51-0</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-access-gateway/?utm_source=rss&utm_medium=feed#access-gateway-offline-mode-is-ga">Access Gateway offline mode is GA</a>]]></description>
     </item>
   
 

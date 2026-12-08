@@ -48,7 +48,7 @@ Offline mode apps require you to configure the authentication service and direct
 
 ## See also
 
-* [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=)
+* [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-overview)
 * [Configure offline mode for Access Gateway](/docs/guides/oag-offline-mode/main/)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)
