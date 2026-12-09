@@ -531,10 +531,6 @@ export const guides = [
                 guideName: "add-id-verification-idp"
               },
               {
-                title: "Request on-demand identity verification",
-                guideName: "on-demand-identity-verification"
-              },
-              {
                 title: "Social login",
                 guideName: "social-login"
               },
@@ -547,6 +543,10 @@ export const guides = [
           {
             title: "Integrate Okta with identity verification vendors",
             guideName: "idv-integration"
+          },
+          {
+            title: "Request on-demand identity verification",
+            guideName: "on-demand-identity-verification"
           },
           { title: "Configure AMR claims mapping", guideName: "configure-amr-claims-mapping", hidden: true },
           { title: "Configure claims sharing", guideName: "configure-claims-sharing" },
