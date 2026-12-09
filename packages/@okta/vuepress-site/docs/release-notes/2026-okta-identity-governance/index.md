@@ -28,7 +28,7 @@ Okta Identity Governance now provides Access Request approvers with AI-powered i
 
 To generate AI insights for access request approvals through the API, see the [Generate the request approval insights](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/generaterequestapprovalinsightsv2) operation. To review requests with AI insights generated, see `approvalInsights` in a [Retrieve a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/getrequestv2) response.
 
-This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm).
+This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm) for **Access Requests - AI Insights for Approvals**.
 <!-- OKTA-1239034 ACCESS_REQUESTS_APPROVAL_RECOMMENDATIONS Preview: Dec 9, 2026 -->
 
 #### Stage certification campaigns before launch is GA in Production
@@ -44,7 +44,7 @@ For creating requestable entitlements, see `accessScopeSettings.type` in [Create
 
 For entitlement value resources in [catalog entries](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/catalogs/getcatalogentryv2), see `relatedEntity` and `childRelatedEntityTypes` properties.
 
-This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm) for *Access Request - Individual Entitlement Requests*.
+This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm) for **Access Request - Individual Entitlement Requests**.
 <!-- OKTA-1341602 OKTA-1341582 ACCESS_REQUESTS_ENTITLEMENTS Preview: Dec 9, 2026 -->
 
 ### Version 2026.48.0

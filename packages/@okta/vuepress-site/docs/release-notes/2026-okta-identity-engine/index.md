@@ -18,14 +18,14 @@ title: Okta Identity Engine API release notes 2026
 
 | Change | Expected in Preview Orgs |
 | ------ | ------------------------ |
-| [New public endpoints for device integration configurations is GA in Production](#new-public-endpoints-for-device-integration-configurations-is-ga-in-production) | December 9, 2026 |
+| [Device Integration APIs are GA in Production](#device-integration-apis-are-ga-in-production) | December 9, 2026 |
 | [Cross App Access for Agent Gateway is GA in Preview](#cross-app-access-for-agent-gateway-is-ga-in-preview) | December 9, 2026 |
 | [Okta for AI Agents v1 APIs migration to v2](#okta-for-ai-agents-v1-apis-migration-to-v2) | December 9, 2026 |
 | [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
 
-#### New public endpoints for device integration configurations is GA in Production
+#### Device Integration APIs are GA in Production
 
-Device integration endpoints are now public, providing operations to retrieve, and activate or deactivate, an endpoint security integration in your org. See the [Device Integrations API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations).
+Device Integration APIs are now available, providing operations to retrieve, and activate or deactivate, an endpoint security integration in your org. See the [Device Integrations API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations).
 <!-- OKTA-905229 DEVICE_ASSURANCE_CUSTOM_POSTURE_PROVIDER DEVICE_INTEGRATIONS_PUBLIC_API IDP_DEVICE_POSTURE_CLAIMS_MAPPING -->
 
 #### Cross App Access for Agent Gateway is GA in Preview
@@ -48,7 +48,7 @@ The Okta for AI Agents APIs are now Generally Available in v2, covering agent re
 
 * When a user signed in with Okta Verify FastPass using an enrollment whose device had been deleted, the sign-in sometimes looped, with `/idp/idx/authenticators/poll` repeatedly returning another FastPass challenge. (OKTA-1314666)
 
-* When admins selected *Refresh App Groups* for a ServiceNow app, Okta initiated a group import even when the *Import groups* option was disabled in the app's provisioning settings. (OKTA-1322414)
+* When admins selected **Refresh App Groups** for a ServiceNow app, Okta initiated a group import even when the **Import groups** option was disabled in the app's provisioning settings. (OKTA-1322414)
 
 * For some orgs, users couldn't sign in with a Smart Card identity provider (IdP) when the certificate chain on their smart card included intermediate certificates. (OKTA-1325596)
 
