@@ -5,11 +5,11 @@ layout: Guides
 ---
 <ApiLifecycle access="ie" />
 
-This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then runs a Snowflake Cortex AI agent through the Snowflake REST API. Unlike most other platforms, Snowflake validates the Okta access token itself. Your wrapper sends that token to Snowflake, Snowflake maps it to a Snowflake user and role, and the Cortex AI agent runs with that user's grants.
+This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then runs a Snowflake Cortex AI agent through the Snowflake REST API. Unlike most other platforms, Snowflake validates the Okta access token itself. Snowflake maps the token that your wrapper sends to a user and role, and the Cortex AI agent runs with that user's grants.
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Snowflake-specific code and configuration that consumes it.
 
-<span style="color: #c0392b;">**TODO:** Confirm the guide title and slug. Snowflake's product name is Cortex Agents, and the guide currently uses "Snowflake Cortex AI agent" and `ai-agent-secure-snowflake-cortex`. The slug is a permanent URL. Also confirm whether the guide should also cover Snowflake Intelligence, which is a separate surface that this guide doesn't address.</span>
+<span style="color: #c0392b;">**TODO:** Confirm the guide title and slug. Snowflake's product name is Cortex Agents, and the guide currently uses "Snowflake Cortex AI agent" and `ai-agent-secure-snowflake-cortex`. The slug is a permanent URL. Confirm whether the guide should also cover Snowflake Intelligence, which is a separate surface that this guide doesn't address.</span>
 
 > **Note**: To enable AI agent token exchange, you must first subscribe to Okta for AI Agents. Contact your Okta account team to enable the feature.
 
@@ -111,7 +111,7 @@ Okta can discover Snowflake Cortex AI agents and import them as AI agent identit
 After the AI agent exists in Okta, register it and set up its identity:
 
 1. In the Admin Console, go to **Directory** > **AI Agents**, select the AI agent, and then register it. If you imported the AI agent, importing doesn't create its credentials, so you must register and activate it.
-1. On the **User access** tab, click **Allow user access**, and then link the OIDC web app that signs users in. Either create a new OIDC app linked to this AI agent, or select your existing OIDC app. Click **Save**.
+1. On the **User access** tab, click **Allow user access**, and then link the OIDC web app that signs users in. Either create an OIDC app linked to this AI agent, or select your existing OIDC app. Click **Save**.
 
    > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
 
@@ -442,7 +442,7 @@ This confirms three things:
 * **Snowflake:** With nothing but that token, Snowflake resolves the session to `XAA_TEST_USER` with the role `XAA_AGENT_ROLE`.
 * **Cortex AI agent:** The AI agent runs as that user and greets them by their Okta name.
 
-<span style="color: #c0392b;">**TODO:** This sample response is illustrative. Engineering's verified run (2026-10-26) returned "Hello Arvinth Raj KK, Snowflake received your request through Okta." and the user and role pair, but it used a private probe script, not this guide's code. Replace the sample with a live run of the code above. Also confirm that the SQL API statement appears in Snowsight query history under the mapped user, which the notes say wasn't captured.</span>
+<span style="color: #c0392b;">**TODO:** This sample response is illustrative. Engineering's verified run (2026-10-26) returned "Hello Arvinth Raj KK, Snowflake received your request through Okta." and the user and role pair, but it used a private probe script, not this guide's code. Replace the sample with a live run of the preceding code. Also confirm that the SQL API statement appears in Snowsight query history under the mapped user, which the notes say wasn't captured.</span>
 
 ## Troubleshoot your integration
 
@@ -450,14 +450,14 @@ The following errors are specific to the Snowflake integration:
 
 | Error | Root cause | Fix |
 | --- | --- | --- |
-| Okta step 1 fails with `invalid_scope: The following scopes are not allowed for this request: [session:role:...]` | The scope isn't in the AI agent's resource connection allow list. Adding it to the authorization server and the access policy rule isn't enough. | On the AI agent's **Resource connections** tab, edit the **default** connection and add the scope to **Only allow**. See [Add the Snowflake role scope in Okta](#add-the-snowflake-role-scope-in-okta). |
+| Okta step 1 fails with `invalid_scope: The following scopes are not allowed for this request: [session:role:...]` | The scope isn't in the AI agent's resource connection allowlist. Adding it to the authorization server and the access policy rule isn't enough. | On the AI agent's **Resource connections** tab, edit the **default** connection and add the scope to **Only allow**. See [Add the Snowflake role scope in Okta](#add-the-snowflake-role-scope-in-okta). |
 | Snowflake returns `401` or `invalid OAuth access token` | The issuer, JWKS URL, or audience in the security integration doesn't match the token | Set `EXTERNAL_OAUTH_ISSUER` to the token's `iss` claim and `EXTERNAL_OAUTH_AUDIENCE_LIST` to its `aud` claim (`api://default`). Parameters are case-sensitive. |
 | Snowflake accepts the token but can't find the user | No Snowflake user has a `login_name` equal to the token's `sub` claim | Set `LOGIN_NAME` on the Snowflake user to the Okta username |
 | Wrong role, or role errors | The token has no `session:role:<ROLE>` scope, or the role isn't granted to the user | Add the scope, and run `GRANT ROLE ... TO USER ...` |
 | You can't use `ACCOUNTADMIN` or `SECURITYADMIN` | Snowflake blocks these roles for External OAuth by default | Use a dedicated role |
 | The AI agent call returns `403` or the object doesn't exist | The role lacks `SNOWFLAKE.CORTEX_AGENT_USER`, or lacks `USAGE` on the AI agent, database, or schema | Run the grants in [Set up Snowflake for the AI agent](#set-up-snowflake-for-the-ai-agent) |
 | The response is a stream, not JSON | `stream` defaults to `true` | Send `"stream": false` and `Accept: application/json` |
-| `scopes_supported` in the authorization server metadata doesn't list `session:role:...` | The metadata omits custom scopes | No action needed. The scope still works. |
+| `scopes_supported` in the authorization server metadata doesn't list `session:role:...` | The metadata omits custom scopes | No action is needed. The scope still works. |
 
 <span style="color: #c0392b;">**TODO:** Confirm these Snowflake errors against Snowflake's behavior, and add the exact error strings that a live run returns. The rows come from engineering's notes.</span>
 
