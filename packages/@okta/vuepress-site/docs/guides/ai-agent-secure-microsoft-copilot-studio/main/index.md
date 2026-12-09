@@ -74,12 +74,12 @@ For the conceptual background on AI agent token exchange, see [Set up AI agent t
 
 The token exchange depends on Okta objects that you configure once per org. Confirm that the following are in place before you add any integration code. For detailed steps, see [Set up imported AI agent token exchange](/docs/guides/ai-agent-third-party-token-exchange/).
 
-* An app integration that signs users in and issues the `id_token` your AI agent exchanges. Use the Authorization Code grant type and the `openid profile email` scopes. The `id_token` must have an `aud` claim equal to this app's client ID.
+* An app integration that signs users in and issues the `id_token` that your AI agent exchanges. Use the Authorization Code grant type and the `openid profile email` scopes. The `id_token` must have an `aud` claim equal to this app's client ID.
 * A custom authorization server. Use the built-in `default` server or create one.
 * A custom scope on the custom authorization server, such as `xaa:read`.
 * Your imported AI agent that uses `private_key_jwt` client authentication, with its public key (JWK) registered. Link the web app, set the custom authorization server, include your custom scope, and activate the AI agent.
 
-  > **Note:** Okta doesn't retain the AI agent's private key. Okta shows it only once, so store it in a secrets manager, like Azure Key Vault, when Okta generates it.
+  > **Note:** Okta doesn't retain the AI agent's private key. Okta shows it only once, when it generates the key, so store it in a secrets manager, such as Azure Key Vault.
 
 * An access policy rule on the custom authorization server that enables the JWT bearer grant type (`urn:ietf:params:oauth:grant-type:jwt-bearer`), adds the AI agent as an allowed client, and includes the audience, the custom scope, and a user or group condition.
 
@@ -105,7 +105,7 @@ Register your AI agent manually:
 1. On the **Profile** tab, enter a name and a description. Under **Identifier**, set **Platform** and **External ID** to identify the Copilot Studio AI agent. Click **Next**.
 1. Link the web app that signs users in. Select **Create a new OIDC app linked to this AI agent**, or select an existing app. This link is permanent. To change it, delete the AI agent and create it again. Click **Next**.
 1. Add individual owners or skip this step. Click **Save**.
-1. Select your AI Agent, and on the **Client registration** tab, next to **Public/private key**, click **Configure** > **Okta** > **Add public key** > **Generate new key**. Copy the private key and store it securely, because Okta shows it only once. Copy the AI agent's **Client ID**.
+1. Select your AI agent, and on the **Client registration** tab, next to **Public/private key**, click **Configure** > **Okta** > **Add public key** > **Generate new key**. Copy the private key and store it securely, because Okta shows it only once. Copy the AI agent's **Client ID**.
 1. On the **Resource connections** tab, click **Add resource connection**. For **Resource type**, select **Authorization server**, select your custom authorization server, and then set the scopes to **Only allow** with your custom scope, such as `xaa:read`. Click **Add**.
 1. Click **Actions** > **Activate**.
 
@@ -194,9 +194,7 @@ okta-copilot-agent/
 ├── main.py           # FastAPI entry point: token exchange + Direct Line call
 ├── token_exchange.py # Okta token exchange module
 ├── requirements.txt
-├── Dockerfile
-├── .env              # Secrets (gitignored)
-└── .env.example      # Template
+└── Dockerfile
 ```
 
 ### Add the FastAPI dependencies
@@ -206,10 +204,7 @@ Add these to the same `requirements.txt`, alongside the token exchange dependenc
 ```text
 fastapi>=0.110.0
 uvicorn>=0.29.0
-python-dotenv>=1.0.0
 ```
-
-<span style="color: #c0392b;">**TODO (Engineering):** Engineering hasn't verified this dependency list yet. The sample code imports only `fastapi`, `pydantic` (installed with `fastapi`), `uvicorn`, `jwt`, and `requests`, and the token exchange module adds `cryptography` through `PyJWT[crypto]`. The sample doesn't call `load_dotenv()`, so `python-dotenv` appears to be unused. Confirm with a clean install, and then remove `python-dotenv` or add the call.</span>
 
 Install the complete set of dependencies:
 
@@ -236,11 +231,7 @@ EXPOSE 8000
 CMD ["python", "main.py"]
 ```
 
-> **Note:** Don't copy your `.env` file into the image. Add a `.dockerignore` file that contains `.env`, so that secrets never end up baked into the container. Azure Container Apps sets these as real environment variables at deploy time (see [Deploy with environment variables](#deploy-with-environment-variables)).
-
-### Create your environment file
-
-Create a `.env` file with both the Okta values and the Copilot Studio value that you collected in [Collect your configuration values](#collect-your-configuration-values).
+> **Note:** Don't put secrets in the image. Azure Container Apps sets the Okta and Copilot Studio values that you collected in [Collect your configuration values](#collect-your-configuration-values) as environment variables at deploy time. See [Deploy with environment variables](#deploy-with-environment-variables).
 
 ## Create the FastAPI entry point
 
@@ -358,7 +349,7 @@ if __name__ == "__main__":
 
 ## Deploy to Azure Container Apps
 
-Package your FastAPI app into a container image, grant Azure Container Apps access to pull it, and deploy it with the environment variables you collected in [Collect your configuration values](#collect-your-configuration-values).
+Package your FastAPI app into a container image, grant Azure Container Apps access to pull it, and deploy it with the environment variables that you collected in [Collect your configuration values](#collect-your-configuration-values).
 
 ### Build the image in ACR
 
@@ -447,7 +438,7 @@ The following errors are specific to the Copilot Studio integration:
 | No Direct Line secret is visible | You created a Microsoft 365 Copilot (declarative) AI agent, not a standalone one. | Create a new AI agent without the option to extend Microsoft 365 Copilot. |
 | **Channels** shows only **Teams** and **Microsoft 365 Copilot** | Same as the previous row. The AI agent is declarative. | Create a standalone AI agent. |
 | Direct Line returns no activities | The app polled before the AI agent had time to respond. | Poll with a one-second delay, for up to 15 retries. |
-| ACR push `416` / `503` errors | Basic SKU ACR with stale upload sessions | Upgrade ACR to standard SKU. Use `az acr build` instead of a local `docker push`. |
+| ACR push `416` / `503` errors | A basic SKU ACR with stale upload sessions | Upgrade ACR to the standard SKU. Use `az acr build` instead of a local `docker push`. |
 | Container app not pulling image | The container app has no registry credentials configured. | Run `az containerapp registry set` before updating the image. |
 | App returns the default Azure page | Target port defaults to 80. The FastAPI app runs on 8000. | Run `az containerapp ingress update --target-port 8000`. |
 
@@ -461,7 +452,7 @@ The following errors come from the Okta token exchange and are covered in [Set u
 
 ## Next steps
 
-Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/) and the Okta for AI Agents documentation on governing access to AI agents.
+Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes that you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/) and the Okta for AI Agents documentation on governing access to AI agents.
 
 ## See also
 
