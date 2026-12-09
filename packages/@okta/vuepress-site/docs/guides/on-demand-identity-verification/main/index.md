@@ -32,7 +32,7 @@ For example, your app might request verification before it approves a large paym
 
 ## Overview
 
-On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that's configured in your org, such as Persona, CLEAR, or Incode. When the user finishes, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
+On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. When the user finishes, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
 <!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
 
@@ -69,7 +69,7 @@ Complete these steps in your Okta org before you send requests.
 
 ### Add an IDV vendor
 
-Okta uses the IDV vendor that's configured in your org to verify the user. If your org doesn't have an active IDV vendor, add one first. Adding a vendor involves creating an app at the vendor and then creating the vendor as an identity provider in Okta. Follow the guide for your vendor:
+Okta uses the IDV vendor that you configured in your org to verify the user. If your org doesn't have an active IDV vendor, add one first. Adding a vendor involves creating an app at the vendor and then creating the vendor as an identity provider in Okta. Follow the guide for your vendor:
 
 - [Persona](/docs/guides/add-id-verification-idp/persona/main/)
 - [CLEAR Verified](/docs/guides/add-id-verification-idp/clear/main/)
@@ -82,10 +82,10 @@ For an overview of IDV vendors, see [Enterprise identity verification vendor](/d
 
 Create an OIDC app integration for your app. You can't select the identity assurance grant type when you create the app, so you enable it in the next section.
 
-1. In the Admin Console, go to **Applications** > **Applications**.
+1. In the Admin Console, go to **Applications** > **Applications and Resources**.
 1. Click **Create App Integration**.
 1. Select **OIDC - OpenID Connect** as the sign-in method.
-1. Select the application type: **Web Application**, **Single-Page Application**, or **Native Application**.
+1. Select the app type: **Web Application**, **Single-Page Application**, or **Native Application**.
 1. Click **Next**.
 1. Enter an **App integration name**.
 1. Add at least one **Sign-in redirect URI**. Your app receives the authorization code at this URI.
@@ -96,7 +96,7 @@ Create an OIDC app integration for your app. You can't select the identity assur
 
 Enable the identity assurance grant type on the app integration that you just created. The grant type requires some other settings, and Okta doesn't save the change until they're in place.
 
-1. In the Admin Console, go to **Applications** > **Applications**, and then select your OIDC app integration.
+1. In the Admin Console, go to **Applications** > **Applications and Resources**, and then select your OIDC app integration.
 1. On the **General** tab, in the **General Settings** panel, click **Edit**.
 1. In the **Grant type** section, select **Identity assurance**.
 1. Click **Save**.
@@ -109,13 +109,13 @@ Enable the identity assurance grant type on the app integration that you just cr
      1. Click **Save**.
    - **SPAs:** You can't edit the **Client Credentials** panel for a SPA. Client authentication is already set to **None** and PKCE is already turned on, so there's nothing more to configure.
 
-> **Note:** The authorization code grant type is required unless **Identity assurance** is selected. An app that's used only for on-demand identity verification doesn't need the authorization code grant type. Your app can still enable both if it also signs users in.
+> **Note:** The authorization code grant type is required unless **Identity assurance** is selected. An app that you use only for on-demand identity verification doesn't need the authorization code grant type. Your app can still enable both if it also signs users in.
 
 ### Find the IDV integration ID
 
 Your app identifies the IDV vendor by its integration ID, which is the ID of the IDV vendor's identity provider. Any app that has the identity assurance grant type can use any active IDV vendor in the org.
 
-To find the **IdP ID**, go to **Security** > **Identity Providers** and expand the IDV vendor's entry and copy the value by the **IdP ID**. You use it when you send the request.
+To find the IDV integration ID, go to **Security** > **Identity Providers**, expand the IDV vendor's entry, and copy the **IdP ID** value. You use it when you send the request.
 
 ---
 
@@ -136,12 +136,12 @@ Before you start, gather the following:
 
 ### Choose how your app authenticates
 
-Every app follows the same five stages. The differences are how the app sends its request when it sends the user to Okta and how it authenticates when it exchanges the code. Those depend on the app's **Client authentication** setting.
+Every app follows the same five stages. The differences are how the app builds the request that sends the user to Okta and how it authenticates when it exchanges the code. Both depend on the app's **Client authentication** setting.
 
 | | **Public key / Private key** (`private_key_jwt`) | **None** |
 | --- | --- | --- |
 | Send the request | Use a JWT-secured authorization request (JAR). Sign the parameters with the app's private key into a request object, and send only `client_id` and `request`. | Send the parameters as plain query parameters |
-| Authenticate at `/token` | Send a client assertion that's signed with the app's private key | Send `client_id` |
+| Authenticate at `/token` | Send a client assertion that you sign with the app's private key | Send `client_id` |
 
 Both kinds of app use PKCE. Everything else is identical.
 
@@ -181,7 +181,7 @@ GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&response_t
 
 #### If the app uses Public key / Private key
 
-Use a JWT-secured authorization request (JAR, [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)). Put the parameters in a JSON Web Token (JWT) called a request object, and sign it with the app's private key. Okta checks the signature against the public key that's registered on the app. Nobody can start a verification for your app or change its parameters without your private key.
+Use a JWT-secured authorization request (JAR, [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)). Put the parameters in a JSON Web Token (JWT) called a request object, and sign it with the app's private key. Okta checks the signature against the public key that you registered on the app. Nobody can start a verification for your app or change its parameters without your private key.
 
 The request object takes these claims in addition to the parameters in the previous table:
 
@@ -224,7 +224,7 @@ GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&request={s
 
 ### The user verifies with the vendor
 
-Okta sends the user to the IDV vendor. The user has 10 minutes to finish, and must finish on the same device and browser that they started on.
+Okta sends the user to the IDV vendor. The user has 10 minutes to finish on the same device and browser that they started on.
 
 ### Receive the code
 
@@ -258,7 +258,7 @@ grant_type=urn:okta:params:oauth:grant-type:identity-assurance
 
 #### If the app uses Public key / Private key
 
-Send this request from your backend. Authenticate with a client assertion, which is a JWT that's signed with the app's private key ([RFC 7523](https://www.rfc-editor.org/rfc/rfc7523)). This is a different JWT from the request object that you sent with the authorization request. Create a new one for each `/token` request, with these claims:
+Send this request from your backend. Authenticate with a client assertion, which is a JWT that you sign with the app's private key ([RFC 7523](https://www.rfc-editor.org/rfc/rfc7523)). This is a different JWT from the request object that you sent with the authorization request. Create a new one for each `/token` request, with these claims:
 
 | Claim | Value |
 | --- | --- |
@@ -321,7 +321,7 @@ Then check that:
 - `nonce` matches the value that you stored when you sent the user to Okta.
 - `sub` is the user that you asked to verify. `sub` is the user's Okta ID, or a pairwise ID if the app uses pairwise subject identifiers.
 
-If the token contains `verified_claims`, the user was verified. If it doesn't, the user wasn't verified. For example, these are the claims of a result for a verified user:
+If the token contains `verified_claims`, the user is verified. If it doesn't, the user isn't verified. For example, these are the claims of a result for a verified user:
 
 ```json
 {
@@ -340,7 +340,7 @@ If the token contains `verified_claims`, the user was verified. If it doesn't, t
 }
 ```
 
-When the user isn't verified, the result has no `verified_claims`. Instead, it has a top-level `"assurance_level": "FAILED"` claim. If the vendor returned a reference for the session, it also has `verification_process`. For example, these are the claims of a result for a user who wasn't verified:
+When the user isn't verified, the result has no `verified_claims`. Instead, it has a top-level `"assurance_level": "FAILED"` claim. If the vendor returns a reference for the session, it also has `verification_process`. For example, these are the claims of a result for a user who isn't verified:
 
 ```json
 {
@@ -353,7 +353,7 @@ When the user isn't verified, the result has no `verified_claims`. Instead, it h
 }
 ```
 
-`verification_process` is the vendor's reference for the session. Okta omits it from either result if the vendor didn't provide one.
+`verification_process` is the vendor's reference for the session. Okta omits it from either result if the vendor doesn't provide one.
 
 > **Important:** A verification result isn't proof of sign-in. Don't accept it in place of a sign-in token. Okta also rejects it wherever Okta accepts an ID token as proof of sign-in, such as the `id_token_hint` parameter at `/logout`.
 
@@ -363,11 +363,11 @@ When the user isn't verified, the result has no `verified_claims`. Instead, it h
 
 | What happens | What the app gets | What to do |
 | --- | --- | --- |
-| The user was verified | A result with `verified_claims` | Continue |
-| The user wasn't verified | A result without `verified_claims`. This isn't an error. | Apply your own policy, such as letting the user retry or sending the user to manual review |
-| The request failed | An `error` on the `redirect_uri` instead of a code. The value is `access_denied` if the vendor reported an error, `invalid_request` if the request or app configuration was invalid, or `server_error` otherwise. | For `invalid_request`, check the System Log. Otherwise, let the user retry. |
+| The vendor verifies the user | A result with `verified_claims` | Continue |
+| The vendor doesn't verify the user | A result without `verified_claims`. This isn't an error. | Apply your own policy, such as letting the user retry or sending the user to manual review |
+| The request failed | An `error` on the `redirect_uri` instead of a code. The value is `access_denied` if the vendor reports an error, `invalid_request` if the request or app configuration is invalid, or `server_error` otherwise. | For `invalid_request`, check the System Log. Otherwise, let the user retry. |
 | The user never returns to the app | Nothing. Okta can't safely send the user back, so it shows the user an error page and never calls the `redirect_uri`. This happens when the user takes longer than 10 minutes, finishes on a different device or browser than the one they started on, or abandons the vendor flow. | Don't wait indefinitely. Treat a verification that hasn't returned after 10 minutes as failed, and let the user start again. |
-| The `/token` request failed | An OAuth 2.0 error. The error is usually `invalid_grant`, for example when the code expired or was already used, or the user is no longer assigned to the app. | Start again by sending the user to Okta |
+| The `/token` request failed | An OAuth 2.0 error. The error is usually `invalid_grant`, for example when the code expires, you already used the code, or the user is no longer assigned to the app. | Start again by sending the user to Okta |
 
 For `/token` failures, `invalid_request` means the request itself was wrong, such as a missing `code` or `code_verifier`, an unsupported client authentication method, or a request to a custom authorization server. `invalid_client` (HTTP 401) means that a web app or an app that uses **Public key / Private key** didn't authenticate with `client_assertion`.
 
@@ -379,16 +379,16 @@ When a request fails, your app usually sees a generic error. This is intentional
 
 | Where it failed | System Log event | Where to find the reason |
 | --- | --- | --- |
-| Okta rejected the request | `app.oauth2.authorize` | `outcome.reason`. For most failures, also `debugContext.debugData.errorDescription`. |
-| The verification with the vendor | `user.identity_verification` | `outcome.result`. A user who wasn't verified shows `DENY` with the reason `CLAIMS_NOT_VERIFIED`. |
+| Okta rejects the request | `app.oauth2.authorize` | `outcome.reason`. For most failures, also `debugContext.debugData.errorDescription`. |
+| The verification with the vendor | `user.identity_verification` | `outcome.result`. A user who isn't verified shows `DENY` with the reason `CLAIMS_NOT_VERIFIED`. |
 | The `/token` request | `app.oauth2.token.grant` | `outcome.reason` |
 
 Okta also logs each successful step:
 
-1. `user.identity_verification.start`: The user was sent to the vendor.
-1. `user.identity_verification`: The vendor returned a result.
-1. `app.oauth2.authorize.code`: Okta sent the code to the app.
-1. `app.oauth2.token.grant.id_token`: The app retrieved the result.
+1. `user.identity_verification.start`: Okta sends the user to the vendor.
+1. `user.identity_verification`: The vendor returns a result.
+1. `app.oauth2.authorize.code`: Okta sends the code to the app.
+1. `app.oauth2.token.grant.id_token`: The app retrieves the result.
 
 To correlate the events for one verification, use the `idvReferenceId` value that appears in both `user.identity_verification.start` and `user.identity_verification`.
 
@@ -411,7 +411,7 @@ The `outcome.reason` value names the cause of the failure. These are the most co
 | `identity_assurance_custom_auth_server_not_supported` | The request went to a custom authorization server endpoint. Use the org authorization server. |
 | `identity_assurance_user_not_found`, `identity_assurance_user_not_assigned` | The `login_hint` value doesn't identify exactly one active user, or the user isn't assigned to the app. |
 | `identity_assurance_idv_integration_not_found`, `identity_assurance_idv_integration_inactive`, `identity_assurance_idv_integration_not_supported` | The IDV integration ID doesn't identify an active, supported IDV vendor in the org. |
-| `identity_assurance_code_redemption_failed`, `identity_assurance_user_not_active_or_assigned`, `identity_assurance_result_not_found` | At `/token`, the code is unknown, expired, already used, or doesn't match the request, the user is no longer active or assigned, or the result expired. Start again by sending the user to Okta. |
+| `identity_assurance_code_redemption_failed`, `identity_assurance_user_not_active_or_assigned`, `identity_assurance_result_not_found` | At `/token`, the code is unknown, expired, already used, or doesn't match the request, the user is no longer active or assigned, or the result has expired. Start again by sending the user to Okta. |
 
 ---
 
