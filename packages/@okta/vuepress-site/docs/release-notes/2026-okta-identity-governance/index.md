@@ -11,7 +11,66 @@ title: Okta Identity Governance API release notes 2026
 
 Okta Identity Governance is available for both Okta Classic Engine and Okta Identity Engine.
 
+## December
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Automate access request management with Tasks APIs is GA in Production](#automate-access-request-management-with-tasks-apis-is-ga-in-production) | May 20, 2026 |
+| [Cancel request APIs are GA in Production](#cancel-request-apis-are-ga-in-production) | September 10, 2026 |
+
+#### Automate access request management with Tasks APIs is GA in Production
+
+The Tasks APIs allow admins to automate the management of in-flight access requests and build custom approval logic using tools like Okta Workflows. These APIs enable the integration of the access request lifecycle into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These APIs are only available for access requests managed by conditions:
+
+* **Management APIs** > **Access Request - V2** > [Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/tasks)
+* **End user APIs** > [My Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-tasks)
+
+See [Manage and customize open-access requests](/docs/guides/iga-ar-tasks/main/).
+<!-- OKTA-1328920 OKTA-1162968 IN_FLIGHT_REQUEST_API -->
+
+#### Cancel request APIs are GA in Production
+
+Okta Identity Governance (OIG) has added three new cancel-request API endpoints to give orgs improved control over the lifecycles of active and pending access requests. These endpoints allow admins and end users to programmatically cancel unnecessary requests. They enable the integration of access request lifecycle management into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These new cancel request endpoints support canceling both requests built with Request Types (V1 APIs) and those built with Request Conditions (V2 APIs). See
+
+* **Management APIs** > **Access Request - V2** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/updaterequestv2)
+* **Management APIs** > **Access Request - V1** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v1-reference/requests/updaterequest)
+* **End user APIs** > **My requests** > [Update my request](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-requests/updatemyrequestv2)
+<!-- OKTA-1328920 OKTA-1263857 IN_FLIGHT_REQUEST_API -->
+
 ## November
+
+### Version 2026.47.1
+<!-- Published on: 2026-11-18T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Certify unmanaged accounts for AD and Entra ID groups is EA](#certify-unmanaged-accounts-for-ad-and-entra-id-groups-is-ea) | November 18, 2026 |
+| [Certify intra-app group based separation of duties violations is self-service EA](#certify-intra-app-group-based-separation-of-duties-violations-is-self-service-ea) | November 18, 2026 |
+
+#### Certify unmanaged accounts for AD and Entra ID groups is EA
+
+Certify unmanaged accounts associated with AD and Entra ID groups using campaigns to reduce drifts in access between Okta and Active Directory or Entra ID. This feature gives you more control over accounts to meet your security and governance needs. See [Certify unmanaged accounts](https://help.okta.com/okta_help.htm?type=oie&id=csh-certify-unmanaged-accounts) in the product documentation.
+
+To [create a campaign](https://developer.okta.com/docs/api/iga/openapi/governance-production-reference/campaigns/createcampaign) for unmanaged accounts with AD and Entra ID groups, set `principalScopeSettings.groupMemberScopeSettings` when `resourceSettings.type` is `GROUP` and `userScopeSettings.type` is `UNMANAGED`.
+<!-- OKTA-1318722 IGA_ACCESS_CERT_CERTIFY_UNMANAGED_AD_OFFICE365_APP_GROUP_MEMBERS -->
+
+#### Certify intra-app group based separation of duties violations is self-service EA
+
+Run campaigns to review and remediate existing user access if they have an intra-app group separation of duties (SOD) rule conflict. When you create a resource campaign that reviews groups, select **Predefined user scope** on the **Identities** page, and then select **Have separation of duties (SOD) conflicts**. This feature is available for groups associated with apps that don't have **Entitlement Management** enabled. See [Create resource campaigns](https://help.okta.com/okta_help.htm?type=oie&id=ext-create-campaigns) in the product documentation.
+
+To [create a campaign](https://developer.okta.com/docs/api/iga/openapi/governance-production-reference/campaigns/createcampaign) for users with intra-app group separation of duties (SOD) rule conflict, set `principalScopeSettings.onlyIncludeUsersWithSODConflicts` to true, `resourceSettings.targetTypes` to `GROUP`, and specify the specific target groups.
+
+To see group conflicts on reviews, check for `data.riskRuleConflicts.type` of `GROUP_SEPARATION_OF_DUTIES` in the [Reviews](https://developer.okta.com/docs/api/iga/openapi/governance-production-reference/reviews/listreviews) API.
+
+This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm).
+<!-- OKTA-1321266 IGA_ACCESS_CERT_GROUP_SEPARATION_OF_DUTIES -->
 
 ### Version 2026.46.0
 <!-- Published on: 2026-11-11T12:00:00Z -->

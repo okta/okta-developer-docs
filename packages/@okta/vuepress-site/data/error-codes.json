@@ -1,6 +1,6 @@
 {
-  "release" : "2026.47.1",
-  "build" : "2026.47.1-begin-228-gac4118031e07",
+  "release" : "2026.50.1",
+  "build" : "2026.50.1-begin-555-g5679e6d6b935",
   "errors" : [ {
     "title" : "API validation exception",
     "includesExceptionMessage" : true,

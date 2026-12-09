@@ -627,7 +627,11 @@ export const guides = [
                 title: "Secure Azure AI Foundry AI agents",
                 guideName: "ai-agent-secure-azure",
               },
-                            {
+              {
+                title: "Secure a Databricks Genie AI agent",
+                guideName: "ai-agent-secure-databricks",
+              },
+              {
                 title: "Secure a DataRobot AI agent",
                 guideName: "ai-agent-secure-datarobot",
               },
@@ -638,6 +642,14 @@ export const guides = [
               {
                 title: "Secure a Salesforce Agentforce AI agent",
                 guideName: "ai-agent-secure-salesforce-agentforce",
+              },
+              {
+                title: "Secure a ServiceNow AI Agent Studio AI agent",
+                guideName: "ai-agent-secure-servicenow-ai-agent-studio",
+              },
+              {
+                title: "Secure a Tines AI agent",
+                guideName: "ai-agent-secure-tines",
               },
             ],
           },
@@ -703,6 +715,10 @@ export const guides = [
           {
             title: "Register apps with CIMD",
             guideName: "app-cimd-registration",
+          },
+          {
+            title: "Authenticate a client with a SPIFFE JWT-SVID",
+            guideName: "spiffe-jwt-client-auth",
           },
           {
             title: "Set up On-Behalf-Of Token Exchange",
@@ -857,6 +873,16 @@ export const guides = [
               {
                 title: "Build a SCIM server with entitlements",
                 path: "/docs/guides/scim-with-entitlements/main/",
+              },
+            ],
+          },
+          {
+            title: "On-prem connectors",
+            path: "/docs/guides/oin-on-prem-connectors-overview/",
+            subLinks: [
+              {
+                title: "On-prem Connector for SAP NetWeaver ABAP",
+                path: "/docs/guides/oin-on-prem-connector-sap/",
               },
             ],
           },
@@ -1062,6 +1088,10 @@ export const guides = [
           {
             title: "Launch a security access review",
             guideName: "iga-security-access-review"
+          },
+          {
+            title: "Manage and customize open-access requests",
+            guideName: "iga-ar-tasks"
           },
           {
             title: "Manage delegates for governance",
