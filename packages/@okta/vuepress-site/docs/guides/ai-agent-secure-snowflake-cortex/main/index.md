@@ -136,7 +136,7 @@ Snowflake sets the session role from a scope named `session:role:<ROLE>`. Use th
 
 The issuer stays `https://{yourOktaDomain}/oauth2/default` and the audience stays `api://default`. No other Okta change is needed.
 
-<span style="color: #c0392b;">**TODO:** Confirm the Admin Console labels in this section on a current org. The steps come from the engineering notes, and the scope was added through the Admin Console in the PoC org.</span>
+<span style="color: #c0392b;">**TODO (Brian):** Confirm the Admin Console labels in this section on a current org. The engineering page uses the same labels, but they come from the PoC org.</span>
 
 ## Collect your configuration values
 
@@ -225,7 +225,7 @@ GRANT USAGE ON AGENT XAA_DB.AGENTS.GREETER TO ROLE XAA_AGENT_ROLE;
 
 A real Cortex AI agent adds tools such as Cortex Analyst and Cortex Search. The caller's role then needs access to their semantic views, search services, and warehouses. This is where per-user delegation pays off, because the AI agent can reach only what the signed-in user's role can reach.
 
-<span style="color: #c0392b;">**TODO:** Confirm the Snowsight navigation for creating a Cortex AI agent without SQL (the notes say **AI & ML** > **Agents**), and whether the `CREATE AGENT` specification syntax is current for your Snowflake release.</span>
+<span style="color: #c0392b;">**TODO (Engineering):** Confirm that the `CREATE AGENT` specification syntax is current for your Snowflake release. The statement ran successfully on 2026-10-26.</span>
 
 ## Add Okta authentication to your AI agent
 
@@ -266,7 +266,9 @@ okta-snowflake-agent/
 
 ### Create your environment file
 
-Create a `.env` file with both the Okta values and the Snowflake values that you collected in [Collect your configuration values](#collect-your-configuration-values).
+Create a `.env` file with both the Okta values and the Snowflake values that you collected in [Collect your configuration values](#collect-your-configuration-values). The entry point loads this file with `python-dotenv` when it starts.
+
+Put `AGENT_PRIVATE_KEY_JWK` on one line and wrap the JSON in single quotes, for example, `AGENT_PRIVATE_KEY_JWK='{"kty":"RSA", ...}'`.
 
 ### Send the Okta access token to Snowflake
 
@@ -342,7 +344,7 @@ def run_cortex_agent(access_token: str, prompt: str, user_claims: dict) -> str:
 
 With `"stream": False` and `Accept: application/json`, the response is one JSON object, and the answer is in the `content` items with `type` set to `text`. If you omit `stream`, the default is `true` and Snowflake returns server-sent events instead.
 
-<span style="color: #c0392b;">**TODO:** Engineering ran this sequence as a private probe script (2026-10-26), not this guide's Python. Confirm with a live run that the response fields that the code reads (`data` from the SQL API and `content[].text` from the run call) match.</span>
+<span style="color: #c0392b;">**TODO (Engineering):** The response fields that this code reads (`data` from the SQL API and `content[].text` from the run call) match engineering's 2026-10-26 run, but that run used a private probe script, not this guide's Python. Confirm with a live run of this code.</span>
 
 ## Wire it into the FastAPI entry point
 
@@ -350,8 +352,11 @@ In your app's entry point, call the two token exchange functions in order, decod
 
 ```python
 import jwt
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from pydantic import BaseModel
+
+load_dotenv()  # Load the .env file before token_exchange reads the environment
 
 from token_exchange import get_id_jag, get_access_token
 # snowflake_whoami and run_cortex_agent from the previous steps
