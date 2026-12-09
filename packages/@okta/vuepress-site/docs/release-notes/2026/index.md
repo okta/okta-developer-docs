@@ -26,8 +26,6 @@ title: Okta Classic Engine API release notes 2026
 
 * When admins selected *Refresh App Groups* for a ServiceNow app, Okta initiated a group import even when the *Import groups* option was disabled in the app's provisioning settings. (OKTA-1322414)
 
-* For some orgs, users couldn't sign in with a Smart Card identity provider (IdP) when the certificate chain on their smart card included intermediate certificates. (OKTA-1325596)
-
 * The Replace a network zone endpoint (`PUT /api/v1/zones/{zoneId}`) didn't take effect for ThreatInsight right away when you added an IP address to the `gateways` or `proxies` property of a zone listed in the `excludeZones` property of the ThreatInsight configuration. Traffic from that IP address stayed blocked for up to 50 minutes. (OKTA-1330960)
 
 ### Version 2026.48.0

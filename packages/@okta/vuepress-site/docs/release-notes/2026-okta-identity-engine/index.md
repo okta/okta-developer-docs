@@ -46,9 +46,11 @@ The Okta for AI Agents APIs are now Generally Available in v2, covering agent re
 
 * When you created a Smart Card identity provider (IdP) with `POST /idps`, requests with a `kid` that didn't match an existing certificate succeeded, and requests without `protocol.credentials` returned an HTTP 500 error. (OKTA-1295361)
 
-* When a user signed in with Okta Verify FastPass using an enrollment whose device had been deleted, the sign-in sometimes looped, with /idp/idx/authenticators/poll repeatedly returning another FastPass challenge. (OKTA-1314666)
+* When a user signed in with Okta Verify FastPass using an enrollment whose device had been deleted, the sign-in sometimes looped, with `/idp/idx/authenticators/poll` repeatedly returning another FastPass challenge. (OKTA-1314666)
 
 * When admins selected *Refresh App Groups* for a ServiceNow app, Okta initiated a group import even when the *Import groups* option was disabled in the app's provisioning settings. (OKTA-1322414)
+
+* For some orgs, users couldn't sign in with a Smart Card identity provider (IdP) when the certificate chain on their smart card included intermediate certificates. (OKTA-1325596)
 
 * The Replace a network zone endpoint (`PUT /api/v1/zones/{zoneId}`) didn't take effect for ThreatInsight right away when you added an IP address to the `gateways` or `proxies` property of a zone listed in the `excludeZones` property of the ThreatInsight configuration. Traffic from that IP address stayed blocked for up to 50 minutes. (OKTA-1330960)
 
