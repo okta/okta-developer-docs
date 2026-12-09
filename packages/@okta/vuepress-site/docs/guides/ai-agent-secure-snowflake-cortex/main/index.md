@@ -5,7 +5,7 @@ layout: Guides
 ---
 <ApiLifecycle access="ie" />
 
-This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then runs a Snowflake Cortex AI agent through the Snowflake REST API. Unlike most other platforms, Snowflake validates the Okta access token itself. Snowflake maps the token that your wrapper sends to a user and role, and the Cortex AI agent runs with that user's grants.
+This guide shows you how to build a FastAPI wrapper that authenticates users with Okta. The wrapper performs Okta's two-step token exchange, and then runs a Snowflake Cortex AI agent through the Snowflake REST API. Unlike most other platforms, Snowflake validates the Okta access token itself. Snowflake maps the token that your wrapper sends to a user and role, and the Cortex AI agent runs with that user's grants.
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Snowflake-specific code and configuration that consumes it.
 
@@ -35,7 +35,7 @@ The Okta authentication is a two-step token exchange that's the same for any AI 
 
 ## Overview
 
-An AI agent has no inherent knowledge of an Okta user. To let it act for a specific user without sharing long-lived credentials, the AI agent exchanges the user's identity for a short-lived, narrowly scoped access token, and then uses that token to call protected resources.
+An AI agent has no inherent knowledge of an Okta user. To let it act for a specific user without sharing long-lived credentials, the AI agent exchanges the user's identity for a short-lived, narrowly scoped access token. The AI agent then uses that token to call protected resources.
 
 The integration has two parts:
 
@@ -199,7 +199,7 @@ CREATE WAREHOUSE IF NOT EXISTS XAA_WH
 GRANT USAGE ON WAREHOUSE XAA_WH TO ROLE XAA_AGENT_ROLE;
 ```
 
-The warehouse is for the optional SQL API check in this guide. It's also required by any Cortex AI agent tool that uses a warehouse.
+The warehouse is for the optional SQL API check in this guide. Any Cortex AI agent tool that uses a warehouse also needs it.
 
 ### Create the Cortex AI agent
 
@@ -235,7 +235,7 @@ The `token_exchange.py` module that you create here has no dependency on Snowfla
 
 ## Integrate the token exchange with Snowflake
 
-This section is specific to Snowflake. Here you send the Okta access token to Snowflake, run the Cortex AI agent, and wire the result into your FastAPI app alongside the token exchange from the previous section.
+This section is specific to Snowflake. Here you send the Okta access token to Snowflake and run the Cortex AI agent. Then you wire the result into your FastAPI app, alongside the token exchange from the previous section.
 
 ### Add the FastAPI and Snowflake dependencies
 
@@ -471,7 +471,7 @@ The following errors come from the Okta token exchange and are covered in [Set u
 
 ## Next steps
 
-Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes that you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/) and the Okta for AI Agents documentation on governing access to AI agents.
+Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes that you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/). For more information, see the Okta for AI Agents documentation on governing access to AI agents.
 
 To let a caller use several Snowflake roles, add one `session:role:` scope for each role, or use the `EXTERNAL_OAUTH_ANY_ROLE_MODE` parameter with the `session:role-any` scope. To create Snowflake users automatically from Okta, see the SCIM provisioning in Okta's Snowflake app integration.
 
