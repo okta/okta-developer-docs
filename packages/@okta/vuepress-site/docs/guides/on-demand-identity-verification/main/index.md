@@ -34,7 +34,7 @@ For example, your app might request verification before it approves a large paym
 
 On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that's configured in your org, such as Persona, CLEAR, or Incode. When the user finishes, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
-<span style="color: #c0392b;">**TODO (Brian):** Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959</span>
+<!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
 
 <!--
 App -> Okta (/authorize) -> IDV vendor -> Okta -> App (code at redirect_uri) -> Okta (/token) -> App (signed ID token with the result)
@@ -57,11 +57,9 @@ Keep these points in mind as you design your integration:
 
 | Item | Value |
 | --- | --- |
-| Time for the user to finish the vendor flow | 10 minutes. The user must finish on the same device and browser that they started on. |
+| Time for the user to finish the vendor flow | 10 minutes. You can't change this limit. The user must finish on the same device and browser that they started on. |
 | Authorization code | Valid for 5 minutes. You can use it once. |
 | Returned ID token | Valid for 1 hour |
-
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm that the 10 minute limit is fixed in production and isn't customer-configurable. The code reads it from the internal property `team.identity.assurance.idvCustomTimeoutInMinutes` (default 10, enabled by default).</span>
 
 ---
 
@@ -168,7 +166,7 @@ Generate a PKCE code verifier and code challenge, a `state` value, and a `nonce`
 
 Okta accepts only these parameters, each at most once. The `login_hint` value must identify exactly one active user who is assigned to the app.
 
-<span style="color: #c0392b;">**TODO (Engineering):** Link to the `/authorize` and `/token` API reference after the OAS3 spec adds `acr_values`, `idv_integration_id`, the identity assurance grant type, and the ID-token-in-`access_token` response. As of OKTA-1314959, no spec PR is open and the owner is unconfirmed.</span>
+For the full request and response details, see the [`/authorize`](https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/tag/OrgAS/#tag/OrgAS/operation/authorize) and [`/token`](https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/tag/OrgAS/#tag/OrgAS/operation/token) API reference.
 
 #### If the app uses None
 
@@ -414,8 +412,6 @@ The `outcome.reason` value names the cause of the failure. These are the most co
 | `identity_assurance_user_not_found`, `identity_assurance_user_not_assigned` | The `login_hint` value doesn't identify exactly one active user, or the user isn't assigned to the app. |
 | `identity_assurance_idv_integration_not_found`, `identity_assurance_idv_integration_inactive`, `identity_assurance_idv_integration_not_supported` | The IDV integration ID doesn't identify an active, supported IDV vendor in the org. |
 | `identity_assurance_code_redemption_failed`, `identity_assurance_user_not_active_or_assigned`, `identity_assurance_result_not_found` | At `/token`, the code is unknown, expired, already used, or doesn't match the request, the user is no longer active or assigned, or the result expired. Start again by sending the user to Okta. |
-
-<span style="color: #c0392b;">**TODO (Engineering):** Confirm the exact format of the `outcome.reason` value in the System Log. The table uses the lowercase internal error codes from `OAuth2ErrorCode`. Also confirm that `identity_assurance_idv_integration_inactive` appears at `/authorize`.</span>
 
 ---
 
