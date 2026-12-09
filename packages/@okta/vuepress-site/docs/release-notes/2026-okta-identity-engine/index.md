@@ -25,7 +25,7 @@ title: Okta Identity Engine API release notes 2026
 
 #### New public endpoints for device integration configurations is GA in Production
 
-Device integration endpoints are now public, providing operations to retrieve, and activate or deactivate, an endpoint security integration in your org. See https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations
+Device integration endpoints are now public, providing operations to retrieve, and activate or deactivate, an endpoint security integration in your org. See the [Device Integrations API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations).
 <!-- OKTA-905229 DEVICE_ASSURANCE_CUSTOM_POSTURE_PROVIDER DEVICE_INTEGRATIONS_PUBLIC_API IDP_DEVICE_POSTURE_CLAIMS_MAPPING -->
 
 #### Cross App Access for Agent Gateway is GA in Preview
