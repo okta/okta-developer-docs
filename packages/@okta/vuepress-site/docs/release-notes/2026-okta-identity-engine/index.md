@@ -22,6 +22,7 @@ title: Okta Identity Engine API release notes 2026
 | [Cross App Access for Agent Gateway is GA in Preview](#cross-app-access-for-agent-gateway-is-ga-in-preview) | December 9, 2026 |
 | [Okta for AI Agents v1 APIs migration to v2](#okta-for-ai-agents-v1-apis-migration-to-v2) | December 9, 2026 |
 | [New IP service categories for enhanced dynamic zones](#new-ip-service-categories-for-enhanced-dynamic-zones) | December 9, 2026 |
+| [All-of device assurance conditions for app sign-in policy rules are self-service EA in Preview](#all-of-device-assurance-conditions-for-app-sign-in-policy-rules-are-self-service-ea-in-preview) | December 9, 2026 |
 | [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
 
 #### Device Integration APIs are GA in Production
@@ -45,6 +46,13 @@ The Okta for AI Agents APIs are now Generally Available in v2, covering agent re
 
 The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/getnetworkzone#other/getnetworkzone/t=response&c=200&path=&d=2/ipservicecategories) now supports seven new proxy service categories: `123_PROXY`, `9PROXY_PROXY`, `IPROYAL_PROXY`, `KOOKEEY_PROXY`, `SHOPSOCKS5_PROXY`, `STARRY_PROXY`, and `UNION_PROXY`.
 <!-- OKTA-1351301 -->
+
+#### All-of device assurance conditions for app sign-in policy rules are self-service EA in Preview
+
+The [Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) now supports the `required` property on the `conditions.device.assurance` object of app sign-in policy rules. Use `required` to list the device assurance policies that a device must all satisfy. Previously, a rule could only match a device that satisfied any one of the listed policies, which the `include` property still does. You can't set both `include` and `required` in the same request. A request that sets both returns an `HTTP 400 Bad Request` error.
+
+Because each device assurance policy has its own grace period, you can use `required` to combine a policy with no grace period, such as a jailbreak check, with a policy that has one, such as a minimum OS version. A device that fails the first policy is blocked, and a device that fails the second has time to remediate. If more than one failing policy has a grace period, the shortest grace period applies.
+<!-- OKTA-1330250 DEVICE_ASSURANCE_AND_JOINS -->
 
 #### Bugs fixed in 2026.50.1
 
