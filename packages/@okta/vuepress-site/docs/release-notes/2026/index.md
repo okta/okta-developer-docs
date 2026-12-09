@@ -11,6 +11,23 @@ title: Okta Classic Engine API release notes 2026
 
 ## December
 
+### Version 2026.50.1
+<!-- Published on: 2026-12-09T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
+
+#### Bugs fixed in 2026.50.1
+
+* When you listed the tokens issued to an app that had a large number of tokens (`GET /apps/{appId}/tokens`), an HTTP 500 error sometimes occurred. (OKTA-1279602)
+
+* When you created a Smart Card identity provider (IdP) with `POST /idps`, requests with a `kid` that didn't match an existing certificate succeeded, and requests without `protocol.credentials` returned an HTTP 500 error. (OKTA-1295361)
+
+* When admins selected *Refresh App Groups* for a ServiceNow app, Okta initiated a group import even when the *Import groups* option was disabled in the app's provisioning settings. (OKTA-1322414)
+
+* The Replace a network zone endpoint (`PUT /api/v1/zones/{zoneId}`) didn't take effect for ThreatInsight right away when you added an IP address to the `gateways` or `proxies` property of a zone listed in the `excludeZones` property of the ThreatInsight configuration. Traffic from that IP address stayed blocked for up to 50 minutes. (OKTA-1330960)
+
 ### Version 2026.48.0
 <!-- Published on: 2026-12-02T12:00:00Z -->
 
