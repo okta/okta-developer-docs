@@ -21,6 +21,7 @@ title: Okta Identity Engine API release notes 2026
 | [Device Integration APIs are GA in Production](#device-integration-apis-are-ga-in-production) | December 9, 2026 |
 | [Cross App Access for Agent Gateway is GA in Preview](#cross-app-access-for-agent-gateway-is-ga-in-preview) | December 9, 2026 |
 | [Okta for AI Agents v1 APIs migration to v2](#okta-for-ai-agents-v1-apis-migration-to-v2) | December 9, 2026 |
+| [New IP service categories for enhanced dynamic zones](#new-ip-service-categories-for-enhanced-dynamic-zones) | December 9, 2026 |
 | [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
 
 #### Device Integration APIs are GA in Production
@@ -39,6 +40,11 @@ See [Agent Gateway flow with XAA](/docs/concepts/agent-gateway/#agent-gateway-fl
 
 The Okta for AI Agents APIs are now Generally Available in v2, covering agent registration, credentials, resource connections for MCP, API and A2A servers, delegation links, client auth settings, and Agent Gateway. Build agent automation on APIs directly or with Terraform support. See [Migrate Okta for AI Agents APIs from V1 to V2](/docs/guides/ai-agent-v2api-migration/main/).
 <!-- OKTA-1341933 SECURE_AI_APIS_V2 -->
+
+#### New IP service categories for enhanced dynamic zones
+
+The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/getnetworkzone#other/getnetworkzone/t=response&c=200&path=&d=2/ipservicecategories) now supports seven new proxy service categories: `123_PROXY`, `9PROXY_PROXY`, `IPROYAL_PROXY`, `KOOKEEY_PROXY`, `SHOPSOCKS5_PROXY`, `STARRY_PROXY`, and `UNION_PROXY`.
+<!-- OKTA-1351301 -->
 
 #### Bugs fixed in 2026.50.1
 

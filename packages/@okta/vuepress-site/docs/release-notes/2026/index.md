@@ -16,7 +16,13 @@ title: Okta Classic Engine API release notes 2026
 
 | Change | Expected in Preview Orgs |
 | ------ | ------------------------ |
+| [New IP service categories for enhanced dynamic zones](#new-ip-service-categories-for-enhanced-dynamic-zones) | December 9, 2026 |
 | [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
+
+#### New IP service categories for enhanced dynamic zones
+
+The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/getnetworkzone#other/getnetworkzone/t=response&c=200&path=&d=2/ipservicecategories) now supports seven new proxy service categories: `123_PROXY`, `9PROXY_PROXY`, `IPROYAL_PROXY`, `KOOKEEY_PROXY`, `SHOPSOCKS5_PROXY`, `STARRY_PROXY`, and `UNION_PROXY`.
+<!-- OKTA-1351301 -->
 
 #### Bugs fixed in 2026.50.1
 
