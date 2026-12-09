@@ -531,6 +531,10 @@ export const guides = [
                 guideName: "add-id-verification-idp"
               },
               {
+                title: "Request on-demand identity verification",
+                guideName: "on-demand-identity-verification"
+              },
+              {
                 title: "Social login",
                 guideName: "social-login"
               },
