@@ -13,6 +13,67 @@ title: Okta Identity Engine API release notes 2026
 
 ## December
 
+### Version 2026.50.1
+<!-- Published on: 2026-12-09T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Device Integration APIs are GA in Production](#device-integration-apis-are-ga-in-production) | December 9, 2026 |
+| [Cross App Access for Agent Gateway is GA in Preview](#cross-app-access-for-agent-gateway-is-ga-in-preview) | December 9, 2026 |
+| [Okta for AI Agents v1 APIs migration to v2](#okta-for-ai-agents-v1-apis-migration-to-v2) | December 9, 2026 |
+| [New IP service categories for enhanced dynamic zones](#new-ip-service-categories-for-enhanced-dynamic-zones) | December 9, 2026 |
+| [All-of device assurance conditions for app sign-in policy rules are self-service EA in Preview](#all-of-device-assurance-conditions-for-app-sign-in-policy-rules-are-self-service-ea-in-preview) | December 9, 2026 |
+| [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
+
+#### Device Integration APIs are GA in Production
+
+Device Integration APIs are now available, providing operations to retrieve, and activate or deactivate, an endpoint security integration in your org. See the [Device Integrations API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations).
+<!-- OKTA-905229 DEVICE_ASSURANCE_CUSTOM_POSTURE_PROVIDER DEVICE_INTEGRATIONS_PUBLIC_API IDP_DEVICE_POSTURE_CLAIMS_MAPPING -->
+
+#### Cross App Access for Agent Gateway is GA in Preview
+
+Agent Gateway can now [connect to MCP servers](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection) with Cross App Access (XAA). When an AI agent calls a tool through the gateway, Okta exchanges the user's identity for a short-lived token scoped to that MCP server. Users skip a separate consent prompt for each server, and admins control which MCP servers and scopes each gateway can reach from Okta. This works with MCP servers protected by an Okta custom authorization server, and with third-party authorization servers that support XAA.
+
+See [Agent Gateway flow with XAA](/docs/concepts/agent-gateway/#agent-gateway-flow-with-xaa) and [Create a connection to a remote MCP server](/docs/guides/ai-configure-agent-gateway/main/#create-a-connection-to-a-remote-mcp-server).
+<!-- OKTA-1333855 OKTA-1335234 SECURE_AI_GATEWAY_XAA -->
+
+#### Okta for AI Agents v1 APIs migration to v2
+
+The Okta for AI Agents APIs are now Generally Available in v2, covering agent registration, credentials, resource connections for MCP, API and A2A servers, delegation links, client auth settings, and Agent Gateway. Build agent automation on APIs directly or with Terraform support. See [Migrate Okta for AI Agents APIs from V1 to V2](/docs/guides/ai-agent-v2api-migration/main/).
+<!-- OKTA-1341933 SECURE_AI_APIS_V2 -->
+
+#### New IP service categories for enhanced dynamic zones
+
+The `ipServiceCategories` object of the [Enhanced Dynamic Network Zone API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/networkzone/other/getnetworkzone#other/getnetworkzone/t=response&c=200&path=&d=2/ipservicecategories) now supports seven new proxy service categories: `123_PROXY`, `9PROXY_PROXY`, `IPROYAL_PROXY`, `KOOKEEY_PROXY`, `SHOPSOCKS5_PROXY`, `STARRY_PROXY`, and `UNION_PROXY`.
+<!-- OKTA-1351301 -->
+
+#### All-of device assurance conditions for app sign-in policy rules are self-service EA in Preview
+
+The [Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy) now supports the `required` property on the `conditions.device.assurance` object of app sign-in policy rules. Use `required` to list the device assurance policies that a device must all satisfy. Previously, a rule could only match a device that satisfied any one of the listed policies, which the `include` property still does. You can't set both `include` and `required` in the same request. A request that sets both returns an `HTTP 400 Bad Request` error.
+
+Because each device assurance policy has its own grace period, you can use `required` to combine a policy with no grace period, such as a jailbreak check, with a policy that has one, such as a minimum OS version. A device that fails the first policy is blocked, and a device that fails the second has time to remediate. If more than one failing policy has a grace period, the shortest grace period applies.
+<!-- OKTA-1330250 DEVICE_ASSURANCE_AND_JOINS -->
+
+#### Bugs fixed in 2026.50.1
+
+* When you listed the tokens issued to an app that had a large number of tokens (`GET /apps/{appId}/tokens`), an HTTP 500 error sometimes occurred. (OKTA-1279602)
+
+* When you created a Smart Card identity provider (IdP) with `POST /idps`, requests with a `kid` that didn't match an existing certificate succeeded, and requests without `protocol.credentials` returned an HTTP 500 error. (OKTA-1295361)
+
+* When a user signed in with Okta Verify FastPass using an enrollment whose device had been deleted, the sign-in sometimes looped, with `/idp/idx/authenticators/poll` repeatedly returning another FastPass challenge. (OKTA-1314666)
+
+* When admins selected **Refresh App Groups** for a ServiceNow app, Okta initiated a group import even when the **Import groups** option was disabled in the app's provisioning settings. (OKTA-1322414)
+
+* For some orgs, users couldn't sign in with a Smart Card identity provider (IdP) when the certificate chain on their smart card included intermediate certificates. (OKTA-1325596)
+
+* The Replace a network zone endpoint (`PUT /api/v1/zones/{zoneId}`) didn't take effect for ThreatInsight right away when you added an IP address to the `gateways` or `proxies` property of a zone listed in the `excludeZones` property of the ThreatInsight configuration. Traffic from that IP address stayed blocked for up to 50 minutes. (OKTA-1330960)
+
+* When you added certificate policy bindings (`policyBindings`) to a Smart Card identity provider, users could still sign in with certificates that didn't contain any of the bound policy object identifiers (OIDs). (OKTA-1331877)
+
+* Some of the AI Agent APIs, including [AI Agent Providers](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/agentproviders), [MCP Server Registrations](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/mcpserverregistration), and [STS authorization](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-resource-servers/tags/stsauthorization) returned a feature-not-enabled error for orgs that had Okta for AI Agents but didn't also have the enhancements feature enabled. (OKTA-1333562)
+
+* When a user signed in with a Smart Card identity provider (IdP) that had certificate policy bindings, the `user.authentication.auth_via_IDP` System Log event didn't record which certificate policy object identifiers (OIDs) were matched. (OKTA-1344149)
+
 ### Version 2026.48.0
 <!-- Published on: 2026-12-02T12:00:00Z -->
 

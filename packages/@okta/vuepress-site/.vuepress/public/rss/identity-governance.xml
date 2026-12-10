@@ -4,14 +4,23 @@
   <title>Okta Identity Governance API release notes</title>
   <link>https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/</link>
   <description>Recent release notes for Okta Identity Governance API</description>
-  <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+  <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
   
+    <item>
+      <title>Version 2026.50.1</title>
+      <link>https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&amp;utm_medium=feed#version-2026-50-1</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/#version-2026-50-1</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#ai-insights-for-access-request-approvals-is-self-service-ea">AI Insights for access request approvals is self-service EA</a><br><a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#stage-certification-campaigns-before-launch-is-ga-in-production">Stage certification campaigns before launch is GA in Production</a><br><a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#submit-individual-entitlement-requests-is-self-service-ea">Submit individual entitlement requests is self-service EA</a>]]></description>
+    </item>
+  
+
     <item>
       <title>Version 2026.48.0</title>
       <link>https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&amp;utm_medium=feed#version-2026-48-0</link>
       <guid>https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/#version-2026-48-0</guid>
       <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
-      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#automate-access-request-management-with-tasks-apis-is-ga-in-preview">Automate access request management with Tasks APIs is GA in Preview</a><br><a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#cancel-request-apis-are-ga-in-preview">Cancel request APIs are GA in Preview</a>]]></description>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#automate-access-request-management-with-tasks-apis-is-ga-in-production">Automate access request management with Tasks APIs is GA in Production</a><br><a href="https://developer.okta.com/docs/release-notes/2026-okta-identity-governance/?utm_source=rss&utm_medium=feed#cancel-request-apis-are-ga-in-production">Cancel request APIs are GA in Production</a>]]></description>
     </item>
   
 
