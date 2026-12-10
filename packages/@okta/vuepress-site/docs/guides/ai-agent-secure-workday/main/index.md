@@ -5,7 +5,7 @@ layout: Guides
 ---
 <ApiLifecycle access="ie" />
 
-This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls Workday Self-Service Agent on behalf of the same user. Your app owns the full flow: it exchanges the user's identity for a scoped access token that authorizes the call, signs the user in to Workday as a delegate of your external AI agent, and reads the answer that Workday Self-Service Agent returns from that user's own Workday record.
+This guide shows you how to build a FastAPI wrapper. The wrapper authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls Workday Self-Service Agent on behalf of the same user. Your app owns the full flow. It exchanges the user's identity for a scoped access token that authorizes the call. It then signs the user in to Workday as a delegate of your external AI agent. Finally, it reads the answer that Workday Self-Service Agent returns from that user's own Workday record.
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Workday-specific code and configuration that consume it.
 
@@ -32,7 +32,7 @@ The Okta authentication is a two-step token exchange that's the same for any AI 
 
 ## Overview
 
-An AI agent has no inherent knowledge of an Okta user. To let it act for a specific user without sharing long-lived credentials, the AI agent exchanges the user's identity for a short-lived, narrowly scoped access token, and then uses that token to call protected resources.
+An AI agent has no inherent knowledge of an Okta user. To let it act for a specific user without sharing long-lived credentials, the AI agent exchanges the user's identity for a short-lived, narrowly scoped access token. It then uses that token to call protected resources.
 
 Workday manages every AI agent in its Agent System of Record (ASOR), which you administer in Agent Management Hub. You register an external AI agent in ASOR with the skills that it can use. Each skill runs in one of two modes:
 
@@ -49,7 +49,7 @@ The integration has two parts:
 
   This logic is identical for any AI agent. You add it once as a reusable module. See [Add Okta authentication to your AI agent](#add-okta-authentication-to-your-ai-agent).
 
-* Platform integration (Workday-specific). Workday can't read Okta tokens on its agent gateway, so your wrapper uses the Okta access token only to authorize the call. It then signs the user in to Workday as a delegate with the Authorization Code grant and Proof Key for Code Exchange (PKCE), and sends a message to Workday Self-Service Agent over A2A with the resulting Workday token. See [Integrate the token exchange with Workday](#integrate-the-token-exchange-with-workday).
+* Platform integration (Workday-specific). Workday can't read Okta tokens on its agent gateway, so your wrapper uses the Okta access token only to authorize the call. It then signs the user in to Workday as a delegate with the Authorization Code grant and Proof Key for Code Exchange (PKCE). Finally, it sends a message to Workday Self-Service Agent over A2A with the resulting Workday token. See [Integrate the token exchange with Workday](#integrate-the-token-exchange-with-workday).
 
 <!-- TODO: Replace this text-based diagram with an image.
 
@@ -103,7 +103,7 @@ The token exchange depends on Okta objects that you configure once per org. Conf
 
   > **Note:** Okta doesn't retain the AI agent's private key. Store it in a secrets manager when you generate it, because Okta shows it only once.
 
-* An access policy rule on the custom authorization server that enables the JWT bearer grant type (`urn:ietf:params:oauth:grant-type:jwt-bearer`), adds the AI agent as an allowed client, and includes the audience, the custom scope, and a user or group condition.
+* An access policy rule on the custom authorization server that enables the JWT bearer grant type (`urn:ietf:params:oauth:grant-type:jwt-bearer`) and adds the AI agent as an allowed client. The rule also includes the audience, the custom scope, and a user or group condition.
 
 ### Register your AI agent in Okta
 
@@ -111,11 +111,11 @@ Register an AI agent identity in Okta for your Workday integration. The identity
 
 1. In the Admin Console, go to **Directory** > **AI Agents**, click **Register AI agent**, and then select **Register manually**.
 1. On the **Profile** page, enter a **Name** and, optionally, a **Description**, for example, `workday-xaa-poc`. Under **Identifier**, select the **Platform** and enter the **External ID**. <span style="color: #c0392b;">**TODO:** Confirm the exact Workday entry in the **Platform** list and the recommended **External ID**. The Workday import uses the ASOR AI agent ID (`agent.id`) as the external ID. Engineering hasn't run a manual registration for Workday in the Admin Console.</span> Click **Next**.
-1. On the **User access** page, link the OIDC web app that signs users in. Either create a new OIDC app linked to this AI agent, or select your existing OIDC app. You can also complete this step later on the **User access** tab.
+1. On the **User access** page, link the OIDC web app that signs users in. Either create an OIDC app linked to this AI agent, or select your existing OIDC app. You can also complete this step later on the **User access** tab.
 
    > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
 
-1. Click the **Client registration** tab, and then click **Configure** next to **Public/private key**.
+1. Click the **Client registration** tab, and then click **Configure** next to the **Public/private key**.
 1. Click **Add public key**, and then click **Generate new key**.
 1. Click **Copy to clipboard** and store the private key in a secrets manager. Okta shows the private key only once. Click **Done**.
 1. Copy the **Client ID**. It starts with `wlp`. Click **Activate**, and then click **Enable**.
@@ -126,13 +126,13 @@ Register an AI agent identity in Okta for your Workday integration. The identity
 
 > **Note:** If you create the OIDC app from the AI agent's **User access** page, the app shares the AI agent's client ID. In that case, the OIDC client ID and `AGENT_CLIENT_ID` are the same `wlp` value. If you select an existing OIDC app, the two values differ, and the `id_token` `aud` claim holds the OIDC app's client ID.
 
-> **Note:** For a production deployment, register one Okta AI agent for each Workday AI agent. Set its **Platform** and **External ID** to identify the Workday AI agent, give it its own key, and limit its resource connection to the scopes that it needs. Then you can audit and revoke each AI agent on its own.
+> **Note:** For a production deployment, register one Okta AI agent for each Workday AI agent. Set its **Platform** and **External ID** to identify the Workday AI agent. Give it its own key, and limit its resource connection to the scopes that it needs. Then you can audit and revoke each AI agent on its own.
 
 ### Import your AI agent from Workday
 
 Importing a Workday AI agent works differently from registering an AI agent directly with its own key pair. Okta connects to your Workday tenant with an OAuth API client, queries the AI agents that are registered in ASOR, and imports them. You configure this on the Workday app integration in your org.
 
-You need the Security Administrator role in Workday and the super admin role in Okta. Okta imports only AI agents that are registered in ASOR (`registered = true`).
+You need the security administrator role in Workday and the super admin role in Okta. Okta imports only AI agents that are registered in ASOR (`registered = true`).
 
 Create an API client in Workday:
 
@@ -156,15 +156,15 @@ Add the Workday app integration in Okta:
 1. On the **General Settings** page, enter an **Application label**, for example, `Workday AI Agents`, and then click **Done**.
 1. On the **General** tab, set the **Site URL** to your Workday sign-in URL, for example, `https://impl.workday.com/okta_dpt1/login.flex`. Okta uses this value to detect that the tenant URL changed. Click **Save**.
 
-   > **Note:** Workday's authorization endpoint and token endpoint run on different hosts. <span style="color: #c0392b;">**TODO:** Confirm the purpose of the **Site URL**. An earlier draft said that Okta uses it to reach the authorization host during setup, but this section says that Okta uses it to detect that the tenant URL changed.</span>
+   > **Note:** Workday's authorization endpoint and token endpoint run on different hosts. <span style="color: #c0392b;">**TODO:** Confirm the purpose of the **Site URL**. An earlier draft said that Okta uses it to reach the authorization host during setup. This section says that Okta uses it to detect that the tenant URL changed.</span>
 
 Configure the import in Okta:
 
 1. Go to **Directory** > **AI Agent Providers**, and then select your Workday app integration.
 1. Go to the **AI Agent Import** tab, and select **Enable AI agent imports**.
-1. Enter the Client ID, Client Secret, and Token Endpoint that you collected from Workday. Click **Test API Credentials** to validate them, and then click **Save configuration**.
+1. Enter the client ID, client secret, and token endpoint that you collected from Workday. Click **Test API Credentials** to validate them, and then click **Save configuration**.
 
-   > **Note:** If this is the first time you're connecting this Workday tenant, Okta might return an interaction URI. Open that URI, sign in to Workday in the same browser, and complete the consent screen before validation can succeed.
+   > **Note:** If this is the first time you're connecting this Workday tenant, Okta might return an interaction URI. Open that URI, sign in to Workday in the same browser, and complete the consent page before validation can succeed.
 
    <span style="color: #c0392b;">**TODO:** Confirm whether Okta surfaces an interaction URI for Workday the same way it does for Google Vertex, or whether Workday's OAuth consent happens entirely within the **Test API Credentials** step. Also confirm whether the admin must sign in to Workday in the same browser first, because Workday's authorize endpoint doesn't redirect unauthenticated users to a sign-in page.</span>
 
@@ -172,11 +172,11 @@ Configure the import in Okta:
 
 <span style="color: #c0392b;">**TODO:** Confirm the **AI Agent Import** tab labels and the **Test API Credentials** behavior for Workday. These steps come from an earlier draft. The engineering page documents the import through the import-provider API (a client auth settings record of purpose `AGENT_IMPORT`, plus the token endpoint) and not through Admin Console labels. The help center imports overview doesn't mention Workday, and engineering hasn't run a real Okta import for this guide. Also confirm which feature flags customers need. The engineering page lists `SECURE_AI_AGENTS_IMPORTS_V1`, `OKTA_FOR_AI_AGENTS`, and `OKTA_FOR_AI_AGENTS_ENHANCEMENTS`.</span>
 
-Okta derives the Workday Query Language (WQL) endpoint from the token endpoint, and it reads AI agents from the `allAgentDefinitions` object in pages of 200. For each AI agent, Okta uses `agent.id` as the external ID and `agent.descriptor` as the name. It skips records that have a blank ID or descriptor. An AI agent that no longer appears in the query result, for example, because its `registered` value changed to `false`, is treated as deleted.
+Okta derives the Workday Query Language (WQL) endpoint from the token endpoint. It reads AI agents from the `allAgentDefinitions` object in pages of 200. For each AI agent, Okta uses `agent.id` as the external ID and `agent.descriptor` as the name. It skips records that have a blank ID or descriptor. An AI agent that no longer appears in the query result, for example, because its `registered` value changed to `false`, is treated as deleted.
 
 For the schedule, matching, and preview settings, see [Enable AI agent imports](https://help.okta.com/oie/en-us/content/topics/ai-agents/ai-agent-imports-enable.htm).
 
-> **Note:** Importing an AI agent creates a new AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points to the one that you intend to use.
+> **Note:** Importing an AI agent creates an AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points to the one that you intend to use.
 
 > **Important:** Import and token exchange are independent. Importing a Workday AI agent doesn't configure it for token exchange, and a wrapper doesn't need to import anything to use token exchange. They share no code path.
 
@@ -194,7 +194,7 @@ Your FastAPI app reads these values as environment variables. The token exchange
 | `WORKDAY_AGENT_GATEWAY` | The base URL of the Workday agent gateway, for example, `https://us.agent.workday.com` | The URLs that Workday shows when you configure the AI agent. See [Configure and activate the AI agent](#configure-and-activate-the-ai-agent). |
 | `WORKDAY_AGENT_CLIENT_ID` | The OAuth client ID of your external AI agent | Shown by Workday when you configure the AI agent |
 | `WORKDAY_AGENT_CLIENT_SECRET` | The OAuth client secret of your external AI agent | Shown by Workday once when you configure the AI agent |
-| `WORKDAY_REDIRECT_URI` | The callback URL of your wrapper, for example, `https://localhost:5000/callback` | Must match the **Redirect URI** that you set in Agent Management Hub exactly |
+| `WORKDAY_REDIRECT_URI` | The callback URL of your wrapper, for example, `https://localhost:5000/callback` | It must match the **Redirect URI** that you set in Agent Management Hub exactly |
 | `WORKDAY_SSA_ID` | The ID of Workday Self-Service Agent | <span style="color: #c0392b;">**TODO:** Confirm that Self-Service Agent has the same ID, `6bfadd7c014610000dffae8d77c00000`, in every tenant and region, and where customers find it.</span> |
 
 ## Set up Workday for the AI agent
@@ -254,7 +254,7 @@ Content-Type: application/json
 }
 ```
 
-The response echoes the definition with the new AI agent `id`. If you post the same name, version, and provider again, Workday updates the definition instead of creating a new one. A `GET` request to the same URL lists all definitions.
+The response echoes the definition with the new AI agent `id`. If you post the same name, version, and provider again, Workday updates the definition instead of creating one. A `GET` request to the same URL lists all definitions.
 
 > **Note:** ASOR runs on the agent gateway, not on your tenant's services host. Send the `wd-agent-tenant-alias` header on every ASOR call, because ASOR can't otherwise tell which tenant the call is for.
 
@@ -262,7 +262,7 @@ The response echoes the definition with the new AI agent `id`. If you post the s
 
 1. In Workday, go to **Agent Management Hub** > **Agent Registry**, select your AI agent, and then click **Configure Agent**.
 1. Turn on the `ssa-agent-as-a-tool` skill.
-1. For **Available To**, select the security groups whose members can use the AI agent, for example, **Employee as Self**. Users also need permission to use Self-Service Agent itself.
+1. For **Available To**, select the security groups whose members can use the AI agent, for example, **Employee as Self**. Users also need permission to use the Self-Service Agent itself.
 1. For **Redirect URI**, enter your wrapper's callback URL. It must match `WORKDAY_REDIRECT_URI` exactly.
 1. Copy the OAuth **client ID** and **client secret** that Workday shows, along with the authorize, token, and endpoint URLs. Workday shows the secret only once, so store it in a secrets manager.
 1. Click **Activate Agent**. Workday creates an Agent System User and an Agent Security Group for the AI agent. The **All AI Agent Accounts** report lists them.
@@ -277,9 +277,9 @@ The `token_exchange.py` module that you create here has no dependency on Workday
 
 ## Integrate the token exchange with Workday
 
-This section is specific to Workday. Here you sign the user in to Workday as a delegate, call Workday Self-Service Agent over A2A, and wire the result into your FastAPI app alongside the token exchange from the previous section.
+This section is specific to Workday. Here you sign the user in to Workday as a delegate and call Workday Self-Service Agent over A2A. You then wire the result into your FastAPI app alongside the token exchange from the previous section.
 
-<span style="color: #c0392b;">**TODO:** Confirm that engineering wants customers to follow this pattern, in which the wrapper runs the Okta exchange as a gate and then calls Self-Service Agent with a Workday delegate token. Engineering verified the Workday calls on 2026-10-26 with a shell probe script and not with Python, so confirm that the Python in this section, including the token refresh request and the `tasks/get` polling call, matches Workday's behavior.</span>
+<span style="color: #c0392b;">**TODO:** Confirm that engineering wants customers to follow this pattern, in which the wrapper runs the Okta exchange as a gate, and then calls Self-Service Agent with a Workday delegate token. Engineering verified the Workday calls on 2026-10-26 with a shell probe script and not with Python, so confirm that the Python in this section, including the token refresh request and the `tasks/get` polling call, matches Workday's behavior.</span>
 
 ### Add the FastAPI and Workday dependencies
 
@@ -468,7 +468,7 @@ The completed task holds the answer in `result.artifacts[].parts[].text`. The la
 
 > **Note:** With a delegate token, Self-Service Agent answers from the signed-in user's own Workday record and under that user's Workday permissions. The answer doesn't come from text that your wrapper typed. Workday also records the activity of the AI agent. To review it, run the **View AI Agent User Audit Trail** report.
 
-As an alternative to A2A, you can call Workday's Model Context Protocol (MCP) server at `POST {gateway}/mcp` with the same delegate token and call Agent-Ready Tools directly instead of Self-Service Agent. See the Workday documentation in [See also](#see-also).
+As an alternative to A2A, you can call Workday's Model Context Protocol (MCP) server at `POST {gateway}/mcp` with the same delegate token. This lets you call Agent-Ready Tools directly instead of Self-Service Agent. See the Workday documentation in [See also](#see-also).
 
 ## Wire it into the FastAPI entry point
 
@@ -560,9 +560,9 @@ if __name__ == "__main__":
 
 The `/callback` path must match the **Redirect URI** that you set in Agent Management Hub. The sign-in is a one-time step for each user. After it, `/invoke` runs without interaction until the refresh token expires.
 
-> **Note:** Exchange the token on each request instead of caching it. The access token is valid for 24 hours while the ID-JAG is valid for only five minutes, so a cached user token carries far more risk than the exchange costs. Steps 1 and 2 are also one retryable unit. If step 2 fails, repeat both steps from the `id_token`, because the ID-JAG may have expired.
+> **Note:** Exchange the token on each request instead of caching it. The access token is valid for 24 hours, but the ID-JAG is valid for only five minutes. A cached user token carries far more risk than the exchange costs. Steps 1 and 2 are also one retryable unit. If step 2 fails, repeat both steps from the `id_token`, because the ID-JAG may have expired.
 
-> **Important:** Before you use this pattern in production, add your own protection against `id_token` replay. This wrapper accepts an `id_token` in the request body. The exchange proves that the token is valid, not that it came from the caller's own sign-in session, so a stolen `id_token` can be replayed until it expires. Take the `id_token` from your wrapper's own sign-in session instead of the request body. If you keep the request body parameter, check that `aud` equals the OIDC app's client ID, `iss` is your Okta org, `exp` hasn't passed, and `nonce` matches if your wrapper started the sign-in.
+> **Important:** Before you use this pattern in production, add your own protection against `id_token` replay. This wrapper accepts an `id_token` in the request body. The exchange proves that the token is valid, not that it came from the caller's own sign-in session. A stolen `id_token` can be replayed until it expires. Take the `id_token` from your wrapper's own sign-in session instead of the request body. If you keep the request body parameter, check the following claims. The `aud` equals the OIDC app's client ID, and `iss` is your Okta org. `exp` hasn't passed, and `nonce` matches if your wrapper started the sign-in.
 
 ## Verify the configuration
 
@@ -580,7 +580,7 @@ Start the entry point locally:
 python3 main_workday.py
 ```
 
-Sign the user in to Workday once. Replace `<sub>` with the `sub` claim of your test ID token, open the following URL in a browser, sign in to Workday, and click **Allow**:
+Sign the user in to Workday once. Replace `<sub>` with the `sub` claim of your test ID token and open the following URL in a browser. Sign in to Workday and click **Allow**:
 
 ```text
 http://localhost:5000/workday/login?sub=<sub>
@@ -594,7 +594,7 @@ curl -s -X POST http://localhost:5000/invoke \
   -d "{\"id_token\": \"$ID_TOKEN\", \"prompt\": \"Who am I? Tell me my name and job title from Workday, in one sentence.\"}"
 ```
 
-A successful response includes the answer from Self-Service Agent. The name and job title come from Workday's own record for the signed-in user:
+A successful response includes the answer from the Self-Service Agent. The name and job title come from Workday's own record for the signed-in user:
 
 ```json
 {
@@ -604,9 +604,9 @@ A successful response includes the answer from Self-Service Agent. The name and 
 }
 ```
 
-<span style="color: #c0392b;">**TODO:** Replace this sample with a real response from this guide's FastAPI code. Engineering's confirmed output came from a shell probe, and their tenant isn't federated with the Okta org, so the Workday sign-in used a Workday demo user instead of the Okta user. Engineering also didn't capture the **View AI Agent User Audit Trail** report for the run.</span>
+<span style="color: #c0392b;">**TODO:** Replace this sample with a real response from this guide's FastAPI code. Engineering's confirmed output came from a shell probe. Their tenant isn't federated with the Okta org, so the Workday sign-in used a Workday demo user instead of the Okta user. Engineering also didn't capture the **View AI Agent User Audit Trail** report for the run.</span>
 
-To confirm the negative case, send the request without a valid `id_token` or with an `id_token` that isn't for a user assigned to the OIDC app. The Okta exchange fails and your wrapper doesn't call Workday.
+To confirm the negative case, send the request without a valid `id_token`. You can also send an `id_token` for a user who isn't assigned to the OIDC app. The Okta exchange fails and your wrapper doesn't call Workday.
 
 ## Troubleshoot your integration
 
@@ -622,12 +622,12 @@ The following errors are specific to the Workday integration:
 | A user can't use the AI agent | The user isn't in a security group on the skill's **Available To** list, or isn't allowed to use Self-Service Agent | Add the group when you configure the AI agent. Check the **View Security for Agent Skill** task |
 | A redirect URI mismatch at the authorize or token step | The redirect URI doesn't match the value in Agent Management Hub | Use the same URI in Agent Management Hub, in `WORKDAY_REDIRECT_URI`, and in your callback route |
 | The token response parses incorrectly | Workday returns `expires_in` as a string, such as `"14400"`, and sometimes as an integer | Accept both, as `int(body["expires_in"])` does in this guide |
-| Workday answers for a different person than the Okta user | The Workday sign-in doesn't go through Okta | Configure Workday Single Sign-On with Okta so that the delegate sign-in lands on Okta |
+| Workday answers for a different person than the Okta user | The Workday sign-in doesn't go through Okta | Configure Workday SSO with Okta so that the delegate sign-in lands on Okta |
 | Import credentials fail validation | The Workday API client's scope doesn't include both **System** and **Agent System of Record** | In Workday, edit the API client's functional area scope to include both |
-| Okta can't reach the Workday authorization host during setup | The app integration's **Site URL** field is missing or incorrect | Set **Site URL** to your Workday sign-in URL on the app integration's **General** tab |
+| Okta can't reach the Workday authorization host during setup | The app integration's **Site URL** field is missing or incorrect | Set the **Site URL** to your Workday sign-in URL on the app integration's **General** tab |
 | Okta step 2 returns `access_denied` with "Policy evaluation failed" | The custom authorization server's access policy rule doesn't cover this AI agent or scope | Add or restore a rule for this AI agent with the JWT bearer grant and the scope. Keep one rule for each AI agent |
 
-<span style="color: #c0392b;">**TODO:** Add the import error messages that the Admin Console shows for Workday, for example, for an invalid token endpoint or an API client without the **Agent System of Record** scope. Engineering's notes describe the import flow from provider code and not from the Admin Console.</span>
+<span style="color: #c0392b;">**TODO:** Add the import error messages that the Admin Console shows for Workday. For example, for an invalid token endpoint or an API client without the **Agent System of Record** scope. Engineering's notes describe the import flow from provider code and not from the Admin Console.</span>
 
 The following errors come from the Okta token exchange and are covered in [Set up imported AI agent token exchange: Troubleshooting](/docs/guides/ai-agent-third-party-token-exchange/main/#troubleshooting):
 
@@ -639,7 +639,7 @@ The following errors come from the Okta token exchange and are covered in [Set u
 
 ## Next steps
 
-Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes that you permit the AI agent to reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/) and the Okta for AI Agents documentation on governing access to AI agents.
+Your AI agent can now authenticate as a user and call Okta-protected resources on their behalf. To define the resources and scopes that the AI agent can reach, see [Set up AI agent token exchange](/docs/guides/ai-agent-token-exchange/). The Okta for AI Agents documentation also covers governing access to AI agents.
 
 ## See also
 
