@@ -588,6 +588,10 @@ export const guides = [
         title: "Okta for AI Agents",
         subLinks: [
           {
+            title: "Migrate Okta for AI Agents APIs from V1 to V2",
+            guideName: "ai-agent-v2api-migration",
+          },
+          {
             title: "Set up AI agent token exchange",
             guideName: "ai-agent-token-exchange",
           },
@@ -646,6 +650,10 @@ export const guides = [
               {
                 title: "Secure a ServiceNow AI Agent Studio AI agent",
                 guideName: "ai-agent-secure-servicenow-ai-agent-studio",
+              },
+              {
+                title: "Secure a Tines AI agent",
+                guideName: "ai-agent-secure-tines",
               },
             ],
           },
@@ -873,6 +881,16 @@ export const guides = [
             ],
           },
           {
+            title: "On-prem connectors",
+            path: "/docs/guides/oin-on-prem-connectors-overview/",
+            subLinks: [
+              {
+                title: "On-prem Connector for SAP NetWeaver ABAP",
+                path: "/docs/guides/oin-on-prem-connector-sap/",
+              },
+            ],
+          },
+          {
             title: "API service integrations",
             path: "/docs/guides/oin-api-service-overview/",
             subLinks: [
@@ -1074,6 +1092,10 @@ export const guides = [
           {
             title: "Launch a security access review",
             guideName: "iga-security-access-review"
+          },
+          {
+            title: "Manage and customize open-access requests",
+            guideName: "iga-ar-tasks"
           },
           {
             title: "Manage delegates for governance",
