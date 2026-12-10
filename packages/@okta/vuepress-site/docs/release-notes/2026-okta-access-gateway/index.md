@@ -25,7 +25,7 @@ For Access Gateway product release notes, see [Access Gateway release notes](htt
 
 #### Access Gateway offline mode is GA
 
-Access Gateway offline mode is now GA. When your org can't connect to an internet network, Access Gateway's temporary offline mode enables users to still sign in to your SAML, OIDC, and legacy on-premises apps with their password or smart card. Your branded sign-in page stays available and network outages don't stop your users from accessing mission-critical apps.
+Access Gateway offline mode is now GA. When Access Gateway loses its connection to Okta, temporary offline mode enables users to still sign in to your SAML, OIDC, and legacy on-premises apps with their password or smart card. Your branded sign-in page stays available and network outages don’t stop your users from accessing mission-critical apps.
 
 The following offline mode capabilities are now GA:
 

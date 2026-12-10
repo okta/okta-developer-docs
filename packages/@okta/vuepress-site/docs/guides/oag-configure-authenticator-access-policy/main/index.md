@@ -248,7 +248,7 @@ The authenticator's `status` is now `ACTIVE`. Users see a Smart Card sign-in opt
 
 Create an access policy that defines which group of users must sign in using the Smart Card authenticator, the password authenticator, or both.
 
-You can also create an access policy in the Admin Console. See [Configure an offline access policy](https://help.okta.com/okta_help.htm?type=oag&id=oag_offline_config_access_policy).
+You can also create an access policy in the Admin Console. See [Configure an offline access policy](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-config-access-policy).
 
 An access policy's rule chain must be one of the following four combinations of `password` and `smart_card`.
 
@@ -360,7 +360,7 @@ Copy the `id` from the response. You use it as the `accessPolicyId` in the next 
 
 Assign the access policy to an app so that Access Gateway enforces it when the app is in offline mode. A policy can be assigned to one or more apps. The users and groups named in the policy's rules are the ones that can access the app when Access Gateway is in offline mode. You don't assign users or groups to the app separately. If you don't assign one explicitly, Access Gateway enforces the IdP's default password-only policy instead.
 
-You can also add apps to an access policy in the Admin Console. See [Add apps to an offline access policy](https://help.okta.com/okta_help.htm?type=oag&id=oag_offline_add_apps_access_policy).
+You can also add apps to an access policy in the Admin Console. See [Add apps to an offline access policy](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-add-apps-access-policy).
 
 1. Retrieve your app's ID by using the [List all apps](https://developer.okta.com/docs/api/openapi/oag/oag/tags/applications/other/listapplication) endpoint.
 1. Use the `accessPolicyId` from the [previous step](#create-an-access-policy).
