@@ -88,7 +88,7 @@ Several tokens are in play. Don't confuse them.
 | Okta `id_token` | Your app's sign-in session | Okta | The input to the token exchange |
 | ID-JAG | Your wrapper to Okta only | Okta org authorization server | An intermediate token that expires after 300 seconds |
 | Okta `access_token` | Held by your wrapper, never forwarded | Okta custom authorization server | Proof that Okta authorized this AI agent to act for this user |
-| Workday delegate token | Your wrapper to the Workday agent gateway | Workday | The user's Workday identity and permissions. It's valid for 4 hours, and a refresh token that's valid for 24 hours comes with it. |
+| Workday delegate token | Your wrapper to the Workday agent gateway | Workday | The user's Workday identity and permissions. It's valid for 4 hours. A refresh token that's valid for 24 hours comes with it. |
 
 > **Important:** Workday doesn't document a way to accept an Okta-issued token on its agent gateway. Don't present the Okta `id_token`, ID-JAG, or `access_token` to Workday. For the same person to be the Okta user and the Workday user, configure Workday to sign users in through Okta (Single Sign-On). Then the Workday sign-in in this guide lands on Okta, and Workday answers for the person that Okta authorized.
 
@@ -110,7 +110,7 @@ The token exchange depends on Okta objects that you configure once per org. Conf
 Register an AI agent identity in Okta for your Workday integration. The identity has its own client ID and key pair, and your wrapper uses them to perform the token exchange. You can register the AI agent manually or import it from Workday. The following steps use manual registration. To import instead, see [Import your AI agent from Workday](#import-your-ai-agent-from-workday).
 
 1. In the Admin Console, go to **Directory** > **AI Agents**, click **Register AI agent**, and then select **Register manually**.
-1. On the **Profile** page, enter a **Name** and, optionally, a **Description**, for example, `workday-xaa-poc`. Under **Identifier**, select the **Platform** and enter the **External ID**. <span style="color: #c0392b;">**TODO:** Confirm the exact Workday entry in the **Platform** list and the recommended **External ID**. The Workday import uses the ASOR agent ID (`agent.id`) as the external ID. Engineering hasn't run a manual registration for Workday in the Admin Console.</span> Click **Next**.
+1. On the **Profile** page, enter a **Name** and, optionally, a **Description**, for example, `workday-xaa-poc`. Under **Identifier**, select the **Platform** and enter the **External ID**. <span style="color: #c0392b;">**TODO:** Confirm the exact Workday entry in the **Platform** list and the recommended **External ID**. The Workday import uses the ASOR AI agent ID (`agent.id`) as the external ID. Engineering hasn't run a manual registration for Workday in the Admin Console.</span> Click **Next**.
 1. On the **User access** page, link the OIDC web app that signs users in. Either create a new OIDC app linked to this AI agent, or select your existing OIDC app. You can also complete this step later on the **User access** tab.
 
    > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
@@ -130,9 +130,9 @@ Register an AI agent identity in Okta for your Workday integration. The identity
 
 ### Import your AI agent from Workday
 
-Importing a Workday AI agent works differently than registering an AI agent directly with its own key pair. Okta connects to your Workday tenant with an OAuth API client, queries the AI agents that are registered in ASOR, and imports them. You configure this on the Workday app integration in your org.
+Importing a Workday AI agent works differently from registering an AI agent directly with its own key pair. Okta connects to your Workday tenant with an OAuth API client, queries the AI agents that are registered in ASOR, and imports them. You configure this on the Workday app integration in your org.
 
-You need a Workday Security Administrator and the super admin role in Okta. Okta imports only AI agents that are registered in ASOR (`registered = true`).
+You need the Security Administrator role in Workday and the super admin role in Okta. Okta imports only AI agents that are registered in ASOR (`registered = true`).
 
 Create an API client in Workday:
 
@@ -166,9 +166,9 @@ Configure the import in Okta:
 
    > **Note:** If this is the first time you're connecting this Workday tenant, Okta might return an interaction URI. Open that URI, sign in to Workday in the same browser, and complete the consent screen before validation can succeed.
 
-   <span style="color: #c0392b;">**TODO:** Confirm whether Okta surfaces an interaction URI for Workday the same way it does for Google Vertex, or whether Workday's OAuth consent happens entirely within the **Test API Credentials** step. Also confirm whether the admin must sign in to Workday in the same browser first, because Workday's authorize endpoint doesn't redirect unauthenticated users to a login page.</span>
+   <span style="color: #c0392b;">**TODO:** Confirm whether Okta surfaces an interaction URI for Workday the same way it does for Google Vertex, or whether Workday's OAuth consent happens entirely within the **Test API Credentials** step. Also confirm whether the admin must sign in to Workday in the same browser first, because Workday's authorize endpoint doesn't redirect unauthenticated users to a sign-in page.</span>
 
-1. Choose your import schedule, matching criteria, and preview settings, and then save the configuration again. Okta runs the import immediately, and on the schedule that you chose afterward.
+1. Choose your import schedule, matching criteria, and preview settings, and then save the configuration again. Okta runs the import immediately and then on the schedule that you chose.
 
 <span style="color: #c0392b;">**TODO:** Confirm the **AI Agent Import** tab labels and the **Test API Credentials** behavior for Workday. These steps come from an earlier draft. The engineering page documents the import through the import-provider API (a client auth settings record of purpose `AGENT_IMPORT`, plus the token endpoint) and not through Admin Console labels. The help center imports overview doesn't mention Workday, and engineering hasn't run a real Okta import for this guide. Also confirm which feature flags customers need. The engineering page lists `SECURE_AI_AGENTS_IMPORTS_V1`, `OKTA_FOR_AI_AGENTS`, and `OKTA_FOR_AI_AGENTS_ENHANCEMENTS`.</span>
 
@@ -176,7 +176,7 @@ Okta derives the Workday Query Language (WQL) endpoint from the token endpoint, 
 
 For the schedule, matching, and preview settings, see [Enable AI agent imports](https://help.okta.com/oie/en-us/content/topics/ai-agents/ai-agent-imports-enable.htm).
 
-> **Note:** Importing an AI agent creates a new AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points at the one that you intend to use.
+> **Note:** Importing an AI agent creates a new AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points to the one that you intend to use.
 
 > **Important:** Import and token exchange are independent. Importing a Workday AI agent doesn't configure it for token exchange, and a wrapper doesn't need to import anything to use token exchange. They share no code path.
 
@@ -580,7 +580,7 @@ Start the entry point locally:
 python3 main_workday.py
 ```
 
-Sign the user in to Workday once. Open the following URL in a browser, replace `<sub>` with the `sub` claim of your test ID token, sign in to Workday, and click **Allow**:
+Sign the user in to Workday once. Replace `<sub>` with the `sub` claim of your test ID token, open the following URL in a browser, sign in to Workday, and click **Allow**:
 
 ```text
 http://localhost:5000/workday/login?sub=<sub>
