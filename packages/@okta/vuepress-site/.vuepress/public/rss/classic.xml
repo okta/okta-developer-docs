@@ -4,7 +4,34 @@
   <title>Okta Classic Engine API release notes</title>
   <link>https://developer.okta.com/docs/release-notes/2026/</link>
   <description>Recent release notes for Okta Classic Engine API</description>
-  <pubDate>Wed, 04 Nov 2026 12:00:00 GMT</pubDate>
+  <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+  
+    <item>
+      <title>Version 2026.50.1</title>
+      <link>https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&amp;utm_medium=feed#version-2026-50-1</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026/#version-2026-50-1</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&utm_medium=feed#new-ip-service-categories-for-enhanced-dynamic-zones">New IP service categories for enhanced dynamic zones</a><br><a href="https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&utm_medium=feed#bugs-fixed-in-2026-50-1">Bugs fixed in 2026.50.1</a>]]></description>
+    </item>
+  
+
+    <item>
+      <title>Version 2026.48.0</title>
+      <link>https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&amp;utm_medium=feed#version-2026-48-0</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026/#version-2026-48-0</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&utm_medium=feed#on-prem-connector-for-sap-netweaver-abap-is-ga-in-production">On-prem Connector for SAP NetWeaver ABAP is GA in Production</a><br><a href="https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&utm_medium=feed#bugs-fixed-in-2026-48-0">Bugs fixed in 2026.48.0</a>]]></description>
+    </item>
+  
+
+    <item>
+      <title>Version 2026.46.0</title>
+      <link>https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&amp;utm_medium=feed#version-2026-46-0</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026/#version-2026-46-0</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026/?utm_source=rss&utm_medium=feed#support-cases-for-isv-integration-and-submission-help">Support cases for ISV integration and submission help</a>]]></description>
+    </item>
+  
 
     <item>
       <title>Version 2026.45.1</title>

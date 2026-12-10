@@ -11,6 +11,73 @@ title: Okta Identity Governance API release notes 2026
 
 Okta Identity Governance is available for both Okta Classic Engine and Okta Identity Engine.
 
+## December
+
+### Version 2026.50.1
+<!-- Published on: 2026-12-09T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [AI Insights for access request approvals is self-service EA](#ai-insights-for-access-request-approvals-is-self-service-ea) | December 9, 2026 |
+| [Stage certification campaigns before launch is GA in Production](#stage-certification-campaigns-before-launch-is-ga-in-production) | September 16, 2026 |
+| [Submit individual entitlement requests is self-service EA](#submit-individual-entitlement-requests-is-self-service-ea) | December 9, 2026 |
+
+#### AI Insights for access request approvals is self-service EA
+
+Okta Identity Governance now provides Access Request approvers with AI-powered insights and recommendations to streamline and strengthen access decision-making. When a request created from a Request Condition for an app, group, or entitlement bundle reaches its first approval step, approvers receive an automated recommendation to either approve the request or review it more closely, accompanied by explanatory context. These insights analyze key risk and behavioral signals, including the user's request history, app usage, separation-of-duties conflicts, recent profile changes, and resource sensitivity, and are surfaced directly where approvers work, across the Access Requests web app, email, Slack, and Microsoft Teams.
+
+To generate AI insights for access request approvals through the API, see the [Generate the request approval insights](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/generaterequestapprovalinsightsv2) operation. To review requests with AI insights generated, see `approvalInsights` in a [Retrieve a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/getrequestv2) response.
+
+This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm) for **Access Requests - AI Insights for Approvals**.
+<!-- OKTA-1239034 ACCESS_REQUESTS_APPROVAL_RECOMMENDATIONS Preview: Dec 9, 2026 -->
+
+#### Stage certification campaigns before launch is GA in Production
+
+Staging a campaign lets you preview target users, resources, and reviewer assignments in advance to ensure accurate scope, fix configuration errors, and guarantee that requests reach the correct reviewers from day one. See [Generate a staged campaign](https://developer.okta.com/docs/api/iga/openapi/governance-production-reference/campaigns/generatecampaignstaging).
+<!-- OKTA-1268371 IGA_ACCESS_CERT_CAMPAIGN_STAGING, Preview: Sept 16, 2026 -->
+
+#### Submit individual entitlement requests is self-service EA
+
+Okta Identity Governance now supports submitting individual entitlement requests, allowing employees to request specific, fine-grained app permissions directly from the Access Request catalog without needing pre-configured entitlement bundles. Previously, granting granular permissions for complex apps such as Salesforce or SAP required admins to create and maintain separate bundles for every permission combination, resulting in significant administrative overhead. With this update, users can select and request the exact entitlements they need. Each entitlement request is routed automatically through existing approval workflows, so admins can grant precise access without bundle sprawl.
+
+For creating requestable entitlements, see `accessScopeSettings.type` in [Create a request condition](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/request-conditions/createresourcerequestconditionv2) and [Update the request condition](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/request-conditions/updateresourcerequestconditionv2).
+
+For entitlement value resources in [catalog entries](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/catalogs/getcatalogentryv2), see `relatedEntity` and `childRelatedEntityTypes` properties.
+
+This is an Early Access release. See [Enable self-service features](https://help.okta.com/en-us/content/topics/security/manage-ea-and-beta-features.htm) for **Access Request - Individual Entitlement Requests**.
+<!-- OKTA-1341602 OKTA-1341582 ACCESS_REQUESTS_ENTITLEMENTS Preview: Dec 9, 2026 -->
+
+### Version 2026.48.0
+<!-- Published on: 2026-12-02T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Automate access request management with Tasks APIs is GA in Production](#automate-access-request-management-with-tasks-apis-is-ga-in-production) | May 20, 2026 |
+| [Cancel request APIs are GA in Production](#cancel-request-apis-are-ga-in-production) | September 10, 2026 |
+
+#### Automate access request management with Tasks APIs is GA in Production
+
+The Tasks APIs allow admins to automate the management of in-flight access requests and build custom approval logic using tools like Okta Workflows. These APIs enable the integration of the access request lifecycle into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These APIs are only available for access requests managed by conditions:
+
+* **Management APIs** > **Access Request - V2** > [Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/tasks)
+* **End user APIs** > [My Tasks](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-tasks)
+
+See [Manage and customize open-access requests](/docs/guides/iga-ar-tasks/main/).
+<!-- OKTA-1328920 OKTA-1162968 IN_FLIGHT_REQUEST_API -->
+
+#### Cancel request APIs are GA in Production
+
+Okta Identity Governance (OIG) has added three new cancel-request API endpoints to give orgs improved control over the lifecycles of active and pending access requests. These endpoints allow admins and end users to programmatically cancel unnecessary requests. They enable the integration of access request lifecycle management into custom portals, IT Service Management (ITSM) tools, custom CLIs, or chatbots.
+
+These new cancel request endpoints support canceling both requests built with Request Types (V1 APIs) and those built with Request Conditions (V2 APIs). See
+
+* **Management APIs** > **Access Request - V2** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/updaterequestv2)
+* **Management APIs** > **Access Request - V1** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v1-reference/requests/updaterequest)
+* **End user APIs** > **My requests** > [Update my request](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-requests/updatemyrequestv2)
+<!-- OKTA-1328920 OKTA-1263857 IN_FLIGHT_REQUEST_API -->
+
 ## November
 
 ### Version 2026.47.1
