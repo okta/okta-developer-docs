@@ -137,11 +137,17 @@ You need a Workday Security Administrator and the super admin role in Okta. Okta
 Create an API client in Workday:
 
 1. Sign in to your Workday tenant as a Security Administrator.
+1. Confirm that the **System** and **Agent System of Record** functional areas are enabled. Use the **Maintain Functional Areas** task.
+1. Confirm that your security group has access to the **Manage: Agents**, **Setup: Agents**, and **Agent Management Hub** security policies (functional area **Agent System of Record**). Run the **Activate Pending Security Policy Changes** task to apply any changes. <span style="color: #c0392b;">**TODO:** Confirm the access level that the import needs. An earlier draft listed **Get** and **Put** access, but the next steps say that the import doesn't need write permissions.</span>
 1. Search for the task **Register API Client for Integrations**, and then click **Create**.
 1. Enter a name, for example, `okta-ai-agent-import`.
-1. For **Client Grant Type**, select **Authorization Code Grant**.
+1. For **Client Grant Type**, select **Authorization Code Grant**, and for **Access Token Type**, select **Bearer**.
+1. For **Redirection URI**, enter `{yourOktaDomain}/oauth2/v1/sts/callback`.
+1. Select **Non-Expiring Refresh Tokens**.
 1. Under **Scope (Functional Areas)**, add **System** and **Agent System of Record**. The import doesn't need write permissions.
 1. Copy the **Client ID** and **Client Secret** and store them in a secrets manager. Note your tenant's token endpoint, which has the format `https://{host}/ccx/oauth2/{tenant}/token`, for example, `https://wd2-impl-services1.workday.com/ccx/oauth2/okta_dpt1/token`.
+
+   > **Important:** Workday shows the client secret only once. If you navigate away before copying it, you must generate a new one.
 
 Add the Workday app integration in Okta:
 
@@ -150,7 +156,21 @@ Add the Workday app integration in Okta:
 1. On the **General Settings** page, enter an **Application label**, for example, `Workday AI Agents`, and then click **Done**.
 1. On the **General** tab, set the **Site URL** to your Workday sign-in URL, for example, `https://impl.workday.com/okta_dpt1/login.flex`. Okta uses this value to detect that the tenant URL changed. Click **Save**.
 
-<span style="color: #c0392b;">**TODO:** Add the **AI agent import** tab steps for Workday in the Admin Console, including where to enter the client ID, client secret, and token endpoint, and how **Test API Credentials** behaves. The engineering page documents the import through the import-provider API (a client auth settings record of purpose `AGENT_IMPORT`, plus the token endpoint) and not through Admin Console labels. The help center imports overview doesn't mention Workday, and engineering hasn't run a real Okta import for this guide. Also confirm which feature flags customers need. The engineering page lists `SECURE_AI_AGENTS_IMPORTS_V1`, `OKTA_FOR_AI_AGENTS`, and `OKTA_FOR_AI_AGENTS_ENHANCEMENTS`.</span>
+   > **Note:** Workday's authorization endpoint and token endpoint run on different hosts. <span style="color: #c0392b;">**TODO:** Confirm the purpose of the **Site URL**. An earlier draft said that Okta uses it to reach the authorization host during setup, but this section says that Okta uses it to detect that the tenant URL changed.</span>
+
+Configure the import in Okta:
+
+1. Go to **Directory** > **AI Agent Providers**, and then select your Workday app integration.
+1. Go to the **AI Agent Import** tab, and select **Enable AI agent imports**.
+1. Enter the Client ID, Client Secret, and Token Endpoint that you collected from Workday. Click **Test API Credentials** to validate them, and then click **Save configuration**.
+
+   > **Note:** If this is the first time you're connecting this Workday tenant, Okta might return an interaction URI. Open that URI, sign in to Workday in the same browser, and complete the consent screen before validation can succeed.
+
+   <span style="color: #c0392b;">**TODO:** Confirm whether Okta surfaces an interaction URI for Workday the same way it does for Google Vertex, or whether Workday's OAuth consent happens entirely within the **Test API Credentials** step. Also confirm whether the admin must sign in to Workday in the same browser first, because Workday's authorize endpoint doesn't redirect unauthenticated users to a login page.</span>
+
+1. Choose your import schedule, matching criteria, and preview settings, and then save the configuration again. Okta runs the import immediately, and on the schedule that you chose afterward.
+
+<span style="color: #c0392b;">**TODO:** Confirm the **AI Agent Import** tab labels and the **Test API Credentials** behavior for Workday. These steps come from an earlier draft. The engineering page documents the import through the import-provider API (a client auth settings record of purpose `AGENT_IMPORT`, plus the token endpoint) and not through Admin Console labels. The help center imports overview doesn't mention Workday, and engineering hasn't run a real Okta import for this guide. Also confirm which feature flags customers need. The engineering page lists `SECURE_AI_AGENTS_IMPORTS_V1`, `OKTA_FOR_AI_AGENTS`, and `OKTA_FOR_AI_AGENTS_ENHANCEMENTS`.</span>
 
 Okta derives the Workday Query Language (WQL) endpoint from the token endpoint, and it reads AI agents from the `allAgentDefinitions` object in pages of 200. For each AI agent, Okta uses `agent.id` as the external ID and `agent.descriptor` as the name. It skips records that have a blank ID or descriptor. An AI agent that no longer appears in the query result, for example, because its `registered` value changed to `false`, is treated as deleted.
 
@@ -603,6 +623,8 @@ The following errors are specific to the Workday integration:
 | A redirect URI mismatch at the authorize or token step | The redirect URI doesn't match the value in Agent Management Hub | Use the same URI in Agent Management Hub, in `WORKDAY_REDIRECT_URI`, and in your callback route |
 | The token response parses incorrectly | Workday returns `expires_in` as a string, such as `"14400"`, and sometimes as an integer | Accept both, as `int(body["expires_in"])` does in this guide |
 | Workday answers for a different person than the Okta user | The Workday sign-in doesn't go through Okta | Configure Workday Single Sign-On with Okta so that the delegate sign-in lands on Okta |
+| Import credentials fail validation | The Workday API client's scope doesn't include both **System** and **Agent System of Record** | In Workday, edit the API client's functional area scope to include both |
+| Okta can't reach the Workday authorization host during setup | The app integration's **Site URL** field is missing or incorrect | Set **Site URL** to your Workday sign-in URL on the app integration's **General** tab |
 | Okta step 2 returns `access_denied` with "Policy evaluation failed" | The custom authorization server's access policy rule doesn't cover this AI agent or scope | Add or restore a rule for this AI agent with the JWT bearer grant and the scope. Keep one rule for each AI agent |
 
 <span style="color: #c0392b;">**TODO:** Add the import error messages that the Admin Console shows for Workday, for example, for an invalid token endpoint or an API client without the **Agent System of Record** scope. Engineering's notes describe the import flow from provider code and not from the Admin Console.</span>
