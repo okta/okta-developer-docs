@@ -54,6 +54,7 @@ This is an Early Access release. See [Enable self-service features](https://help
 | ------ | ------------------------ |
 | [Automate access request management with Tasks APIs is GA in Production](#automate-access-request-management-with-tasks-apis-is-ga-in-production) | May 20, 2026 |
 | [Cancel request APIs are GA in Production](#cancel-request-apis-are-ga-in-production) | September 10, 2026 |
+| [Unified requester experience is GA in Production](#unified-requester-experience-is-ga-in-production) | July 16, 2025 |
 
 #### Automate access request management with Tasks APIs is GA in Production
 
@@ -77,6 +78,21 @@ These new cancel request endpoints support canceling both requests built with Re
 * **Management APIs** > **Access Request - V1** > **Requests** > [Update a request](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v1-reference/requests/updaterequest)
 * **End user APIs** > **My requests** > [Update my request](https://developer.okta.com/docs/api/iga/openapi/governance-production-enduser-reference/my-requests/updatemyrequestv2)
 <!-- OKTA-1328920 OKTA-1263857 IN_FLIGHT_REQUEST_API -->
+
+#### Unified requester experience is GA in Production
+
+Use this feature to create a consistent and unified experience for initiating requests in End-User Dashboard, Slack, and Microsoft Teams regardless of whether the request is managed by conditions or request types. This gives you the flexibility to use either or both methods together to manage resource access without altering the requester experience.
+
+* Request types now appear as tiles in the End-User Dashboard's resource catalog alongside other resources. Your settings for a request type's audience continue to govern which users can view the request type on their dashboard and request access.
+* In Slack and Microsoft Teams, users can now request access to resources that are governed by access request conditions, and the user experience for requesting resources that are managed by request types has also been changed. Additionally, in the Okta Access Requests app, the **Access requests** page has been renamed to **Resource catalog**, and clicking it redirects requesters to the resource catalog on the End-User Dashboard. The **Request types** section in the web app is only visible to admins and team members who own the request type. See [Create requests](https://help.okta.com/okta_help.htm?type=oie&id=ext-ar-create-manage-reqs).
+
+The following Access Request API updates have been made to support the unified requester experience:
+
+* New `REQUEST_TYPE` option for [accessScopeType](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/requests/listallrequestsv2#requests/listallrequestsv2/t=response&c=200&path=data/requested/accessscopetype) in the Requests API
+* New [validRequestOnBehalfOfSettings](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/request-settings/getrequestsettingsv2#request-settings/getrequestsettingsv2/t=response&c=200&path=validrequestonbehalfofsettings) property for the Request Settings API
+* [Related entry link updates for catalog entry responses](/docs/release-notes/2025-okta-identity-governance/#related-entity-link-updates-for-catalog-entry-responses)
+* [List all access request catalog entries for a user](https://developer.okta.com/docs/api/iga/openapi/governance-production-requests-admin-v2-reference/catalogs/listalldefaultuserentriesv2)
+<!-- OKTA-968620 ACCESS_REQUESTS_UNIFIED_CATALOG -->
 
 ## November
 
@@ -168,7 +184,7 @@ Use this feature to create a consistent and unified experience for initiating re
 
 * Request types now appear as tiles in the End-User Dashboard's resource catalog alongside other resources. Your settings for a request type's audience continue to govern which users can view the request type on their dashboard and request access.
 * In Slack and Microsoft Teams, users can now request access to resources that are governed by access request conditions, and the user experience for requesting resources that are managed by request types has also been changed.
-  Additionally, in the Okta Access Requests app, the *Access requests* page has been renamed to *Resource catalog*, and clicking it redirects requesters to the resource catalog on the End-User Dashboard. The *Request types* section in the web app is only visible to admins and team members who own the request type. See [Create requests](https://help.okta.com/okta_help.htm?type=oie&id=ext-ar-create-manage-reqs).
+Additionally, in the Okta Access Requests app, the **Access requests** page has been renamed to **Resource catalog**, and clicking it redirects requesters to the resource catalog on the End-User Dashboard. The **Request types** section in the web app is only visible to admins and team members who own the request type. See [Create requests](https://help.okta.com/okta_help.htm?type=oie&id=ext-ar-create-manage-reqs).
 
 The following Access Request API updates have been made to support the unified requester experience:
 
