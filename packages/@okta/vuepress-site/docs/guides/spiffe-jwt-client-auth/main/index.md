@@ -21,7 +21,9 @@ Configure an OAuth 2.0 client so that a workload, such as a back-end service, a 
 
 - A SPIFFE implementation, such as SPIRE, that issues JWT-SVIDs or X.509-SVIDs to your workloads. See [SPIRE](https://spiffe.io/docs/latest/spire-about/).
 - The SPIFFE ID of each workload that authenticates to Okta. See [SPIFFE ID specification](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md).
-- The trust domain of those SPIFFE IDs and the HTTPS URL of its bundle endpoint. Okta must be able to reach the endpoint. For `spiffe_jwt`, the bundle must include JWT-SVID signing keys. For `spiffe_x509`, it must include the X.509 authorities that issue your X.509-SVIDs. See [SPIFFE Trust Domain and Bundle](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md).
+- The trust domain of those SPIFFE IDs and the HTTPS URL of its bundle endpoint. Okta must be able to reach the endpoint. See [SPIFFE Trust Domain and Bundle](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md).
+  - For `spiffe_jwt`, the bundle must include JWT-SVID signing keys.
+  - For `spiffe_x509`, it must include the X.509 authorities that issue your X.509-SVIDs.
 - An org with SPIFFE JWT-SVID client authentication enabled. To use `spiffe_x509`, the org also needs SPIFFE X.509-SVID client authentication enabled.
 - For `spiffe_x509`, an HTTP client that can present the X.509-SVID and its private key as the client certificate in the TLS handshake.
 - A super or API access management admin role to manage trust domains. An org admin or read-only admin role can view trust domains but can't manage them.
@@ -67,14 +69,20 @@ You bring three values from your SPIFFE implementation to Okta.
 
 ### How Okta authenticates a client with an SVID
 
-The steps depend on the type of SVID. For a JWT-SVID, Okta takes the following steps.
+How Okta authenticates a client depends on the type of SVID.
+
+#### JWT-SVID client authentication
+
+When you use a JWT-SVID for client authentication, the process works in the following way.
 
 1. The workload requests a JWT-SVID from your SPIFFE implementation, with the issuer of your authorization server as the audience. It sends the JWT-SVID and its client ID to the token endpoint of your authorization server.
 1. Okta confirms that the JWT-SVID hasn't expired, that the `aud` claim is the issuer of the authorization server, and that the `sub` claim is the SPIFFE ID that you registered for the client.
 1. Okta retrieves the signing keys from the bundle endpoint that you registered for the trust domain, and verifies the signature.
 1. Okta authenticates the client and issues a token according to your access policy.
 
-For an X.509-SVID, Okta takes the following steps.
+#### X.509-SVID client authentication
+
+When you use an X.509-SVID for client authentication, the process works in the following way.
 
 1. The workload requests an X.509-SVID and its private key from your SPIFFE implementation. It sends a token request to the mTLS token endpoint of your authorization server, presents the X.509-SVID as its client certificate, and includes its client ID in the request.
 1. Okta confirms that the certificate is currently valid and has one URI SAN that holds the SPIFFE ID that you registered for the client.
@@ -142,7 +150,14 @@ Configure the client so that Okta can match an SVID to it. For a JWT-SVID, Okta 
 In this scenario, you create or update the app integration for the workload.
 
 1. Send a `POST` request to the [Create an application](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/application/other/createapplication) endpoint to create the app integration for the workload. To update an existing app integration instead, send a `PUT` request to the [Replace an application](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/#tag/Application/operation/replaceApplication) endpoint with the full app object.
-1. In the request body, set `credentials.oauthClient.token_endpoint_auth_method` to `spiffe_jwt` or `spiffe_x509` and `settings.oauthClient.spiffe_id` to the SPIFFE ID of the workload. You must set both, and the trust domain of the SPIFFE ID must already be registered.
+1. Set the properties in the request body.
+   1. Set `credentials.oauthClient.token_endpoint_auth_method` to `spiffe_jwt` or `spiffe_x509`.
+   [[style="list-style-type:lower-alpha"]]
+   1. Set `settings.oauthClient.spiffe_id` to the SPIFFE ID of the workload. You must set both this property and `token_endpoint_auth_method`, and the trust domain of the SPIFFE ID must already be registered.
+   1. For a web app, set `settings.oauthClient.redirect_uris`.
+   1. For a service app, set `application_type` to `service`, `grant_types` to `["client_credentials"]`, and `response_types` to `["token"]` in `settings.oauthClient`, and omit `redirect_uris`.
+
+   The following request creates a web app that uses `spiffe_jwt`.
 
    ```bash
    curl -i -X POST \
@@ -171,43 +186,42 @@ In this scenario, you create or update the app integration for the workload.
      }'
    ```
 
+   The following request creates a service app that uses `spiffe_x509`.
+
+   ```bash
+   curl -i -X POST \
+     'https://{yourOktaDomain}/api/v1/apps' \
+     -H 'Authorization: Bearer {yourOktaAccessToken}' \
+     -H 'Accept: application/json' \
+     -H 'Content-Type: application/json' \
+     -d '{
+       "name": "oidc_client",
+       "label": "Payments service",
+       "signOnMode": "OPENID_CONNECT",
+       "credentials": {
+         "oauthClient": {
+           "token_endpoint_auth_method": "spiffe_x509"
+         }
+       },
+       "settings": {
+         "oauthClient": {
+           "application_type": "service",
+           "grant_types": ["client_credentials"],
+           "response_types": ["token"],
+           "spiffe_id": "spiffe://example.org/payments-service"
+         }
+       }
+     }'
+   ```
+
 1. Save the `client_id` from the response. The workload sends it with every token request.
-
-To create a service app, set `application_type` to `service` and `grant_types` to `client_credentials` in the request body, and omit the redirect URIs.
-
-To authenticate with an X.509-SVID, set `token_endpoint_auth_method` to `spiffe_x509`. The following request creates a service app that uses `spiffe_x509`.
-
-```bash
-curl -i -X POST \
-  'https://{yourOktaDomain}/api/v1/apps' \
-  -H 'Authorization: Bearer {yourOktaAccessToken}' \
-  -H 'Accept: application/json' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "name": "oidc_client",
-    "label": "Payments service",
-    "signOnMode": "OPENID_CONNECT",
-    "credentials": {
-      "oauthClient": {
-        "token_endpoint_auth_method": "spiffe_x509"
-      }
-    },
-    "settings": {
-      "oauthClient": {
-        "application_type": "service",
-        "grant_types": ["client_credentials"],
-        "response_types": ["token"],
-        "spiffe_id": "spiffe://example.org/payments-service"
-      }
-    }
-  }'
-```
 
 You can also set the authentication method and SPIFFE ID in the Admin Console. See [Add a SPIFFE credential for client authentication](https://help.okta.com/okta_help.htm?type=oie&id=oauth-client-cred).
 
 Note the following rules about how updating an app integration works:
 
 - The `spiffe_id` must be a valid SPIFFE ID, can't contain a wildcard, and can't belong to another app integration in your org.
+- For `spiffe_x509`, the `spiffe_id` must include a path, such as `spiffe://example.org/payments-service`. Okta rejects a SPIFFE ID that has only a trust domain, such as `spiffe://example.org`. The path is optional for `spiffe_jwt`.
 - Single-page apps and the implicit and password grant types aren't supported with `spiffe_jwt` or `spiffe_x509`.
 - You can't turn on DPoP-bound access tokens (`dpop_bound_access_tokens`) for an app integration that uses `spiffe_x509`.
 - Okta removes the `spiffe_id` if you change the authentication method or delete the app integration.
@@ -402,7 +416,7 @@ If authentication with a JWT-SVID fails, Okta returns an `invalid_client` error.
 Use this flow when the workload acts on its own behalf and not for a user. Okta authenticates the client from the certificate that the workload presents in the TLS handshake, so the request has no `client_assertion`.
 
 1. Configure a service app with `spiffe_x509` as described in [Configure an app integration](#configure-an-app-integration). To request Okta scopes, grant the app consent to them and assign it an admin role. See [Implement OAuth for Okta with a service app](/docs/guides/implement-oauth-for-okta-serviceapp/).
-1. Get the mTLS token endpoint. Retrieve the metadata of the authorization server and read `mtls_endpoint_aliases.token_endpoint`. The following request gets the endpoint for the org authorization server.
+1. Get the mTLS token endpoint. Retrieve the metadata of the authorization server and read `mtls_endpoint_aliases.token_endpoint`. The following command gets the endpoint for the org authorization server. It uses `jq` to print only that property and omit the quotes. Save the endpoint to use in the next step.
 
    ```bash
    curl -s 'https://{yourOktaDomain}/.well-known/oauth-authorization-server' | jq -r '.mtls_endpoint_aliases.token_endpoint'
@@ -490,5 +504,5 @@ Note the following rules about deleting trust domains:
 - [Register AI agents with a Client ID Metadata Document (CIMD)](/docs/guides/ai-agent-cimd-registration/)
 - [SPIFFE overview](https://spiffe.io/docs/latest/spiffe-about/overview/)
 - [JWT-SVID specification](https://github.com/spiffe/spiffe/blob/main/standards/JWT-SVID.md)
-- [X509-SVID specification](https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md)
+- [X.509-SVID specification](https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md)
 - [OAuth SPIFFE Client Authentication](https://datatracker.ietf.org/doc/draft-ietf-oauth-spiffe-client-auth/) (IETF Internet-Draft)
