@@ -32,7 +32,7 @@ For example, your app might request verification before it approves a large paym
 
 ## Overview
 
-On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. When the user finishes, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
+On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. After the user completes verification with the vendor, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
 <!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
 
@@ -42,10 +42,10 @@ App -> Okta (/authorize) -> IDV vendor -> Okta -> App (code at redirect_uri) -> 
 
 Keep these points in mind as you design your integration:
 
-- **It isn't sign-in.** A verification result doesn't prove that the user signed in.
-- **It doesn't grant access.** Your app or service applies its own policy to the result.
-- **It contains no personal data.** The result says only whether the user was verified, not what the vendor checked.
-- **Not verified isn't an error.** If the user finishes the vendor flow but isn't verified, your app still receives a result. The result doesn't include `verified_claims`.
+- It isn't sign-in. A verification result doesn't prove that the user signed in.
+- It doesn't grant access. Your app or service applies its own policy to the result.
+- It contains no personal data. The result says only whether the user was verified, not what the vendor checked.
+- Not verified isn't an error. If the user completes the vendor flow but isn't verified, your app still receives a result. The result doesn't include `verified_claims`.
 
 ### Supported configurations
 
