@@ -83,7 +83,7 @@ For an overview of IDV vendors, see [Enterprise identity verification vendor](/d
 Create an OIDC app integration for your app. You can't select the identity assurance grant type when you create the app, so you enable it in the next section.
 
 1. In the Admin Console, go to **Applications** > **Applications and Resources**.
-1. Click **Create App Integration**.
+1. Click **Create App Integration** > **Classic experience**.
 1. Select **OIDC - OpenID Connect** as the sign-in method.
 1. Select the app type: **Web Application**, **Single-Page Application**, or **Native Application**.
 1. Click **Next**.
