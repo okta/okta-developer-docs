@@ -63,8 +63,7 @@ You can also complete these tasks in the Admin Console. See [Access Gateway temp
 
 ### Enable the authentication service
 
-> **Note:** Before you enable offline mode, take a snapshot of your entire Access Gateway system.
-See [Backup and restore](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_backup_intro).
+> **Note:** Before you enable offline mode, take a snapshot of your entire Access Gateway system. See your virtualization platform's documentation for instructions on how to take a snapshot.
 
 The authentication service is a component of Access Gateway that handles user authentication when in offline mode. Enable the authentication service and provide the necessary configuration details so that Access Gateway can use it to authenticate users locally when in offline mode.
 
