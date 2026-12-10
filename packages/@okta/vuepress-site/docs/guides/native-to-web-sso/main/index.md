@@ -115,6 +115,10 @@ To enable the Token Exchange grant type in your app, follow these steps:
 
 > **Note**: To update the OIDC origin app using the Okta APIs, use the [Replace an app](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/#tag/Application/operation/replaceApplication!path=4/settings/oauthClient&t=request) method. In the `oauthClient` object of your PUT request, add the `urn:ietf:params:oauth:grant-type:token-exchange` value to the `grant_types` array.
 
+<ApiLifecycle access="ea" />
+
+> **Note**: Redeeming the `interclient_token` signs the user in to the target web app only. To also create an Okta browser session, so the user's other apps sign in without prompting, turn on the **Create full Okta browser session** toggle on the **Sign On** tab of the OIDC origin app, or set `settings.oauthClient.native_to_web_full_browser_session` to `true` using the Replace an app method. The setting is off by default, applies to OIDC apps that request interclient tokens, and doesn't bypass each app's assignments and sign-on policy.
+
 ## Configure the trust map
 
 Define a list of apps that are allowed to request the single-use interclient token on the target web app. This allowlist is a trust map between the origin app and the target web app. It ensures that the SSO flow only happens between apps that you explicitly trust. You can define up to 50 trusted apps per target web app.
