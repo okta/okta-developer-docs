@@ -6,19 +6,18 @@ meta:
 layout: Guides
 ---
 
-This guide explains how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
+This guide explains how to configure Temporary offline mode (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
 
 ---
 
 #### Learning outcome
 
-Learn how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs.
+Learn how to configure offline mode for Access Gateway using Access Gateway APIs.
 
 #### What you need
 
 * An Okta org that's subscribed to Access Gateway
-* Version `2026.03.0` or later of Access Gateway
-* The Offline mode feature enabled for your org. Contact [Okta Support](https://support.okta.com) to enable this feature.
+* Access Gateway version `2026.51.0` or later
 * An LDAP server or an Active Directory (AD) server that's synced with your Okta tenant using either the [Okta LDAP agent](https://help.okta.com/okta_help.htm?type=oie&id=ext_LDAP_Provisioning) or the [Okta AD agent](https://help.okta.com/okta_help.htm?type=oie&id=ext-ad-agent-install)
 * A MySQL, PostgreSQL, or MariaDB database and the configuration details for the database, such as the name, host, port, username, and password
 * An [Okta identity provider (IdP)](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_config_idp_okta)
@@ -30,7 +29,7 @@ Learn how to configure Temporary Offline Access (offline mode) for Access Gatewa
 
 Offline mode is a feature of Access Gateway that allows it to function with modified capabilities when the connection to the IdP is lost. It enables your users to authenticate locally through Access Gateway and continue accessing protected on-premises apps.
 
-Configuring offline mode for Access Gateway is only possible by using Access Gateway APIs. This guide explains how to set up Access Gateway for API access and how to use Access Gateway APIs to configure offline mode.
+This guide explains how to set up Access Gateway for API access and how to use Access Gateway APIs to configure offline mode.
 
 ## Set up Access Gateway APIs for offline mode configuration
 
