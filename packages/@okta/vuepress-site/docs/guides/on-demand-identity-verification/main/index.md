@@ -97,9 +97,6 @@ Create an OIDC app integration for your app. You can't select the identity assur
 Enable the identity assurance grant type on the app integration that you just created. The grant type requires some other settings, and Okta doesn't save the change until they're in place.
 
 1. In the Admin Console, go to **Applications and Resources** > **Applications**, and then select your OIDC app integration.
-1. On the **General** tab, in the **General Settings** panel, click **Edit**.
-1. In the **Grant type** section, select **Identity assurance**.
-1. Click **Save**.
 1. Configure client authentication and PKCE for your app type:
    - **Web apps and native apps:**
      1. In the **Client Credentials** panel, click **Edit**.
@@ -108,6 +105,9 @@ Enable the identity assurance grant type on the app integration that you just cr
      1. If you chose **Public key / Private key**, add the app's public key in the **Public Keys** section. Okta uses it to verify the signatures on your request object and client assertion.
      1. Click **Save**.
    - **SPAs:** You can't edit the **Client Credentials** panel for a SPA. Client authentication is already set to **None** and PKCE is already turned on, so there's nothing more to configure.
+1. On the **General** tab, in the **General Settings** panel, click **Edit**.
+1. In the **Grant type** section, select **Identity assurance**.
+1. Click **Save**.
 
 > **Note:** The authorization code grant type is required unless **Identity assurance** is selected. An app that you use only for on-demand identity verification doesn't need the authorization code grant type. Your app can still enable both if it also signs users in.
 
@@ -157,7 +157,7 @@ Generate a PKCE code verifier and code challenge. See [Create the Proof Key for 
 | `acr_values` | `urn:okta:identity-assurance:idv` |
 | `idv_integration_id` | The IDV integration ID |
 | `login_hint` | The Okta user ID or username of the user to verify |
-| `redirect_uri` | One of the app's sign-in redirect URIs |
+| `redirect_uri` | One of the app's sign-in redirect URIs. The value must match the registered URI exactly. |
 | `state` | A random value that you check when you receive the code |
 | `nonce` | A random value that you check when you validate the result |
 | `code_challenge` | The PKCE code challenge |
@@ -172,24 +172,18 @@ For the full request and response details, see the [`/authorize`](https://develo
 
 Send the parameters in the query string. For example, this request asks Okta to verify a user and return the code to the app's callback:
 
-```bash
-curl -i -G "https://{yourOktaDomain}/oauth2/v1/authorize" \
-  --data-urlencode "client_id={clientId}" \
-  --data-urlencode "response_type=code" \
-  --data-urlencode "scope=openid" \
-  --data-urlencode "acr_values=urn:okta:identity-assurance:idv" \
-  --data-urlencode "idv_integration_id={idvIntegrationId}" \
-  --data-urlencode "login_hint={userIdOrUsername}" \
-  --data-urlencode "redirect_uri={redirectUri}" \
-  --data-urlencode "state={state}" \
-  --data-urlencode "nonce={nonce}" \
-  --data-urlencode "code_challenge={codeChallenge}" \
-  --data-urlencode "code_challenge_method=S256"
+```http
+GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&response_type=code&scope=openid
+  &acr_values=urn:okta:identity-assurance:idv&idv_integration_id={idvIntegrationId}
+  &login_hint={userIdOrUsername}&redirect_uri={redirectUri}&state={state}&nonce={nonce}
+  &code_challenge={codeChallenge}&code_challenge_method=S256
 ```
+
+Replace each placeholder value (in braces) with your own. Redirect the user's browser to this URL. The user must finish the verification in the same browser that started it, so don't send this request from your backend. To test the request, paste the URL into the address bar of a browser as one line.
 
 #### If the app uses Public key / Private key
 
-Use a JWT-secured authorization request (JAR, [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)). Put the parameters in a JSON Web Token (JWT) called a request object, and sign it with the app's private key. Okta checks the signature against the public key that you registered on the app. Nobody can start a verification for your app or change its parameters without your private key.
+Use a JWT-secured authorization request (JAR, [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)). Put the parameters in a JSON Web Token (JWT) request object, and sign it with the app's private key. Okta checks the signature against the public key that you registered on the app. Nobody can start a verification for your app or change its parameters without your private key.
 
 The request object takes these claims in addition to the parameters in the previous table:
 
@@ -226,11 +220,11 @@ Sign the request object with a key from the app's JSON Web Key Set (JWKS), and p
 
 Send only `client_id` and the signed request object in the query string. Okta rejects the request if you send any other parameter in the query string. For example:
 
-```bash
-curl -i -G "https://{yourOktaDomain}/oauth2/v1/authorize" \
-  --data-urlencode "client_id={clientId}" \
-  --data-urlencode "request={signedRequestObject}"
+```http
+GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&request={signedRequestObject}
 ```
+
+Redirect the user's browser to this URL. Don't send it from your backend.
 
 ### The user verifies with the vendor
 
@@ -294,7 +288,7 @@ Sign it with a key from the app's JWKS, and put that key's ID in the `kid` heade
 }
 ```
 
-See [Build a JWT for client authentication](/docs/guides/build-self-signed-jwt/main/) for how to sign it. Then send it in the `/token` request. For example:
+Sign the payload by following [Build a JWT for client authentication](/docs/guides/build-self-signed-jwt/main/). Then send the signed client assertion as `client_assertion` in the `/token` request. For example:
 
 ```bash
 curl -i -X POST "https://{yourOktaDomain}/oauth2/v1/token" \
