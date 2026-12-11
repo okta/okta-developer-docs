@@ -6,11 +6,7 @@ meta:
 layout: Guides
 ---
 
-<ApiLifecycle access="ea" />
-
 This guide explains how to create an app for use with Access Gateway offline mode. It covers both OpenID Connect (OIDC) and SAML 2.0 apps. To choose which set of instructions appears, use the **Instructions for** selector at the top of the page.
-
-> **Note:** The Access Gateway APIs used in this guide are available in a Limited Early Access program and may be updated or changed based on feedback.
 
 ---
 
@@ -52,6 +48,7 @@ Offline mode apps require you to configure the authentication service and direct
 
 ## See also
 
+* [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-overview)
 * [Configure offline mode for Access Gateway](/docs/guides/oag-offline-mode/main/)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)

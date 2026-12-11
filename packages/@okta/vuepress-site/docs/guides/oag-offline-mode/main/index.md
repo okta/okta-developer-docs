@@ -6,25 +6,20 @@ meta:
 layout: Guides
 ---
 
-<ApiLifecycle access="ea" />
-
-This guide explains how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
-
-> **Note:** The Access Gateway APIs that are used for offline mode configuration are available in a Limited Early Access program and may be updated or changed based on feedback. Be aware that the APIs may change.
+This guide explains how to configure Temporary offline mode (offline mode) for Access Gateway using Access Gateway APIs. Offline mode allows users to authenticate locally through Access Gateway and continue accessing protected on-premises apps, even when Access Gateway is unable to reach Okta.
 
 ---
 
 #### Learning outcome
 
-Learn how to configure Temporary Offline Access (offline mode) for Access Gateway using Access Gateway APIs.
+Learn how to configure offline mode for Access Gateway using Access Gateway APIs.
 
 #### What you need
 
 * An Okta org that's subscribed to Access Gateway
-* Version `2026.03.0` or later of Access Gateway
-* The Offline mode feature enabled for your org. Contact [Okta Support](https://support.okta.com) to enable this feature.
+* Access Gateway version `2026.51.0` or later
 * An LDAP server or an Active Directory (AD) server that's synced with your Okta tenant using either the [Okta LDAP agent](https://help.okta.com/okta_help.htm?type=oie&id=ext_LDAP_Provisioning) or the [Okta AD agent](https://help.okta.com/okta_help.htm?type=oie&id=ext-ad-agent-install)
-* A MySQL database and the configuration details for the database, such as the name, host, port, username, and password
+* A MySQL, PostgreSQL, or MariaDB database and the configuration details for the database, such as the name, host, port, username, and password
 * An [Okta identity provider (IdP)](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_config_idp_okta)
 * An app, such as a [generic app](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_app_gen_header)
 
@@ -34,7 +29,7 @@ Learn how to configure Temporary Offline Access (offline mode) for Access Gatewa
 
 Offline mode is a feature of Access Gateway that allows it to function with modified capabilities when the connection to the IdP is lost. It enables your users to authenticate locally through Access Gateway and continue accessing protected on-premises apps.
 
-Configuring offline mode for Access Gateway is only possible by using Access Gateway APIs. This guide explains how to set up Access Gateway for API access and how to use Access Gateway APIs to configure offline mode.
+This guide explains how to set up Access Gateway for API access and how to use Access Gateway APIs to configure offline mode.
 
 ## Set up Access Gateway APIs for offline mode configuration
 
@@ -63,14 +58,26 @@ To create an access token, use the [Access Tokens API](https://developer.okta.co
 
 The following sections explain which endpoints to use to configure offline mode for Access Gateway.
 
+You can also complete these tasks in the Admin Console. See [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-overview).
+
 ### Enable the authentication service
+
+> **Note:** Before you enable offline mode, take a snapshot of your entire Access Gateway system. See your virtualization platform's documentation for instructions on how to take a snapshot.
 
 The authentication service is a component of Access Gateway that handles user authentication when in offline mode. Enable the authentication service and provide the necessary configuration details so that Access Gateway can use it to authenticate users locally when in offline mode.
 
 This step is needed only if your authentication service isn't already configured.
 
+The authentication service runs on a single Access Gateway worker node. Include only one hostname in `serverNodes`. That node handles offline authentication for all users.
+
+> **Note:** If you use a PostgreSQL database, grant the database user permissions on the `public` schema before you enable the authentication service. The authentication service creates tables in the `public` schema when it first starts.
+>
+> ```sql
+> GRANT ALL ON SCHEMA public TO <db_user>;
+> ```
+
 1. Retrieve your `certificateId` by using the List all certificates [endpoint](https://developer.okta.com/docs/api/openapi/oag/oag/tags/certificates/other/listcertificates).
-1. In the request body, include the details of your [MySQL database](#what-you-need).
+1. In the request body, include the details of your [database](#what-you-need). Set `database.type` to `mysql`, `postgres`, or `mariadb`.
 1. Then, use the Enable the authentication service setting [endpoint](https://developer.okta.com/docs/api/openapi/oag/oag/tags/settings-authentication-service/other/enableauthenticationservicesetting).
 
 #### Request example
@@ -97,7 +104,7 @@ curl -i -X POST \
   }'
 ```
 
-These settings indicate that the authentication service is running on an Access Gateway server node at `worker-node1.test-oag.com`, using a MySQL database hosted at `db.domain.tld` with the specified credentials. The public domain for the authentication service is `offline-idp-service.domain.tld`, and it uses the certificate with the provided ID for secure communication.
+These settings indicate that the authentication service is running on the Access Gateway worker node at `worker-node1.test-oag.com`, using a MySQL database hosted at `db.domain.tld` with the specified credentials. The public domain for the authentication service is `offline-idp-service.domain.tld`, and it uses the certificate with the provided ID for secure communication.
 
 Users are directed to the `publicDomain` to authenticate when Access Gateway is in offline mode.
 
@@ -364,5 +371,11 @@ Users are able to sign in to the offline mode app and access resources when Acce
 
 ## See also
 
+* [Configure the offline authentication service](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-auth-service-config)
+* [Configure an offline mode user store](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-directory-config)
+* [Configure IdP failover behavior and health checks](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-idp-failover)
+* [Configure offline access for apps](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-app-access)
+* [Customize the offline sign-in page](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-branding-configure)
+* [Override the offline failover manually](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-break-glass-override)
 * [Access Gateway API documentation](https://developer.okta.com/docs/api/openapi/oag/guides/overview)
 * [Okta Access Gateway documentation](https://help.okta.com/okta_help.htm?type=oag&id=ext_oag_main)
