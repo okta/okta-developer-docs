@@ -4,8 +4,17 @@
   <title>Okta Privileged Access API Release Notes</title>
   <link>https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/</link>
   <description>Recent release notes for Okta Privileged Access API</description>
-  <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+  <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
   
+    <item>
+      <title>Version 2026.50.1</title>
+      <link>https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/?utm_source=rss&amp;utm_medium=feed#version-2026-50-1</link>
+      <guid>https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/#version-2026-50-1</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[<a href="https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/?utm_source=rss&utm_medium=feed#sync-now-for-saas-app-accounts-is-ga-in-preview">Sync Now for SaaS app accounts is GA in Preview</a><br><a href="https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/?utm_source=rss&utm_medium=feed#searchable-secrets-by-template-field-values">Searchable secrets by template field values</a>]]></description>
+    </item>
+  
+
     <item>
       <title>Version 2026.47.1</title>
       <link>https://developer.okta.com/docs/release-notes/2026-okta-privileged-access/?utm_source=rss&amp;utm_medium=feed#version-2026-47-1</link>
