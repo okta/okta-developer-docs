@@ -19,7 +19,7 @@ Okta Privileged Access (OPA) is available for both Okta Classic Engine and Okta 
 | Change | Expected in Preview Orgs | Expected in Production |
 | ------ | ------------------------ | ----------------------- |
 | [Sync Now for SaaS app accounts is GA in Preview](#sync-now-for-saas-app-accounts-is-ga-in-preview) | December 10, 2026 | |
-| [Searchable secrets by template field values](#searchable-secrets-by-template-field-values) | December 4, 2026 |December 4, 2026 |
+| [Searchable secrets by template field values](#searchable-secrets-by-template-field-values) | November 20, 2026 |December 4, 2026 |
 
 #### Sync Now for SaaS app accounts is GA in Preview
 
@@ -27,7 +27,7 @@ You can now apply a password that you set for a managed SaaS app account to the 
 
 #### Searchable secrets by template field values
 
-The Secrets API now supports searching secrets by searchable secrets template field values, in addition to name and description, using the search query parameter. Okta never searches confidential values, such as passwords, and returns a field-value match only if you can reveal the secret. The new read-only searchable_field_values property returns those field values, keyed by field key name. See the [Secrets API](https://developer.okta.com/docs/api/openapi/opa/opa/secrets).<!-- OKTA-1307635, GA prod Dec 4, 2026 -->
+The Secrets API now supports searching secrets by searchable secrets template field values, in addition to name and description, using the search query parameter. Okta never searches confidential values, such as passwords, and returns a field-value match only if you can reveal the secret. The new read-only searchable_field_values property returns those field values, keyed by field key name. See the [Secrets API](https://developer.okta.com/docs/api/openapi/opa/opa/secrets).<!-- OKTA-1307635, GA preview: Nov 20,2026 GA prod Dec 4, 2026 -->
 
 ## November
 
