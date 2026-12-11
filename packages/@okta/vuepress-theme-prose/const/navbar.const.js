@@ -644,6 +644,10 @@ export const guides = [
                 guideName: "ai-agent-secure-google-vertex",
               },
               {
+                title: "Secure a Microsoft Copilot Studio AI agent",
+                guideName: "ai-agent-secure-microsoft-copilot-studio",
+              },
+              {
                 title: "Secure a Salesforce Agentforce AI agent",
                 guideName: "ai-agent-secure-salesforce-agentforce",
               },
