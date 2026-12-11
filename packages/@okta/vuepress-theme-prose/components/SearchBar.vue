@@ -8,7 +8,10 @@
       <div class="search--form">
         <div class="CoveoOmnibox" />
       </div>
-      <div class="CoveoAnalytics" />
+      <div
+        class="CoveoAnalytics"
+        data-auto-push-to-gtm-data-layer="true"
+      />
     </div>
   </div>
 </template>

@@ -5,7 +5,10 @@
       class="CoveoSearchInterface"
       data-search-page
     >
-      <div class="CoveoAnalytics" />
+      <div
+        class="CoveoAnalytics"
+        data-auto-push-to-gtm-data-layer="true"
+      />
       <div class="CoveoFolding" />
       <div class="coveo-main-section">
         <div class="coveo-facet-column">
