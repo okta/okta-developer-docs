@@ -11,6 +11,7 @@ guides:
  - ai-agent-secure-databricks
  - ai-agent-secure-google-vertex
  - ai-agent-secure-salesforce-agentforce
+ - ai-agent-secure-snowflake-cortex
  - ai-agent-secure-servicenow-ai-agent-studio
  - ai-agent-secure-third-party
  - ai-agent-secure-tines
