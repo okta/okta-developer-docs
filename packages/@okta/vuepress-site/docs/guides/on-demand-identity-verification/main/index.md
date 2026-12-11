@@ -87,8 +87,8 @@ Create an OIDC app integration for your app. You can't select the identity assur
 1. Select **OIDC - OpenID Connect** as the sign-in method.
 1. Select the app type: **Web Application**, **Single-Page Application**, or **Native Application**.
 1. Click **Next**.
-1. Enter an **App integration name**.
-1. Add at least one **Sign-in redirect URI**. Your app receives the authorization code at this URI.
+1. Enter an **App integration name** and select **Use Okta-generated client ID**.
+1. Add at least one entry for **Sign-in redirect URIs**. Your app receives the authorization code at this URI.
 1. In the **Assignments** section, assign the users or groups that your app verifies. Only users who are active and assigned to the app can be verified.
 1. Click **Save**.
 
@@ -96,7 +96,7 @@ Create an OIDC app integration for your app. You can't select the identity assur
 
 Enable the identity assurance grant type on the app integration that you just created. The grant type requires some other settings, and Okta doesn't save the change until they're in place.
 
-1. In the Admin Console, go to **Applications** > **Applications and Resources**, and then select your OIDC app integration.
+1. In the Admin Console, go to **Applications and Resources** > **Applications**, and then select your OIDC app integration.
 1. On the **General** tab, in the **General Settings** panel, click **Edit**.
 1. In the **Grant type** section, select **Identity assurance**.
 1. Click **Save**.
@@ -147,7 +147,7 @@ Both kinds of app use PKCE. Everything else is identical.
 
 ### Send the user to Okta
 
-Generate a PKCE code verifier and code challenge, a `state` value, and a `nonce` value. Store them for the user's session. Then redirect the user's browser to `/oauth2/v1/authorize` with the following parameters.
+Generate a PKCE code verifier and code challenge. See [Create the Proof Key for Code Exchange](/docs/guides/implement-grant-type/authcodepkce/main/#create-the-proof-key-for-code-exchange). Also generate a `state` value and a `nonce` value as random strings that are hard to guess. Store all of these values for the user's session. Then redirect the user's browser to `/oauth2/v1/authorize` with the following parameters.
 
 | Parameter | Value |
 | --- | --- |
@@ -172,11 +172,19 @@ For the full request and response details, see the [`/authorize`](https://develo
 
 Send the parameters in the query string. For example, this request asks Okta to verify a user and return the code to the app's callback:
 
-```http
-GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&response_type=code&scope=openid
-  &acr_values=urn:okta:identity-assurance:idv&idv_integration_id={idvIntegrationId}
-  &login_hint={userIdOrUsername}&redirect_uri={redirectUri}&state={state}&nonce={nonce}
-  &code_challenge={codeChallenge}&code_challenge_method=S256
+```bash
+curl -i -G "https://{yourOktaDomain}/oauth2/v1/authorize" \
+  --data-urlencode "client_id={clientId}" \
+  --data-urlencode "response_type=code" \
+  --data-urlencode "scope=openid" \
+  --data-urlencode "acr_values=urn:okta:identity-assurance:idv" \
+  --data-urlencode "idv_integration_id={idvIntegrationId}" \
+  --data-urlencode "login_hint={userIdOrUsername}" \
+  --data-urlencode "redirect_uri={redirectUri}" \
+  --data-urlencode "state={state}" \
+  --data-urlencode "nonce={nonce}" \
+  --data-urlencode "code_challenge={codeChallenge}" \
+  --data-urlencode "code_challenge_method=S256"
 ```
 
 #### If the app uses Public key / Private key
@@ -218,8 +226,10 @@ Sign the request object with a key from the app's JSON Web Key Set (JWKS), and p
 
 Send only `client_id` and the signed request object in the query string. Okta rejects the request if you send any other parameter in the query string. For example:
 
-```http
-GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&request={signedRequestObject}
+```bash
+curl -i -G "https://{yourOktaDomain}/oauth2/v1/authorize" \
+  --data-urlencode "client_id={clientId}" \
+  --data-urlencode "request={signedRequestObject}"
 ```
 
 ### The user verifies with the vendor
@@ -248,12 +258,14 @@ Send the code to `/oauth2/v1/token` with the identity assurance grant type, the 
 
 Send `client_id` to identify the app. For example:
 
-```http
-POST https://{yourOktaDomain}/oauth2/v1/token
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=urn:okta:params:oauth:grant-type:identity-assurance
-&code={code}&redirect_uri={redirectUri}&code_verifier={codeVerifier}&client_id={clientId}
+```bash
+curl -i -X POST "https://{yourOktaDomain}/oauth2/v1/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "grant_type=urn:okta:params:oauth:grant-type:identity-assurance" \
+  --data-urlencode "code={code}" \
+  --data-urlencode "redirect_uri={redirectUri}" \
+  --data-urlencode "code_verifier={codeVerifier}" \
+  --data-urlencode "client_id={clientId}"
 ```
 
 #### If the app uses Public key / Private key
@@ -284,14 +296,15 @@ Sign it with a key from the app's JWKS, and put that key's ID in the `kid` heade
 
 See [Build a JWT for client authentication](/docs/guides/build-self-signed-jwt/main/) for how to sign it. Then send it in the `/token` request. For example:
 
-```http
-POST https://{yourOktaDomain}/oauth2/v1/token
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=urn:okta:params:oauth:grant-type:identity-assurance
-&code={code}&redirect_uri={redirectUri}&code_verifier={codeVerifier}
-&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion={signedClientAssertion}
+```bash
+curl -i -X POST "https://{yourOktaDomain}/oauth2/v1/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "grant_type=urn:okta:params:oauth:grant-type:identity-assurance" \
+  --data-urlencode "code={code}" \
+  --data-urlencode "redirect_uri={redirectUri}" \
+  --data-urlencode "code_verifier={codeVerifier}" \
+  --data-urlencode "client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer" \
+  --data-urlencode "client_assertion={signedClientAssertion}"
 ```
 
 If your app has DPoP-bound access tokens enabled, include a valid DPoP proof, as you do for every other grant type. Okta requires it even though this request doesn't issue an access token. See [Configure OAuth 2.0 Demonstrating Proof-of-Possession](/docs/guides/dpop/nonoktaresourceserver/main/).
