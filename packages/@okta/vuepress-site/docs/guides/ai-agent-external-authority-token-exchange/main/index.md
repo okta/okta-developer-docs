@@ -7,8 +7,6 @@ layout: Guides
 
 Configure your org to accept an access token from an external identity provider (IdP) that Okta doesn't control, such as Microsoft Entra, as the subject token in AI agent token exchange.
 
-> **Note**: To enable AI agent token exchange, you must first subscribe to Okta for AI Agents. Contact your Okta account team to enable the feature.
-
 ---
 
 #### Learning outcomes
@@ -21,7 +19,7 @@ Configure your org to accept an access token from an external identity provider 
 
 #### What you need
 
-- An Okta org that's subscribed to Okta for AI Agents.
+- An Okta org with Agent SSO or an Okta for AI Agents subscription.
 - An Okta user account with the super admin role.
 - An OIDC IdP that issues the access tokens, and its issuer URL and JSON Web Key Set (JWKS) URL. See [Entra requirements](#entra-requirements) if the IdP is Microsoft Entra.
 - A registered AI agent in your Okta org. See [Add and register AI agents](https://help.okta.com/okta_help.htm?type=oie&id=ai-agent-register).
@@ -34,7 +32,7 @@ Configure your org to accept an access token from an external identity provider 
 
 In the standard [AI agent token exchange flow](/docs/guides/ai-agent-token-exchange/), the subject token comes from an Okta authorization server. In this guide, the subject token is an access token that an external IdP issues. You configure the external IdP with the external authority IdP profile in your org. That IdP profile means that Okta trusts it for token exchange and uses its subject token to identify a user and a calling client.
 
-The external IdP doesn't issue an Identity Assertion JWT Authorization Grant (ID-JAG). If your IdP can issue an ID-JAG, see [Configure XAA with an external IdP](/docs/guides/xaa-external-idp/) instead.
+Use this flow when the external IdP can't issue an Identity Assertion JWT Authorization Grant (ID-JAG). If your IdP can issue an ID-JAG, see [Configure XAA with an external IdP](/docs/guides/xaa-external-idp/) instead.
 
 The flow works in the following way:
 
@@ -52,7 +50,7 @@ Complete the following steps to configure that flow:
 
 ## Entra requirements
 
-If you use Microsoft Entra as your external IdP, review the following requirements. Okta doesn't configure these items. See the linked Microsoft documentation for the steps.
+If you use Microsoft Entra as your external IdP, review the following requirements. You configure these items in Entra, not in Okta. Okta has no control over them. See the linked Microsoft documentation for the steps.
 
 - You need an app registration with an Application ID URI. The Application ID URI is the value of the `aud` claim in the access token. See [Configure an application to expose a web API](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-configure-app-expose-web-apis).
 - You need an access token that an AI agent obtains through the on-behalf-of flow. See [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
@@ -61,24 +59,26 @@ Entra's `sub` claim is unique to each app, so the subject claim for Entra tokens
 
 ## Configure the IdP
 
-For Okta to accept access tokens from an external IdP, the IdP must have the `EXTERNAL_AUTHORITY` capability and an external authority IdP profile. The capability marks the IdP for token exchange. The profile names the token claims that identify the user and the calling client.
+For Okta to accept access tokens from an external IdP, you set up two things on the IdP. First, you set the IdP's usage to custom token exchange (the `EXTERNAL_AUTHORITY` capability), so that Okta accepts its tokens in a token exchange. Second, you set the token exchange claims mapping, which names the token claims that identify the user and the calling client (the `claims.subject` and `claims.clientId` properties of the IdP profile).
 
-Okta uses the `iss` claim in each token to find the IdP. If no active IdP, or more than one, has the `EXTERNAL_AUTHORITY` capability for that issuer, Okta rejects the token. Configure only one IdP for each issuer.
+Okta uses the `iss` claim in each token to find the IdP. If no active IdP, or more than one, has the `EXTERNAL_AUTHORITY` capability for that [issuer](https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/#access-token-scopes-and-claims), Okta rejects the token. Configure only one IdP for each issuer.
 
 You can't combine `EXTERNAL_AUTHORITY` with `XAA` on the same IdP. If your IdP can issue an ID-JAG, see [Configure XAA with an external IdP](/docs/guides/xaa-external-idp/).
 
-In the Admin Console, the IdP usage options for this flow are **Custom token exchange** and **SSO and Custom token exchange**. See [PROD_DOC_LINK](https://help.okta.com/okta_help.htm?type=oie&id=).
+> **Note:** In the Admin Console, the IdP usage options for this flow are **Custom token exchange** and **SSO and Custom token exchange**. See [Configure an identity provider for custom token exchange](https://help.okta.com/okta_help.htm?type=oie&id=security-idp-config-custom-token-exchange).
 
-### Create the IdP with the external authority capability
+### Create the IdP for custom token exchange
 
 Create an OIDC IdP that Okta can match to the issuer of the access tokens and use to verify their signatures.
 
 1. Send a `POST` request to the [Create an IdP](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/createIdentityProvider) endpoint.
    1. Set `type` and `protocol.type` to `OIDC`.
    1. Set `capabilities` to `["EXTERNAL_AUTHORITY"]`. If the IdP also signs users in to Okta, set it to `["SSO", "EXTERNAL_AUTHORITY"]`.
-   1. Set `protocol.issuer.url` to the value of the `iss` claim in the access tokens that the IdP issues.
+   1. Set `protocol.issuer.url` to the value of the `iss` claim in the access tokens that the IdP issues. If the IdP has only the `EXTERNAL_AUTHORITY` capability, the issuer can't be hosted by Okta.
    1. Set `protocol.endpoints.jwks.url` to the URL where Okta retrieves the IdP's signing keys.
    [[style="list-style-type:lower-alpha"]]
+
+   This example omits the authorization endpoint, token endpoint, and client secret. An IdP with only the `EXTERNAL_AUTHORITY` capability doesn't need them.
 
    ```bash
    curl -i -X POST \
@@ -113,9 +113,7 @@ Create an OIDC IdP that Okta can match to the issuer of the access tokens and us
 
 1. Save the `id` from the response. You use it as `{idpId}` in the following steps.
 
-An IdP with only the `EXTERNAL_AUTHORITY` capability doesn't need an authorization endpoint, a token endpoint, or a client secret, so this example omits them.
-
-### Add the external authority profile
+### Add the token exchange claims mapping
 
 Add a profile to the IdP that names the claims that Okta reads from the access tokens. Different IdPs put the user and the calling client in different claims. For example, Entra identifies the user in `oid` and the client in `azp`. The IdP profile determines the claims that Okta reads from the access token. Okta can't match a token to a user or to a delegation link until it knows the claims that it needs to read.
 
@@ -162,7 +160,7 @@ To change how the IdP is used, for example to add SSO, delete the profile and cr
 
 1. Send a `DELETE` request to the [Delete an IdP profile](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentityProvider/#tag/IdentityProvider/operation/deleteIdentityProviderProfile) endpoint.
 1. Update the `capabilities` of the IdP.
-1. Create the new profile. See [Add the external authority profile](#add-the-external-authority-profile).
+1. Create the new profile. See [Add the token exchange claims mapping](#add-the-token-exchange-claims-mapping).
 
 ## Link users to the IdP
 
@@ -228,6 +226,8 @@ Create a delegation link from the external client to an AI agent.
    ```
 
 ### Gateway access
+
+> **Note:** Agent Gateway is available with the Okta for AI Agents subscription.
 
 Create a delegation link from the external client to the Agent Gateway. The gateway must already use the IdP as its authorization server. See [Use an external IdP as the authorization server](/docs/guides/ai-configure-agent-gateway/main/#use-an-external-idp-as-the-authorization-server).
 
