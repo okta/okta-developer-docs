@@ -186,7 +186,7 @@ curl --request POST https://{yourOktaDomain}/oauth2/{authorizationServerId}/v1/t
 
 A client that uses `spiffe_jwt` sends the JWT-SVID as the `client_assertion` parameter and sets `client_assertion_type` to `urn:ietf:params:oauth:client-assertion-type:jwt-spiffe`. See [Request a token](/docs/guides/spiffe-jwt-client-auth/main/#request-a-token).
 
-A client that uses `spiffe_x509` presents its X.509-SVID as its client certificate to the mTLS token endpoint, and sends the CIMD URL as the `client_id`. The URI subject alternative name of the certificate is the SPIFFE ID, not the CIMD URL. See [Request a token with an X.509-SVID](/docs/guides/spiffe-jwt-client-auth/main/#request-a-token-with-an-x-509-svid).
+A client that uses `spiffe_x509` presents its X.509-SVID as its client certificate to the mTLS token endpoint, and sends the CIMD URL as the `client_id`. The URI subject alternative name of the certificate is the SPIFFE ID, not the CIMD URL. See [Request a token](/docs/guides/spiffe-jwt-client-auth/main/#request-a-token).
 
 A public client, such as a single-page app or a native app, uses Proof Key for Code Exchange (PKCE) instead of a client assertion. Send the `code_verifier` parameter in the token request.
 

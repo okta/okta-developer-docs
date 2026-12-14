@@ -351,7 +351,7 @@ At this point, you have an SVID and the `client_id` of the client.
 
 Next, send the SVID to Okta in a token request. A JWT-SVID goes to the token endpoint of the authorization server as the client assertion. An X.509-SVID goes to the mTLS token endpoint as the client certificate. In both cases, the request must also include the `client_id`, even though the SVID identifies the workload. For an app integration, the `client_id` is the Okta-generated client ID. For a CIMD client, it's the CIMD URL.
 
-The first two flows use a JWT-SVID. To use an X.509-SVID, see [Request a token with an X.509-SVID](#request-a-token-with-an-x-509-svid).
+The first two flows use a JWT-SVID. The last two flows use an X.509-SVID.
 
 #### Request a token with a JWT-SVID in the authorization code flow
 
@@ -411,7 +411,33 @@ If authentication with a JWT-SVID fails, Okta returns an `invalid_client` error.
 | The `aud` claim is wrong | Check that it's the only audience and is the issuer of the authorization server |
 | The JWT-SVID has expired | Check that `exp` is in the future and no more than one hour away |
 
-#### Request a token with an X.509-SVID
+#### Request a token with an X.509-SVID in the authorization code flow
+
+Your app completes these steps. The user signs in during the authorization request.
+
+1. Start the authorization request from the app so that the user signs in and Okta returns an authorization code. See [Implement the authorization code flow](/docs/guides/implement-grant-type/authcode/main/). That guide's token request uses a client secret. Instead of using a client secret, use the request in step 3.
+1. Get the mTLS token endpoint. Retrieve the metadata of the authorization server and read `mtls_endpoint_aliases.token_endpoint`. The following command gets the endpoint for a custom authorization server. It uses `jq` to print only that property and omit the quotes. Save the endpoint to use in the next step.
+
+   ```bash
+   curl -s 'https://{yourOktaDomain}/oauth2/{authorizationServerId}/.well-known/oauth-authorization-server' | jq -r '.mtls_endpoint_aliases.token_endpoint'
+   ```
+
+1. Send a `POST` request to the mTLS token endpoint to exchange the code for tokens. Present the X.509-SVID and its private key as the client certificate. If the app requires PKCE, also include the `code_verifier` parameter.
+
+   ```bash
+   curl -i -X POST \
+     '{mtlsTokenEndpoint}' \
+     --cert /tmp/svid/svid.0.pem \
+     --key /tmp/svid/svid.0.key \
+     -H 'Accept: application/json' \
+     -H 'Content-Type: application/x-www-form-urlencoded' \
+     --data-urlencode 'grant_type=authorization_code' \
+     --data-urlencode 'code={authorizationCode}' \
+     --data-urlencode 'redirect_uri=https://example.com/oauth2/callback' \
+     --data-urlencode 'client_id={clientId}'
+   ```
+
+#### Request a token with an X.509-SVID in the client credentials flow
 
 Use this flow when the workload acts on its own behalf and not for a user. Okta authenticates the client from the certificate that the workload presents in the TLS handshake, so the request has no `client_assertion`.
 
@@ -440,6 +466,7 @@ Note the following rules about how a token request with an X.509-SVID works:
 
 - Send only the X.509-SVID as the client credential, for a client that is set to `spiffe_x509`. A request that also includes a client secret doesn't authenticate with the certificate.
 - Send the request to the mTLS token endpoint. Okta ignores a certificate that arrives on any other host.
+- Okta binds a refresh token to the X.509-SVID that the app presents when it exchanges the authorization code. To use the refresh token, present the same certificate. A request with a different certificate, such as a renewed X.509-SVID, returns an `invalid_grant` error.
 
 If authentication fails, Okta returns an `invalid_client` error. When Okta rejects the certificate, the `error_description` is `The client certificate presented for mutual TLS authentication is invalid.` Check the following causes:
 
