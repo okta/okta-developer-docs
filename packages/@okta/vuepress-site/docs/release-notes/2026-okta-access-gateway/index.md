@@ -16,12 +16,12 @@ For Access Gateway product release notes, see [Access Gateway release notes](htt
 
 ## December
 
-### Major release 2026.51.0
-<!-- Published on: 2026-12-10T12:00:00Z -->
+### Version 2026.51.0
+<!-- Published on: 2026-12-14T12:00:00Z -->
 
 | Change | Expected in Preview Orgs |
 | ------ | ------------------------ |
-| [Access Gateway offline mode is GA](#access-gateway-offline-mode-is-ga) | December 10, 2026 |
+| [Access Gateway offline mode is GA](#access-gateway-offline-mode-is-ga) | December 14, 2026 |
 
 #### Access Gateway offline mode is GA
 
