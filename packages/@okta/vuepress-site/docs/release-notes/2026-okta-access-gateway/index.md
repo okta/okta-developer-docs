@@ -22,6 +22,7 @@ For Access Gateway product release notes, see [Access Gateway release notes](htt
 | Change | Expected in Preview Orgs |
 | ------ | ------------------------ |
 | [Access Gateway offline mode is GA](#access-gateway-offline-mode-is-ga) | December 14, 2026 |
+| [Bugs fixed in 2026.51.0](#bugs-fixed-in-2026-51-0) | December 14, 2026 |
 
 #### Access Gateway offline mode is GA
 
@@ -44,6 +45,12 @@ Offline mode now also includes these updates:
 * The upload public key endpoint (`POST /api/v2/apps/{appId}/credentials/keys`) now returns HTTP 200 instead of HTTP 201.
 
 To configure offline mode in the Admin Console, see [Access Gateway temporary offline mode](https://help.okta.com/okta_help.htm?type=oag&id=oag-offline-overview).
+
+#### Bugs fixed in 2026.51.0
+
+* When you created or updated a Smart Card authenticator (`POST /api/v2/idps/{idpId}/offline-mode/authenticators` or `PUT /api/v2/idps/{idpId}/offline-mode/authenticators/{authenticatorId}`), the `offlineCrlFailover.urls` property accepted a URL that contained `##` or had a host that didn't resolve or resolved to a loopback, link-local, or wildcard address. If an existing authenticator has `##` in a URL, `PUT /api/v2/idps/{idpId}/offline-mode/authenticators/{authenticatorId}` now returns an HTTP 400 error until you remove it. (OKTA-1338433)
+
+* When you created or updated an offline mode LDAP directory (`POST /api/v2/idps/{idpId}/offline-mode/directories` or `PUT /api/v2/idps/{idpId}/offline-mode/directories/{directoryId}`), the `connection.connectionUrl` property accepted a host that didn't resolve. If an existing directory has such a host, `PUT /api/v2/idps/{idpId}/offline-mode/directories/{directoryId}` now returns an HTTP 400 error until you correct it. (OKTA-1339802)
 
 ## September
 
