@@ -23,6 +23,7 @@ title: Okta Identity Engine API release notes 2026
 | [Okta for AI Agents v1 APIs migration to v2](#okta-for-ai-agents-v1-apis-migration-to-v2) | December 9, 2026 |
 | [New IP service categories for enhanced dynamic zones](#new-ip-service-categories-for-enhanced-dynamic-zones) | December 9, 2026 |
 | [All-of device assurance conditions for app sign-in policy rules are self-service EA in Preview](#all-of-device-assurance-conditions-for-app-sign-in-policy-rules-are-self-service-ea-in-preview) | December 9, 2026 |
+| [Block API traffic to the Classic Engine Authentication API is self-service EA in Preview](#block-api-traffic-to-the-classic-engine-authentication-api-is-self-service-ea-in-preview) | December 9, 2026 |
 | [Bugs fixed in 2026.50.1](#bugs-fixed-in-2026-50-1) | December 9, 2026 |
 
 #### Device Integration APIs are GA in Production
@@ -53,6 +54,12 @@ The [Policies API](https://developer.okta.com/docs/api/openapi/okta-management/m
 
 Because each device assurance policy has its own grace period, you can use `required` to combine a policy with no grace period, such as a jailbreak check, with a policy that has one, such as a minimum OS version. A device that fails the first policy is blocked, and a device that fails the second has time to remediate. If more than one failing policy has a grace period, the shortest grace period applies.
 <!-- OKTA-1330250 DEVICE_ASSURANCE_AND_JOINS -->
+
+#### Block API traffic to the Classic Engine Authentication API is self-service EA in Preview
+
+You can now block API traffic to the Classic Engine Authentication API (endpoints under `/api/v1/authn`) with the **Block Classic Authentication API** feature. When you enable this, any custom integration that calls these endpoints receives an error. **Block Classic Authentication API** is a [self-service Early Access](/docs/concepts/feature-lifecycle-management/#self-service-features) feature. See [Manage Early Access and Beta features](https://help.okta.com/okta_help.htm?id=ext_secur_manage_ea_bata) to enable it.
+
+<!-- OKTA-1345141 -->
 
 #### Bugs fixed in 2026.50.1
 
