@@ -24,6 +24,7 @@ Okta’s alerting and notification features help you detect, investigate, and re
 By default, Okta sends rate limit warning, burst, and violation emails to super admins. A super admin can also turn on these emails for the following standard admin roles:
 
 * App Admin (`APP_ADMIN`)
+* Mobile Admin (`MOBILE_ADMIN`)
 * Org Admin (`ORG_ADMIN`)
 * Read-only Admin (`READ_ONLY_ADMIN`)
 * API Access Management Admin (`API_ACCESS_MANAGEMENT_ADMIN`)
@@ -31,11 +32,7 @@ By default, Okta sends rate limit warning, burst, and violation emails to super 
 
 Okta doesn't send these emails to standard admin roles by default. After a super admin turns on **Rate limit warning and violation** for a role, admins who have that role start receiving the emails. Each admin can opt out in their own notification preferences.
 
-<span style="color: #c0392b;">**TODO:** Confirm the Admin Console path and steps for turning on **Rate limit warning and violation** for a role (the Role Notifications dialog), and the path for an individual admin's notification preferences. Also confirm the exact checkbox label.</span>
-
-<span style="color: #c0392b;">**TODO:** Confirm with engineering (Matrix team) that the notification expansion is enabled in production cells and the release in which it becomes available. Don't publish until confirmed.</span>
-
-<span style="color: #c0392b;">**TODO:** Confirm whether custom roles can receive these emails. The design doc defers custom roles, so this text covers standard roles only. Also confirm how to treat Mobile Admin (Classic Engine only).</span>
+For the steps to turn on these emails in the Admin Console, see [Configure email notifications for an admin role](https://help.okta.com/okta_help.htm?type=oie&id=administrator-email-settings).
 
 To manage these settings programmatically, use the [Subscriptions API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription) operations to [subscribe a role](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtyperole) or [subscribe a user](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtypeuser) to the `RATELIMIT_NOTIFICATION` notification type.
 
