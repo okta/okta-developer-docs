@@ -105,7 +105,7 @@ Create an API key in Tines:
 
 Add the Tines app to your org:
 
-1. In the Admin Console, go to **Applications** > **Applications and Resources**, and then click **Browse App Catalog**.
+1. In the Admin Console, go to **Applications and Resources** > **Applications**, and then click **Browse App Catalog**.
 1. Search for **Tines**, open the integration, and then click **Add Integration**.
 1. In **Tenant URL**, enter your Tines tenant URL, for example, `https://example.tines.com`, and then click **Done**.
 

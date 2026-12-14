@@ -91,7 +91,7 @@ Okta can discover and import AI agents directly from a connected DataRobot insta
 
 <!-- TODO: Confirm the current steps and permissions required to add the DataRobot app integration to an org, since source material describes this as a private OIN app that DataRobot plans to make public. If DataRobot is already public in the OIN app catalog by the time this guide publishes, standard self-service steps (Admin Console > Applications > Browse App Catalog > search DataRobot > Add Integration) should apply without any additional provisioning step. -->
 
-1. In the Admin Console, go to **Applications** > **Applications and Resources**, and then add the DataRobot app integration from the catalog if you haven't already.
+1. In the Admin Console, go to **Applications and Resources** > **Applications**, and then add the DataRobot app integration from the catalog if you haven't already.
 1. On the app integration's **General** tab, click **Edit** in the **App Settings** section. Enter your DataRobot instance URL in the **DataRobot URL** field, and then click **Save**.
 1. Go to **Directory** > **AI Agent Providers**, and then select your DataRobot app integration.
 1. Go to the **AI Agent Import** tab, and select **Enable AI agent imports**.
