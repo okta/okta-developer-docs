@@ -13,6 +13,57 @@ title: Okta Identity Engine API release notes 2026
 
 ## December
 
+### Version 2026.51.0
+<!-- Published on: 2026-12-16T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Provisioning Tasks API is now GA in Preview](#provisioning-tasks-api-is-now-ga-in-preview) | December 16, 2026 |
+| [Application Grants API support for Client ID Metadata Document (CIMD) apps](#application-grants-api-support-for-client-id-metadata-document-cimd-apps) | December 16, 2026 |
+| [Resource indicators and multiple audiences for custom authorization servers is GA in Production](#resource-indicators-and-multiple-audiences-for-custom-authorization-servers-is-ga-in-production) | December 16, 2026 |
+| [On-demand identity verification is GA in Preview](#on-demand-identity-verification-is-ga-in-preview) | November 18, 2026 |
+| [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
+| [Bug fixed in 2026.51.0](#bug-fixed-in-2026-51-0) | December 16, 2026 |
+
+#### Provisioning Tasks API is now GA in Preview
+
+A new [Provisioning Tasks API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ProvisioningTask/) has been added to list, retrieve, and run actions on app assignment, deprovision, and sync password tasks. It supports SCIM filters and cursor pagination, and it runs bulk actions as asynchronous requests that you can check by execution ID. Requests require the `okta.provisioningTasks.read` or `okta.provisioningTasks.manage` scope.
+<!-- OKTA-1337749 -->
+
+#### Application Grants API support for Client ID Metadata Document (CIMD) apps
+
+The [Application Grants API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/applicationgrants) now supports apps that use a CIMD. This allows you to grant, list, retrieve, and revoke `okta.*` scopes for these apps, so that tokens that are issued to them include the granted scopes.
+<!-- OKTA-1187160 -->
+
+#### Resource indicators and multiple audiences for custom authorization servers is GA in Production
+
+Custom authorization servers now support multiple audiences and the OAuth 2.0 `resource` parameter ([RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)). Clients specify the resource that they want to access, and Okta issues a token scoped to that API or MCP server. This reduces the risk of the token being reused elsewhere and is especially useful for AI agents.
+
+You can set a `defaultAudience` and use the new `resourceValidationMode` property of the authorization server. In `LENIENT` mode (the default), Okta falls back to the default audience for an unrecognized `resource` value, so existing integrations keep working. In `STRICT` mode, Okta returns an `invalid_target` error for a `resource` value that isn't one of the audiences of the authorization server. See [Authorization Servers](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/AuthorizationServer/).
+<!-- OKTA-1212300 ENG_MULTIPLE_AUDIENCES_FOR_CUSTOM_AS -->
+
+#### On-demand identity verification is GA in Preview
+
+Your OIDC apps can now request identity verification (IDV) for a specific user at any point in the flow, such as before the user completes a high-risk action. Okta uses the IDV vendor configured in your org, and your app receives an ID token that indicates whether the user was verified.
+
+To start verification, send a `GET /oauth2/v1/authorize` request to the org authorization server with the new `acr_values` value `urn:okta:identity-assurance:idv`, plus the `idv_integration_id` and `login_hint` parameters. After the user completes verification, exchange the authorization code at `POST /oauth2/v1/token` using the new `urn:okta:params:oauth:grant-type:identity-assurance` grant type. The ID token is returned in the `access_token` field. To use the flow, add the new grant type to the app's `grant_types` in the Apps API.
+<!-- OKTA-1258338 IDV_TRANSACTIONAL_IDENTITY_ASSURANCE -->
+
+#### Rate limit notifications available for standard admin roles
+
+Rate limit warning and violation email notifications are now available to more standard admin roles. Previously, only super admins received these emails.
+
+A super admin can now turn on **Rate limit warning and violation** notifications for the app, org, read-only, mobile, API access management, and report admin roles. Admins with these roles can also opt in or out for themselves. The notifications are off by default for these roles, so no admin receives rate limit emails until a super admin enables the role or the admin opts in.
+
+You can manage these subscriptions with the [Subscriptions API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtyperole).
+
+See [Who receives email alerts](/docs/reference/rl2-monitor/#who-receives-email-alerts).
+<!-- OKTA-1299781 OKTA-1349139 -->
+
+#### Bug fixed in 2026.51.0
+
+* Token exchange requests for ID-JAGs were rejected if any system scopes were included in a list of otherwise-valid requested scopes. (OKTA-1337121)
+
 ### Version 2026.50.1
 <!-- Published on: 2026-12-09T12:00:00Z -->
 
