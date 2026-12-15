@@ -294,7 +294,7 @@ You can also use a tool such as `dig` or `nslookup` to test and verify that your
 
 After you've changed your DNS records, DNS providers or your local machine may cache old records. If you've verified that your records are correct, but your custom domain isn't working, try flushing the DNS cache.
 
-There are websites available for flushing the caches for [Google DNS](https://google-public-dns.appspot.com/cache) and [Open DNS](https://cachecheck.opendns.com/).
+There are websites available for flushing the caches for [Google DNS](https://developers.google.com/speed/public-dns/cache) and [Open DNS](https://cachecheck.opendns.com/).
 
 ## Update other Okta settings
 
