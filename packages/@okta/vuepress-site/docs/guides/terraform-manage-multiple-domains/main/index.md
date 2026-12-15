@@ -192,7 +192,7 @@ Request Okta domain verification after the DNS changes have propagated. Okta con
 
 ### Confirm that your custom domain triggers an Okta sign-in flow
 
-Open your custom domain in your browser. The Okta sign-in page should appear. If the page doesn't appear, it may be because your machine or DNS providers are caching the old records. You can try flushing the DNS cache using a tool such as [Google DNS ](https://google-public-dns.appspot.com/cache) or [Open DNS](https://cachecheck.opendns.com/).
+Open your custom domain in your browser. The Okta sign-in page should appear. If the page doesn't appear, it may be because your machine or DNS providers are caching the old records. You can try flushing the DNS cache using a tool such as [Google DNS ](https://developers.google.com/speed/public-dns/cache) or [Open DNS](https://cachecheck.opendns.com/).
 
 When everything works correctly, comment out the `output` block in your configuration that's used to return the DNS records that need changing.
 
