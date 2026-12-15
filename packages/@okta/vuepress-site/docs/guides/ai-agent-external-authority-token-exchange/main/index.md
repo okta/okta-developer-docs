@@ -20,7 +20,7 @@ Configure your org to accept an access token from an external identity provider 
 #### What you need
 
 - An Okta org with Agent SSO or an Okta for AI Agents subscription.
-- An Okta user account with the super admin role.
+- An Okta user account with the super admin role, or with a custom admin role that includes the `okta.identityProviders.manage`, `okta.apps.assignment.manage`, `okta.users.read`, and `okta.aiAgents.manage` permissions.
 - An OIDC IdP that issues the access tokens, and its issuer URL and JSON Web Key Set (JWKS) URL. See [Entra requirements](#entra-requirements) if the IdP is Microsoft Entra.
 - A registered AI agent in your Okta org. See [Add and register AI agents](https://help.okta.com/okta_help.htm?type=oie&id=ai-agent-register).
 - Users who exist in your org and who can sign in to Okta.
