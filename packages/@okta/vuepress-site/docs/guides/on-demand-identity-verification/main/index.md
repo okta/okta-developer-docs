@@ -1,12 +1,12 @@
 ---
 title: Request on-demand identity verification
-excerpt: Learn how to have Okta verify a user's identity at any moment by using an identity verification vendor, and how to handle the signed result in your app.
+excerpt: Learn how to have Okta perform identity verification (IDV) on a user at any moment by using an IDV vendor, and how to handle the signed result in your app.
 layout: Guides
 ---
 
 <ApiLifecycle access="ea" />
 
-Learn how to have Okta verify a user's identity at the moment your app needs it, not only when the user signs in. Signing in proves that a user has valid credentials, but some actions call for stronger proof that the user is who they claim to be. Your app sends the user to Okta, Okta hands the user to the identity verification (IDV) vendor that you configured, and your app receives a signed verification result.
+Learn how to have Okta perform identity verification (IDV) on a user at the moment your app needs it. Some actions call for a separate check that the user is who they claim to be. Your app sends the user to Okta, Okta hands the user to the IDV vendor that you configured, and your app receives a signed verification result.
 
 For example, your app might request verification before it approves a large payment, changes the contact details used for account recovery, or grants access to sensitive records.
 
@@ -17,7 +17,7 @@ For example, your app might request verification before it approves a large paym
 #### Learning outcomes
 
 - Configure an OIDC app to request identity verification.
-- Send a user to Okta to verify their identity by using the authorization code flow with PKCE.
+- Send a user to Okta to perform IDV by using the authorization code flow with PKCE.
 - Exchange the authorization code for a signed verification result.
 - Validate the result and handle each outcome in your app.
 
@@ -32,7 +32,7 @@ For example, your app might request verification before it approves a large paym
 
 ## Overview
 
-On-demand identity verification lets your app ask Okta to verify a user's identity outside of sign-in. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. After the user completes verification with the vendor, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
+On-demand identity verification lets your app ask Okta to perform IDV on a user. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. After the user completes verification with the vendor, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
 <!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
 
@@ -140,7 +140,7 @@ Every app follows the same five stages. The differences are how the app builds t
 
 | | **Public key / Private key** (`private_key_jwt`) | **None** |
 | --- | --- | --- |
-| Send the request | Use a JWT-secured authorization request (JAR). Sign the parameters with the app's private key into a request object, and send only `client_id` and `request`. | Send the parameters as plain query parameters |
+| Send the `/authorize` request | Use a JWT-secured authorization request (JAR). Sign the parameters with the app's private key into a request object, and send only `client_id` and `request`. | Send the parameters as plain query parameters |
 | Authenticate at `/token` | Send a client assertion that you sign with the app's private key | Send `client_id` |
 
 Both kinds of app use PKCE. Everything else is identical.
