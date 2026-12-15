@@ -45,7 +45,7 @@ It’s up to you how you make requests to the APIs to generate client secrets. I
 
 ## Rotate a client secret
 
-When you’re ready to rotate a client secret for an app using the API, obtain the current client secrets for your app first. You use the appropriate `client_secret` value in a step later to deactivate the old client secret.
+When you’re ready to rotate a client secret for an app using the API, obtain the current client secrets for your app first. By default, Okta hides client secrets after creation, so the list request returns each `client_secret` masked, with only the last four characters visible. You can disable the **Hide Client Secrets After Creation** Early Access feature to stop this. You use the `id` of the old client secret, not its `client_secret` value, when you later deactivate it.
 
 When you generate a new secret, the original secret remains in `ACTIVE` status. Both secrets are stored in parallel, allowing clients to continue using the old secret during secret rotation. Any request for a secret returns the newly generated client secret. Any requests that are sent using the previous secret still work. The requests continue to work until the status of that client secret is set to `INACTIVE`.
 
@@ -54,7 +54,7 @@ When you generate a new secret, the original secret remains in `ACTIVE` status. 
     * `{url}`: Your Okta domain URL where the app is configured
     * `{appId}`: The app ID
 1. Send the `GET {yourOktaDomain}/api/v1/apps/{appId}/credentials/secrets` request.
-1. Save the appropriate client secret to use in the deactivate step later.
+1. Save the `id` of the old client secret to use in the deactivate step later.
 
     The response should look something like this:
 
@@ -65,7 +65,7 @@ When you generate a new secret, the original secret remains in `ACTIVE` status. 
                 "created": "2022-01-10T21:06:31.000Z",
                 "lastUpdated": "2022-01-10T21:06:31.000Z",
                 "status": "ACTIVE",
-                "client_secret": "3ZIqRCzmjcdNPK2Y29x1qSkI5NRHji_eGIm4aKtI",
+                "client_secret": "***************************aKtI",
                 "secret_hash": "jMur1qOhMw_MtC9aQo7YEg",
                 "_links": {
                     "deactivate": {
@@ -83,7 +83,7 @@ When you generate a new secret, the original secret remains in `ACTIVE` status. 
                 "created": "2022-01-10T22:33:19.000Z",
                 "lastUpdated": "2022-01-10T22:33:19.000Z",
                 "status": "ACTIVE",
-                "client_secret": "D0HxBn1FtTXeYC4cSBwWL_sPMztMT2t6Ei9n1QjO",
+                "client_secret": "***************************1QjO",
                 "secret_hash": "tI4z6TbSw5YYd8RtcClaEw",
                 "_links": {
                     "deactivate": {
@@ -136,6 +136,8 @@ To have Okta auto-generate the secret using the API, follow these steps:
         }
     ```
 
+    > **Note:** Store the `client_secret` value from the response immediately. By default, Okta returns the full value only in this response.
+
 1. Test your app and ensure that all functionality works with the newly generated client secret.
 
 ### Bring your own client secret
@@ -170,6 +172,8 @@ To generate your own secret for use with your app, follow these steps:
         }
     ```
 
+    > **Note:** Store the `client_secret` value from the response immediately. By default, Okta returns the full value only in this response.
+
 1. Test your app and ensure that all functionality works with the newly generated client secret.
 
 ### Deactive the old client secret
@@ -191,7 +195,7 @@ After you test your app and everything works correctly with the newly generated 
             "created": "2022-01-10T21:06:31.000Z",
             "lastUpdated": "2022-01-10T22:39:43.000Z",
             "status": "INACTIVE",
-            "client_secret": "3ZIqRCzmjcdNPK2Y29x1qSkI5NRHji_eGIm4aKtI",
+            "client_secret": "***************************aKtI",
             "secret_hash": "jMur1qOhMw_MtC9aQo7YEg",
             "_links": {
                 "activate": {
