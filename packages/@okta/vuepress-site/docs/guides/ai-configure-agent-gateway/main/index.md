@@ -148,7 +148,7 @@ The response and the operation polling are the same as for a gateway that uses a
 
 ### Give agents access
 
-For a gateway that uses an external IdP, create a delegation link with `from.type` set to `EXTERNAL_AUTHORITY` for each client that calls the gateway. Set `from.externalClientIdClaimValue` to the client ID that the external IdP puts in its tokens. See [Gateway access](/docs/guides/ai-agent-external-authority-token-exchange/#gateway-access) in Set up AI agent token exchange with an external IdP.
+For a gateway that uses an external IdP, create an AI agent link with `from.type` set to `EXTERNAL_AUTHORITY` for each client that calls the gateway. Set `from.externalClientIdClaimValue` to the client ID that the external IdP puts in its tokens. See [Gateway access](/docs/guides/ai-agent-external-authority-token-exchange/#gateway-access) in Set up AI agent token exchange with an external IdP.
 
 ## Create an AI agent link
 
