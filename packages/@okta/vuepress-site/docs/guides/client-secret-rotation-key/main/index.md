@@ -45,7 +45,7 @@ It’s up to you how you make requests to the APIs to generate client secrets. I
 
 ## Rotate a client secret
 
-When you’re ready to rotate a client secret for an app using the API, obtain the current client secrets for your app first. If your org hides client secrets after creation, the list request returns each `client_secret` masked, with only the last four characters visible. You use the `id` of the old client secret, not its `client_secret` value, when you later deactivate it.
+When you’re ready to rotate a client secret for an app using the API, obtain the current client secrets for your app first. By default, Okta hides client secrets after creation, so the list request returns each `client_secret` masked, with only the last four characters visible. You can disable the **Hide Client Secrets After Creation** Early Access feature to stop this. You use the `id` of the old client secret, not its `client_secret` value, when you later deactivate it.
 
 When you generate a new secret, the original secret remains in `ACTIVE` status. Both secrets are stored in parallel, allowing clients to continue using the old secret during secret rotation. Any request for a secret returns the newly generated client secret. Any requests that are sent using the previous secret still work. The requests continue to work until the status of that client secret is set to `INACTIVE`.
 
@@ -136,7 +136,7 @@ To have Okta auto-generate the secret using the API, follow these steps:
         }
     ```
 
-    > **Note:** Store the `client_secret` value from the response immediately. If your org hides client secrets after creation, Okta returns the full value only in this response.
+    > **Note:** Store the `client_secret` value from the response immediately. By default, Okta returns the full value only in this response.
 
 1. Test your app and ensure that all functionality works with the newly generated client secret.
 
@@ -172,7 +172,7 @@ To generate your own secret for use with your app, follow these steps:
         }
     ```
 
-    > **Note:** Store the `client_secret` value from the response immediately. If your org hides client secrets after creation, Okta returns the full value only in this response.
+    > **Note:** Store the `client_secret` value from the response immediately. By default, Okta returns the full value only in this response.
 
 1. Test your app and ensure that all functionality works with the newly generated client secret.
 
