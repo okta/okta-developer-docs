@@ -1,6 +1,6 @@
 ---
 title: Request on-demand identity verification
-excerpt: Learn how to have Okta perform identity verification (IDV) on a user at any moment by using an IDV vendor, and how to handle the signed result in your app.
+excerpt: Learn how Okta verifies a user's identity with an identity verification (IDV) vendor at the moment your app needs it, and how to handle the signed result in your app.
 layout: Guides
 ---
 
@@ -34,7 +34,11 @@ For example, your app might request verification before it approves a large paym
 
 On-demand identity verification lets your app ask Okta to perform IDV on a user. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. After the user completes verification with the vendor, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
-![Sequence diagram that shows the user's browser sending an authorize request to Okta, Okta redirecting the user to the IDV vendor, the vendor returning the result to Okta, Okta redirecting to the app with an authorization code, and the app exchanging the code at the token endpoint for a signed ID token that has the verification result.](/img/guides/on-demand-identity-verification/on-demand-idv-flow-diagram-1348313.svg)
+<!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
+
+<!--
+App -> Okta (/authorize) -> IDV vendor -> Okta -> App (code at redirect_uri) -> Okta (/token) -> App (signed ID token with the result)
+-->
 
 Keep these points in mind as you design your integration:
 
@@ -54,8 +58,8 @@ Keep these points in mind as you design your integration:
 | Item | Value |
 | --- | --- |
 | Time for the user to finish the vendor flow | 10 minutes. You can't change this limit. The user must finish on the same device and browser that they started on. |
-| Authorization code | Valid for 5 minutes. You can use it once. |
-| Returned ID token | Valid for 1 hour |
+| Authorization code | Valid for five minutes. You can use it once. |
+| Returned ID token | Valid for one hour |
 
 ---
 
@@ -160,7 +164,7 @@ Generate a PKCE code verifier and code challenge. See [Create the Proof Key for 
 | `code_challenge_method` | `S256` |
 | `response_mode` | Optional. `query` (default) or `form_post`. |
 
-Okta accepts only these parameters, each at most once. The `login_hint` value must identify exactly one active user who is assigned to the app.
+Okta accepts only these parameters, each at most once. The `login_hint` value must identify exactly one active user who's assigned to the app.
 
 For the full request and response details, see the [`/authorize`](https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/tag/OrgAS/#tag/OrgAS/operation/authorize) and [`/token`](https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/tag/OrgAS/#tag/OrgAS/operation/token) API reference.
 
@@ -177,7 +181,7 @@ GET https://{yourOktaDomain}/oauth2/v1/authorize?client_id={clientId}&response_t
 
 Replace each placeholder value (in braces) with your own. Redirect the user's browser to this URL. The user must finish the verification in the same browser that started it, so don't send this request from your backend. To test the request, paste the URL into the address bar of a browser as one line.
 
-#### If the app uses Public key / Private key
+#### If the app uses public key / private key
 
 Use a JWT-secured authorization request (JAR, [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)). Put the parameters in a JSON Web Token (JWT) request object, and sign it with the app's private key. Okta checks the signature against the public key that you registered on the app. Nobody can start a verification for your app or change its parameters without your private key.
 
@@ -236,7 +240,7 @@ GET https://bank.example.com/verify/callback?code={code}&state={state}
 
 With `response_mode=form_post`, Okta sends `code` and `state` in a POST body to `redirect_uri` instead.
 
-Check that `state` matches the value that you stored when you sent the user to Okta. You can use the code once, and it expires after 5 minutes.
+Check that `state` matches the value that you stored when you sent the user to Okta. You can use the code once, and it expires after five minutes.
 
 If the request failed, Okta sends `error` instead of `code`. See [Handle outcomes](#handle-outcomes).
 
@@ -260,7 +264,7 @@ curl -i -X POST "https://{yourOktaDomain}/oauth2/v1/token" \
 
 #### If the app uses Public key / Private key
 
-Send this request from your backend. Authenticate with a client assertion, which is a JWT that you sign with the app's private key ([RFC 7523](https://www.rfc-editor.org/rfc/rfc7523)). This is a different JWT from the request object that you sent with the authorization request. Create a new one for each `/token` request, with these claims:
+Send this request from your backend. Authenticate with a client assertion, which is a JWT that you sign with the app's private key ([RFC 7523](https://www.rfc-editor.org/rfc/rfc7523)). This is a different JWT from the request object that you sent with the authorization request. Create one for each `/token` request, with these claims:
 
 | Claim | Value |
 | --- | --- |
@@ -312,7 +316,7 @@ For both kinds of app, Okta returns the verification result as an ID token in th
 }
 ```
 
-The ID token isn't an access token, so don't use it as a bearer token. It expires after 1 hour.
+The ID token isn't an access token, so don't use it as a bearer token. It expires after one hour.
 
 ### Validate the result and decide
 
