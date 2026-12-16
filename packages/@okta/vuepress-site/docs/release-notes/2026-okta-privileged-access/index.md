@@ -13,13 +13,29 @@ Okta Privileged Access (OPA) is available for both Okta Classic Engine and Okta 
 
 ## December
 
+### Version 2026.51.0
+<!-- Published on: 2026-12-16T12:00:00Z -->
+
+| Change | Expected in Preview Orgs | Expected in Production |
+| ------ | ------------------------ | ----------------------- |
+| [Updates to the pam.security_policy.evaluate System Log event](#updates-to-the-pam-security-policy-evaluate-system-log-event) | December 16, 2026 | December 16, 2026 |
+
+#### Updates to the pam.security_policy.evaluate System Log event
+
+The`pam.security_policy.evaluate` System Log event now records allowed requests as well as denied ones, and shows which security policies and rules applied. You can use these details to audit how a user got access to a resource and to troubleshoot why a user can or can't reach it. The event covers secret and secret folder operations, Active Directory accounts, database accounts, and SaaS app account password operations, but not server access. See [Event Types](https://developer.okta.com/docs/reference/api/event-types/?q=pam.security_policy.evaluate). <!--OKTA-1258226 -->
+
 ### Version 2026.50.1
 <!-- Published on: 2026-12-09T12:00:00Z -->
 
 | Change | Expected in Preview Orgs | Expected in Production |
 | ------ | ------------------------ | ----------------------- |
+| [Assignments support for servers and server accounts is EA in Preview](#assignments-support-for-servers-and-server-accounts-is-ea-in-preview) | December 10, 2026 | |
 | [Sync Now for SaaS app accounts is GA in Preview](#sync-now-for-saas-app-accounts-is-ga-in-preview) | December 10, 2026 | |
 | [Searchable secrets by template field values](#searchable-secrets-by-template-field-values) | November 20, 2026 |December 4, 2026 |
+
+#### Assignments support for servers and server accounts is EA in Preview
+
+Assignments now supports servers and server accounts. Use Assignments to manage access to vaulted server accounts and just-in-time (JIT) individual server accounts, and to manage the sudo entitlements on those accounts. See the [Assignments API](https://developer.okta.com/docs/api/openapi/opa/opa/assignments). <!--OKTA-1230476 EA Preview Dec 10, 2026 -->
 
 #### Sync Now for SaaS app accounts is GA in Preview
 
