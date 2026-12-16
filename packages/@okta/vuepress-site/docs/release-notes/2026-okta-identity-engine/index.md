@@ -23,6 +23,7 @@ title: Okta Identity Engine API release notes 2026
 | [Resource indicators and multiple audiences for custom authorization servers is GA in Production](#resource-indicators-and-multiple-audiences-for-custom-authorization-servers-is-ga-in-production) | December 16, 2026 |
 | [On-demand identity verification is GA in Preview](#on-demand-identity-verification-is-ga-in-preview) | November 18, 2026 |
 | [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
+| [Developer documentation updates in 2026.51.0](#developer-documentation-updates-in-2026-51-0) | December 16, 2026 |
 | [Bug fixed in 2026.51.0](#bug-fixed-in-2026-51-0) | December 16, 2026 |
 
 #### Provisioning Tasks API is now GA in Preview
@@ -59,6 +60,12 @@ You can manage these subscriptions with the [Subscriptions API](https://develope
 
 See [Who receives email alerts](/docs/reference/rl2-monitor/#who-receives-email-alerts).
 <!-- OKTA-1299781 OKTA-1349139 -->
+
+#### Developer documentation updates in 2026.51.0
+
+* The new [Secure a Tines AI agent](/docs/guides/ai-agent-secure-tines/main/) guide is now available. Learn how to add Okta authentication to an existing Tines AI agent. <!-- OKTA-1302954 -->
+
+* The new [Secure a Microsoft Copilot Studio AI agent](/docs/guides/ai-agent-secure-microsoft-copilot-studio/main/) guide is now available. Learn how to add Okta authentication to an existing Microsoft Copilot Studio AI agent. <!-- OKTA-1322261 -->
 
 #### Bug fixed in 2026.51.0
 
