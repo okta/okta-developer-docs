@@ -137,6 +137,9 @@ GW -> MCP: Tool call\n(Bearer: downstream access token)
 
 1. The gateway sends a token exchange request to Okta. Okta validates the delegation link and returns an ID-JAG.
 1. The gateway redeems the ID-JAG at the custom authorization server that protects the remote MCP server. The authorization server returns a downstream access token.
+
+   > **Note**: Okta doesn't add the gateway to the access policies of the custom authorization server that protects the remote MCP server. This server is different from the custom authorization server that Okta creates for the gateway. An admin must add the gateway's own OAuth client to an access policy rule on the remote MCP server's custom authorization server. Allowing the AI agent's client doesn't work, because the gateway redeems the ID-JAG, not the AI agent. Without this rule, the redemption fails with the `no_matching_policy` error. See [Create a connection to a remote MCP server](/docs/guides/ai-configure-agent-gateway/#create-a-connection-to-a-remote-mcp-server).
+
 1. The gateway injects the downstream access token into the outbound call and proxies the request to the remote MCP server. The remote MCP server returns the response to the AI agent.
 
 #### XAA with an external authorization server
