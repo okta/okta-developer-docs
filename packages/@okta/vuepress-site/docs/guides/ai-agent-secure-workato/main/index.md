@@ -5,7 +5,7 @@ layout: Guides
 ---
 <ApiLifecycle access="ie" />
 
-This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls a Workato genie as the signed-in user. A Workato AI agent is a genie that you build in Workato Agent Studio. Your app owns the full flow: it exchanges the user's identity for a scoped access token that authorizes the call, finds the user's Workato Identity ID, and then sends a message to the genie over the Workato Headless API.
+This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls a Workato genie as the signed-in user. A Workato AI agent is a genie that you build in Workato Agent Studio. Your app owns the full flow. It exchanges the user's identity for a scoped access token that authorizes the call, and it finds the user's Workato Identity ID. It then sends a message to the genie over the Workato Headless API.
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Workato-specific code and configuration that consume it.
 
@@ -45,7 +45,7 @@ The integration has two parts:
 
   This logic is identical for any AI agent. You add it once as a reusable module. See [Add Okta authentication to your AI agent](#add-okta-authentication-to-your-ai-agent).
 
-* Platform integration (Workato-specific). A genie runs inside Workato and takes no customer code, and Workato doesn't document support for Okta access tokens. So your wrapper runs the exchange, and then calls the genie with a genie client API key. The wrapper names the signed-in user in the `X-IDP-User-Id` header. Workato resolves that ID to a Workato Identity user, checks that the user is in a group that has access to the genie, and passes the user's verified email, name, and Workato user ID to the genie's skills. See [Integrate the token exchange with Workato](#integrate-the-token-exchange-with-workato).
+* Platform integration (Workato-specific). A genie runs inside Workato and takes no customer code, and Workato doesn't document support for Okta access tokens. So your wrapper runs the exchange, and then calls the genie with a genie client API key. The wrapper names the signed-in user in the `X-IDP-User-Id` header. Workato resolves that ID to a Workato Identity user and checks that the user is in a group that has access to the genie. Workato then passes the user's verified email, name, and Workato user ID to the genie's skills. See [Integrate the token exchange with Workato](#integrate-the-token-exchange-with-workato).
 
 <!-- TODO: Replace this text-based diagram with an image. The diagram shows the Okta token exchange followed by the Workato Headless API calls. -->
 <!--
@@ -130,11 +130,11 @@ Register an AI agent identity in Okta for your Workato integration. The identity
 
 > **Note:** In production, register one Okta AI agent for each Workato genie, so that you can audit and revoke each one on its own. The token exchange doesn't check the AI agent's platform or external ID.
 
-<span style="color: #c0392b;">**TODO:** Confirm the two claims in the previous note against the shared AI agent token exchange docs. This source says only to register a separate Okta AI agent for the vendor's agent. It doesn't say to register one per genie, and it doesn't say that the exchange ignores the platform and external ID.</span>
+<span style="color: #c0392b;">**TODO:** Confirm the two claims in the previous note against the shared AI agent token exchange docs. This source says only to register a separate Okta AI agent for the vendor's AI agent. It doesn't say to register one per genie, and it doesn't say that the exchange ignores the platform and external ID.</span>
 
 ### Import your AI agent from Workato
 
-Importing a Workato AI agent works differently than registering an AI agent directly with its own key pair. Okta lists the genies in your Workato workspace with the Workato Developer API and registers each one as an AI agent identity in Okta.
+Importing a Workato AI agent works differently from registering an AI agent directly with its own key pair. Okta lists the genies in your Workato workspace with the Workato Developer API and registers each one as an AI agent identity in Okta.
 
 <span style="color: #c0392b;">**TODO:** Decide with engineering whether this import section ships in the guide. The engineering notes say that no real Okta import has been run and that the import details come from the provider source code only.</span>
 
@@ -219,7 +219,7 @@ Workato Identity users are the end users of a genie.
 
 The skill reads the user from the trigger context, not from the message.
 
-1. On the genie, go to **Enterprise skills**, click **Add** > **Skill** > **New skill**, and then click **Create new skill**.
+1. On the genie, go to **Enterprise skills**, and then click **Add** > **Skill** > **New skill** > **Create new skill**.
 1. Name the skill `Who am I`, select the same project, and then click **Start building**.
 1. In the **Start workflow** trigger, configure the following fields:
 
@@ -230,14 +230,14 @@ The skill reads the user from the trigger context, not from the message.
    | Inputs | None |
    | Result schema (Use JSON) | `{"user_email": "", "user_name": "", "workato_user_id": ""}` |
 
-1. Add no app action. In **Return response**, map the trigger's **Context** datapills: map `user_email` to **User email**, `user_name` to **User name**, and `workato_user_id` to **User ID**.
+1. Don't add an app action. In **Return response**, map the trigger's **Context** datapills: map `user_email` to **User email**, `user_name` to **User name**, and `workato_user_id` to **User ID**.
 1. Save the recipe and start it.
 
 <span style="color: #c0392b;">**TODO:** Decide whether this guide keeps the `Who am I` test skill as the main example or replaces it with a skill that does real work for the user. The engineering page uses it only to prove that the genie knows the verified user.</span>
 
 ### Create a custom chat interface
 
-1. On the genie, go to **Triggers**, click **Add** > **Custom interface**. You can't change the interface type later.
+1. On the genie, go to **Triggers**, and then click **Add** > **Custom interface**. You can't change the interface type later.
 1. Enter an **Interface name**, for example, `Okta XAA`.
 1. For **Authentication method**, select **Your app authenticates users via API key**. Leave **Allowed IPs** empty for testing, and restrict them in production.
 1. Click **Connect interface**. In the **API key generated** dialog, click **Copy** to copy the API key. Workato shows the key once. Store it in a secrets manager.
@@ -281,7 +281,7 @@ The `token_exchange.py` module that you create here has no dependency on Workato
 
 ## Integrate the token exchange with Workato
 
-This section is specific to Workato. Here you map the signed-in user to a Workato Identity user, call the genie over the Headless API, read its answer, and wire the result into your FastAPI app alongside the token exchange from the previous section.
+This section is specific to Workato. Here you map the signed-in user to a Workato Identity user, call the genie over the Headless API, and read its answer. You then wire the result into your FastAPI app alongside the token exchange from the previous section.
 
 ### Add the FastAPI and Workato dependencies
 
@@ -427,7 +427,7 @@ def ask_genie(prompt: str, email: str) -> str:
 
 The conversation `state` is one of `idle`, `ai_running`, `skill_processing`, or `awaiting_approval`. Workato lists messages newest first, so the first genie message in the list is the latest reply.
 
-If `state` stays `awaiting_approval`, the skill requires user confirmation. Set **Require user confirmation** to **No** on the skill, or approve the call with the Headless API `skill_approval` endpoint (`POST .../conversations/{id}/skill_approval/{call_id}`). Send `{"resolution": "approved"}` or `{"resolution": "rejected"}`. The `call_id` comes from the `skill.confirmation_required` event. A rejection can include an optional `rejection_reason`.
+If `state` stays `awaiting_approval`, the skill requires user confirmation. Set **Require user confirmation before executing skill?** to **No** on the skill, or approve the call with the Headless API `skill_approval` endpoint (`POST .../conversations/{id}/skill_approval/{call_id}`). Send `{"resolution": "approved"}` or `{"resolution": "rejected"}`. The `call_id` comes from the `skill.confirmation_required` event. A rejection can include an optional `rejection_reason`.
 
 ### Alternative: authenticate users with OAuth 2.0 PKCE
 
@@ -542,7 +542,7 @@ The following errors are specific to the Workato integration:
 | You can't edit or add a chat interface | The genie is running | Stop the genie, edit, and then start it again |
 | You can't create the end-user group | A group needs at least one user | Create the end user first |
 | The send call returns `202` but there's no answer | With `stream` set to `false`, the call is asynchronous | Poll the conversation until `state` is `idle`, and then read the messages. Or send `"stream": true` |
-| `state` stays `awaiting_approval` | The skill requires user confirmation | Set **Require user confirmation** to **No**, or approve the call with the `.../skill_approval/{call_id}` endpoint |
+| `state` stays `awaiting_approval` | The skill requires user confirmation | Set **Require user confirmation before executing skill?** to **No**, or approve the call with the `.../skill_approval/{call_id}` endpoint |
 | The genie answers without calling the skill, or answers with an email that someone typed in the chat | The job description doesn't force the skill, or it allows identity from chat | Use the job description in [Create the genie](#create-the-genie). Map only **Context** datapills in the skill |
 | The genie client API key is lost | Workato shows the key only once | Create a new client key on the custom chat interface |
 | The user lookup returns no user | The user's Okta email address doesn't match the email of a Workato Identity user | Add the user in Workato Identity, or provision users from Okta |
