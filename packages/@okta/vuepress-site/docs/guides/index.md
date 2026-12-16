@@ -233,6 +233,7 @@ guides:
  - add-logingov-idp
  - policy-simulation
  - idv-integration
+ - on-demand-identity-verification
  - device-signal-collection-policies
  - user-identification-policies
  - authenticators-tac-authenticator
