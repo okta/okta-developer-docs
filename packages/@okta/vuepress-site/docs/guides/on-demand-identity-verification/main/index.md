@@ -34,11 +34,7 @@ For example, your app might request verification before it approves a large paym
 
 On-demand identity verification lets your app ask Okta to perform IDV on a user. Your app redirects the user's browser to Okta, and Okta sends the user to an IDV vendor that you configured in your org, such as Persona, CLEAR, or Incode. After the user completes verification with the vendor, your app receives a signed ID token that says whether the user was verified. Your app then decides what to do with that result.
 
-<!-- TODO (Brian): Add a diagram. Show the app, Okta, and the IDV vendor, ending with the app receiving the signed result. Source for the diagram: https://oktainc.atlassian.net/browse/OKTA-1314959 -->
-
-<!--
-App -> Okta (/authorize) -> IDV vendor -> Okta -> App (code at redirect_uri) -> Okta (/token) -> App (signed ID token with the result)
--->
+![Sequence diagram that shows the user's browser sending an authorize request to Okta, Okta redirecting the user to the IDV vendor, the vendor returning the result to Okta, Okta redirecting to the app with an authorization code, and the app exchanging the code at the token endpoint for a signed ID token that has the verification result.](/img/guides/on-demand-identity-verification/on-demand-idv-flow-diagram-1348313.svg)
 
 Keep these points in mind as you design your integration:
 
