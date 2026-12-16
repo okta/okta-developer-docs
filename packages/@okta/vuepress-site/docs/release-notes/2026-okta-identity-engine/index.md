@@ -22,6 +22,7 @@ title: Okta Identity Engine API release notes 2026
 | [Application Grants API support for Client ID Metadata Document (CIMD) apps](#application-grants-api-support-for-client-id-metadata-document-cimd-apps) | December 16, 2026 |
 | [Resource indicators and multiple audiences for custom authorization servers is GA in Production](#resource-indicators-and-multiple-audiences-for-custom-authorization-servers-is-ga-in-production) | December 16, 2026 |
 | [On-demand identity verification is GA in Preview](#on-demand-identity-verification-is-ga-in-preview) | November 18, 2026 |
+| [Attack protection policy is GA in Preview](#attack-protection-policy-is-ga-in-preview) | November 11, 2026 |
 | [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
 | [Developer documentation updates in 2026.51.0](#developer-documentation-updates-in-2026-51-0) | December 16, 2026 |
 | [Bug fixed in 2026.51.0](#bug-fixed-in-2026-51-0) | December 16, 2026 |
@@ -49,6 +50,11 @@ Your OIDC apps can now request identity verification (IDV) for a specific user a
 
 To start verification, send a `GET /oauth2/v1/authorize` request to the org authorization server with the new `acr_values` value `urn:okta:identity-assurance:idv`, plus the `idv_integration_id` and `login_hint` parameters. After the user completes verification, exchange the authorization code at `POST /oauth2/v1/token` using the new `urn:okta:params:oauth:grant-type:identity-assurance` grant type. The ID token is returned in the `access_token` field. To use the flow, add the new grant type to the app's `grant_types` in the Apps API.
 <!-- OKTA-1258338 IDV_TRANSACTIONAL_IDENTITY_ASSURANCE -->
+
+#### Attack protection policy is GA in Preview
+
+Bot protection currently uses one detection threshold and one action for every protected flow. Admins have to choose between letting more bots through on sign-up or adding friction to every sign-in. With the attack protection policy, admins create a rule for each sign-in, sign-up, and password reset flow, with its own bot likeliness threshold and action. See the [Policy API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy). This policy lets admins enforce Okta Challenge where bot traffic costs the most and monitor the rest. When you enable the feature, your existing bot protection settings migrate to the policy automatically, and, after you turn on Attack Protection, changes made with the [Bot Protection APIs](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/botprotection) no longer take effect. See also [Attack protection](https://help.okta.com/okta_help.htm?type=oie&id=itp-attack-protection).
+<!-- OKTA-1153230 ATTACK_PROTECTION_CONFIGURATION_RULES -->
 
 #### Rate limit notifications available for standard admin roles
 
@@ -306,7 +312,7 @@ The device details page for managed Windows devices now shows Desktop MFA (DMFA)
 | [Passkey (FIDO2 WebAuthn) support for user identification policies is GA in Production](#passkey-fido2-webauthn-support-for-user-identification-policies-is-ga-in-production) | November 11, 2026 |
 | [Multiple platform mappings and external ID filter for AI agents](#multiple-platform-mappings-and-external-id-filter-for-ai-agents) | November 11, 2026 |
 | [AI agent attributes in custom claims is GA in preview](#ai-agent-attributes-in-custom-claims-is-ga-in-preview) | November 11, 2026 |
-| [Attack protection policy](#attack-protection-policy) | November 11, 2026 |
+| [Attack protection policy is EA](#attack-protection-policy-is-ea) | November 11, 2026 |
 | [Start API Integration Actions integrations from the Home page is GA in Production](#start-api-integration-actions-integrations-from-the-home-page-is-ga-in-production)| |
 | [Support cases for ISV integration and submission help](#support-cases-for-isv-integration-and-submission-help) |
 | [Bugs fixed in 2026.46.0](#bugs-fixed-in-2026-46-0)| November 11, 2026 |
@@ -336,7 +342,7 @@ In the [AI Agent Registrations API](https://developer.okta.com/docs/api/secures-
 
 Okta Expression Language now supports the `agent` object in custom claims. Use `agent.id` and `agent.profile` attributes, such as `agent.profile.name`, to add AI agent data to access tokens. This allows resource servers to identify which AI agent is calling them. <!-- SECURE_AI_AGENTS_EL_CONTEXT OKTA-1303899 OKTA-1293195 preview 11.12.2026 2026.46.0-->
 
-#### Attack protection policy
+#### Attack protection policy is EA
 
 Bot protection currently uses one detection threshold and one action for every protected flow. Admins have to choose between letting more bots through on sign-up or adding friction to every sign-in. With the attack protection policy, admins create a rule for each sign-in, sign-up, and password reset flow, with its own bot likeliness threshold and action. See the [Policy API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy).This policy lets admins enforce Okta Challenge where bot traffic costs the most and monitor the rest. When you enable the feature, your existing bot protection settings migrate to the policy automatically, and, after you turn on Attack Protection, changes made with the [Bot Protection APIs](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/botprotection) no longer take effect. See also [Attack protection](https://help.okta.com/okta_help.htm?type=oie&id=itp-attack-protection).
 
