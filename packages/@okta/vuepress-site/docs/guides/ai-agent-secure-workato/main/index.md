@@ -5,13 +5,13 @@ layout: Guides
 ---
 <ApiLifecycle access="ie" />
 
-This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls a Workato genie as the signed-in user. A Workato AI agent is a genie that you build in Workato Agent Studio. Your app owns the full flow. It exchanges the user's identity for a scoped access token that authorizes the call, and it finds the user's Workato Identity ID. It then sends a message to the genie over the Workato Headless API.
+This guide shows you how to build a FastAPI wrapper that authenticates users with Okta, performs Okta's two-step token exchange internally, and then calls a Workato genie as the signed-in user. A Workato AI agent is a genie that you build in the Workato Agent Studio. Your app owns the full flow. It exchanges the user's identity for a scoped access token that authorizes the call, and it finds the user's Workato Identity ID. It then sends a message to the genie over the Workato Headless API.
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Workato-specific code and configuration that consume it.
 
 > **Note**: To enable AI agent token exchange, you must first subscribe to Okta for AI Agents. Contact your Okta account team to enable the feature.
 
-<span style="color: #c0392b;">**TODO:** Confirm the title with engineering. The source material covers Workato genies only, so a title such as "Secure a Workato genie" or "Secure a Workato Genies AI agent" may match the Workato product name better than "Secure a Workato AI agent". The Databricks guide names Genie in its title. The slug (`ai-agent-secure-workato`) becomes a permanent URL path.</span>
+<span style="color: #c0392b;">**TODO:** Confirm the title with engineering. The source material covers Workato genies only, so a title such as "Secure a Workato genie" or "Secure a Workato Genies AI agent" may match the Workato product name better than "Secure a Workato AI agent." The Databricks guide names the genie in its title. The slug (`ai-agent-secure-workato`) becomes a permanent URL path.</span>
 
 ---
 
@@ -19,14 +19,14 @@ The Okta authentication is a two-step token exchange that's the same for any AI 
 
 * Understand what a registered AI agent must do to authenticate as a signed-in user with Okta.
 * Add a token exchange module to your AI agent.
-* Set up a Workato genie with a custom chat interface and end-user access.
+* Set up a workato genie with a custom chat interface and end-user access.
 * Call the genie over the Headless API as the signed-in user.
 * Verify and test the end-to-end flow with a real Okta ID token.
 
 #### What you need
 
 * An [Identity Engine](/docs/concepts/oie-intro/) org with the Okta for AI Agents feature enabled
-* A Workato workspace with Agent Studio and the Headless API enabled. The Headless API is available in the Workato data centers that support Agentic. <span style="color: #c0392b;">**TODO:** Confirm with engineering whether a workspace still needs Workato to enable the Headless API. The engineering notes (2026-10-27) say private beta and to ask the Workato Customer Success Manager. Workato's Headless API reference doesn't mention a beta or an enablement step. If enablement is still needed, restore the sentence that tells readers to ask their Customer Success Manager, and update the troubleshooting row.</span>
+* A Workato workspace with Agent Studio and the Headless API enabled. The Headless API is available in the Workato data centers that support agentic. <span style="color: #c0392b;">**TODO:** Confirm with engineering whether a workspace still needs workato to enable the headless API. The engineering notes (2026-10-27) say private Beta and to ask the workato customer success manager. Workato's headless API reference doesn't mention a Beta or an enablement step. If enablement is still needed, restore the sentence that tells readers to ask their customer success manager, and update the troubleshooting row.</span>
 * A Workato builder role that has the **Custom chat interface** privilege under **Genie building**
 * A Workato AI agent identity registered in Okta. See [Register your AI agent in Okta](#register-your-ai-agent-in-okta).
 * [Python](https://www.python.org/) 3.10 or later
@@ -113,7 +113,7 @@ Register an AI agent identity in Okta for your Workato integration. The identity
 
 1. In the Admin Console, go to **Directory** > **AI Agents**, click **Register AI agent**, and then select **Register manually**.
 1. On the **Profile** page, enter a **Name** and, optionally, a **Description**, for example, `workato-xaa-poc`. Under **Identifier**, select the **Platform** and enter the **External ID**. <span style="color: #c0392b;">**TODO:** Confirm the exact **Platform** entry for Workato in the Admin Console and the **External ID** value to enter. Engineering's notes give the import platform value as `WORKATO_AGENTS` and the genie's `id` as the import's external ID, but they don't show the manual registration form.</span> Click **Next**.
-1. On the **User access** page, link the OIDC web app that signs users in. Either create a new OIDC app linked to this AI agent, or select your existing OIDC app. You can also complete this step later on the **User access** tab.
+1. On the **User access** page, link the OIDC web app that signs users in. Either create an OIDC app linked to this AI agent, or select your existing OIDC app. You can also complete this step later on the **User access** tab.
 
    > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
 
@@ -138,7 +138,7 @@ Importing a Workato AI agent works differently from registering an AI agent dire
 
 <span style="color: #c0392b;">**TODO:** Decide with engineering whether this import section ships in the guide. The engineering notes say that no real Okta import has been run and that the import details come from the provider source code only.</span>
 
-<span style="color: #c0392b;">**TODO:** Confirm how a customer turns on Workato AI agent imports. Engineering's notes say that `workato` isn't in the default set of apps that are eligible for AI agent imports, and that the core import feature flags must be on. Neither is a step that a customer can complete without Okta. Confirm whether the account team enables it, as for Databricks.</span>
+<span style="color: #c0392b;">**TODO:** Confirm how a customer turns on the Workato AI agent imports. Engineering's notes say that `workato` isn't in the default set of apps that are eligible for AI agent imports, and that the core import feature flags must be on. Neither is a step that a customer can complete without Okta. Confirm whether the account team enables it, as for databricks.</span>
 
 You need the super admin role in Okta and a Workato Developer API client that can list genies. To create the client in Workato:
 
@@ -150,9 +150,9 @@ You need the super admin role in Okta and a Workato Developer API client that ca
 
 > **Note:** Because the API client has project access, the import finds only the genies in the projects that you select. To create or edit API clients, you need the workspace root email, the Environment admin role, or a custom role with the Client and access profiles privilege.
 
-<span style="color: #c0392b;">**TODO:** Confirm which endpoint to select in the client role for `GET /api/agentic/genies`. Workato's API clients page doesn't name the Agent Studio endpoints, and the Agent Studio Developer API reference doesn't name a privilege. Also confirm that the token appears before you click **Save**, and the effect of project scoping on the import.</span>
+<span style="color: #c0392b;">**TODO:** Confirm which endpoint to select in the client role for `GET /api/agentic/genies`. Workato's API clients page doesn't name the Agent studio endpoints, and the Agent studio developer API reference doesn't name a privilege. Also confirm that the token appears before you click **Save**, and the effect of project scoping on the import.</span>
 
-<span style="color: #c0392b;">**TODO:** Add the **AI agent import** tab steps in the Admin Console (the tab name, field labels, and button labels), and a screenshot. No real Okta import has been run. The engineering notes for the import come from the provider source code.</span>
+<span style="color: #c0392b;">**TODO:** Add the steps for **AI agent import** tab in the Admin Console (the tab name, field labels, and button labels), and a image. No real Okta import has been run. The engineering notes for the import come from the provider source code.</span>
 
 The import form collects the following values:
 
@@ -174,24 +174,24 @@ Okta skips genies that have no `id` or `name`, and imports duplicate IDs once. I
 
 > **Important:** The import and the token exchange are independent. Importing a genie doesn't configure it for the token exchange, and the token exchange doesn't need the genie to be imported. They also use different Workato credentials. The import uses a Developer API client key against the Workato Developer API. The runtime calls in this guide use a genie client API key against the Headless API.
 
-> **Note:** Importing an AI agent creates a new AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points at the one that you intend to use.
+> **Note:** Importing an AI agent creates a AI agent identity in Okta with its own client ID and key pair. If you also registered an AI agent manually for testing, you now have two unrelated AI agent identities. Make sure that `AGENT_CLIENT_ID` in your wrapper points at the one that you intend to use.
 
 ## Set up Workato for the genie
 
 Complete these tasks in Workato before you add the integration code. Your wrapper needs the genie handle, the genie client API key, and the user's Workato Identity ID.
 
-<span style="color: #c0392b;">**TODO:** Confirm the remaining navigation labels in the Workato console. Workato's documentation confirms these steps: **Create genie** and **Start building**, **Enterprise skills** > **Add** > **Skill** > **New skill** > **Create new skill**, **Triggers** > **Add** > **Custom interface**, **End user access** > **Add user groups**, and **Workspace admin** > **End users** > **Add end user**. It doesn't cover these steps, which come only from the engineering notes: **Workspace admin** > **Authentication & Groups** > **Create end-user group**, **Job description** > **Edit**, and starting the genie in the console. An unverified review says that the Workato Identity documentation covers the end-user group steps and that **Job description** > **Edit** opens the system prompt.</span>
+<span style="color: #c0392b;">**TODO:** Confirm the remaining navigation labels in the workato console. workato's documentation confirms these steps: **Create genie** and **Start building**, **Enterprise skills** > **Add** > **Skill** > **New skill** > **Create new skill**, **Triggers** > **Add** > **Custom interface**, **end user access** > **Add user groups**, and **Workspace admin** > **End users** > **Add end user**. It doesn't cover these steps, which come only from the engineering notes: **Workspace admin** > **Authentication & Groups** > **Create end user group**, **Job description** > **Edit**, and starting the genie in the console. An unverified review says that the Workato identity documentation covers the end user group steps and that **Job description** > **Edit** opens the system prompt.</span>
 
 ### Add an end user
 
 Workato Identity users are the end users of a genie.
 
 1. In Workato, go to **Workspace admin** > **End users**, and then click **Add end user**.
-1. Enter the user's full name. For **Email address**, enter the user's Okta email address.
+1. Enter the user's full name. For the **Email address**, enter the user's Okta email address.
 1. Under **Environment access**, select the environment that the genie lives in. If the workspace has no environments, there's only one environment.
-1. Click **Add**. Copy the user's **ID**. Workato expects this value in the `X-IDP-User-Id` header. <span style="color: #c0392b;">**TODO:** Confirm where Workato shows the Workato Identity user ID. Workato's "Add end user manually" page doesn't say. If the console doesn't show it, replace this step with the IAM lookup in the integration code.</span>
+1. Click **Add**. Copy the user's **ID**. Workato expects this value in the `X-IDP-User-Id` header. <span style="color: #c0392b;">**TODO:** Confirm where workato shows the workato identity user ID. workato's "Add end user manually" page doesn't say. If the console doesn't show it, replace this step with the IAM lookup in the integration code.</span>
 
-> **Note:** For production, don't add users by hand. Provision Workato Identity users from Okta with SAML single sign-on and just-in-time provisioning, or with SCIM provisioning.
+> **Note:** For production, don't add users by hand. Provision Workato Identity users from Okta with SAML single sign-on and Just-In-Time provisioning, or with SCIM provisioning.
 
 ### Create an end-user group
 
@@ -239,13 +239,13 @@ The skill reads the user from the trigger context, not from the message.
 
 1. On the genie, go to **Triggers**, and then click **Add** > **Custom interface**. You can't change the interface type later.
 1. Enter an **Interface name**, for example, `Okta XAA`.
-1. For **Authentication method**, select **Your app authenticates users via API key**. Leave **Allowed IPs** empty for testing, and restrict them in production.
+1. For the **Authentication method**, select **Your app authenticates users via API key**. Leave **Allowed IPs** empty for testing, and restrict them in production.
 1. Click **Connect interface**. In the **API key generated** dialog, click **Copy** to copy the API key. Workato shows the key once. Store it in a secrets manager.
 1. Click **Next: Test your interface**, and then click **Add chat interface**. The test steps are optional.
 
 You can also create the same client with the Workato Developer API: `POST /api/agentic/genies/clients` with a `client_name` and `auth.type` set to `api_key`. The response returns the client's `client_id`, `api_key`, and `base_host`. Workato returns the 64-character `api_key` only once. A client can belong to only one genie at a time.
 
-<span style="color: #c0392b;">**TODO:** Decide whether to document the Developer API here. Workato's Agent Studio Developer API reference documents the endpoint, but doesn't name the privilege that the creating client needs, and engineering didn't run it.</span>
+<span style="color: #c0392b;">**TODO:** Decide whether to document the developer API here. workato's agent studio developer API reference documents the endpoint, but doesn't name the privilege that the creating client needs, and engineering didn't run it.</span>
 
 ### Grant the group access and start the genie
 
@@ -253,7 +253,7 @@ You can also create the same client with the Workato Developer API: `POST /api/a
 1. Start the genie. You can change a chat interface only while the genie is stopped, so start the genie last. You can also start it with the Developer API: `POST /api/agentic/genies/{id}/start`.
 1. Copy the genie handle. It starts with `gin-`. The Headless API path uses it. It's the `id` field in the response of `GET /api/agentic/genies`.
 
-<span style="color: #c0392b;">**TODO:** Confirm where the Agent Studio console shows the genie handle. Workato's Developer API reference documents it as the genie's `id` (it begins with `gin-`), but the "Create your first genie" and "Chat interface" pages don't say where the console shows it. Also confirm where the console shows the start control for a genie.</span>
+<span style="color: #c0392b;">**TODO:** Confirm where the agent studio console shows the genie handle. Workato's developer API reference documents it as the genie's `id` (it begins with `gin-`), but the "Create your first genie" and "Chat interface" pages don't say where the console shows it. Also confirm where the console shows the start control for a genie.</span>
 
 ## Collect your configuration values
 
@@ -268,10 +268,10 @@ Your FastAPI app reads these values as environment variables. The token exchange
 | `WORKATO_GENIE_API_HOST` | The Headless API host for your data center, for example, `https://genie-api.workato.com` | Workato Headless API documentation for your data center |
 | `WORKATO_GENIE_HANDLE` | The genie handle, which starts with `gin-` | The genie in Agent Studio. See [Grant the group access and start the genie](#grant-the-group-access-and-start-the-genie). |
 | `WORKATO_GENIE_CLIENT_KEY` | The genie client API key | Shown once when you create the custom chat interface |
-| `WORKATO_API_HOST` | The Workato Developer API host for your data center, for example, `https://app.workato.com` | The Workato data center overview lists the sign-in host for each data center, for example, `https://app.workato.com` for the US data center. <span style="color: #c0392b;">**TODO:** Confirm that the Developer API host is the same as the sign-in host for each data center. Workato's data center overview lists only the sign-in URLs.</span> |
+| `WORKATO_API_HOST` | The Workato Developer API host for your data center, for example, `https://app.workato.com` | The Workato data center overview lists the sign-in host for each data center, for example, `https://app.workato.com` for the US data center. <span style="color: #c0392b;">**TODO:** Confirm that the developer API host is the same as the sign-in host for each data center. Workato's data center overview lists only the sign-in URLs.</span> |
 | `WORKATO_API_TOKEN` | The token of a Workato Developer API client that has permission to read Workato Identity users | In Workato, go to **Workspace admin** > **API clients**, create a client, and assign it a role that enables the IAM endpoints. To enable them, go to **Workspace admin** > **API clients** > **API client roles**, select an existing admin role or click **Add client role**, select **Admin**, expand **IAM** under **Workspace details**, select the endpoints that you need, and click **Save changes**. <span style="color: #c0392b;">**TODO:** Confirm which IAM endpoint to select for `GET /api/iam/users`. Workato's documentation doesn't name the endpoint or privilege.</span> |
 
-<span style="color: #c0392b;">**TODO:** Confirm the Headless API host for data centers other than the US. Engineering tested only the US data center, where the Headless API host is `genie-api.workato.com`. Workato's Headless API reference lists only the US row. The sign-in hosts for the other data centers are `app.eu.workato.com`, `app.jp.workato.com`, `app.sg.workato.com`, `app.au.workato.com`, `app.il.workato.com`, `app.kr.workato.com`, and `app.uk.workato.com`. The response that creates a genie client returns the client's `base_host`, so confirm whether that is the way to find the Headless API host.</span>
+<span style="color: #c0392b;">**TODO:** Confirm the headless API host for data centers other than the US. Engineering tested only the US data center, where the Headless API host is `genie-api.workato.com`. Workato's headless API reference lists only the US row. The sign-in hosts for the other data centers are `app.eu.workato.com`, `app.jp.workato.com`, `app.sg.workato.com`, `app.au.workato.com`, `app.il.workato.com`, `app.kr.workato.com`, and `app.uk.workato.com`. The response that creates a genie client returns the client's `base_host`, so confirm whether that is the way to find the Headless API host.</span>
 
 ## Add Okta authentication to your AI agent
 
@@ -337,7 +337,7 @@ def get_workato_user_id(email: str) -> str:
     return users[0]["id"]
 ```
 
-<span style="color: #c0392b;">**TODO:** Engineering's test passed the user's Workato Identity ID to the probe directly, so it never ran this lookup. Run it once against a live workspace to confirm the lookup returns the expected user. Workato's Workato Identity IAM API reference documents the response as an object with a `data` array of users (each with `id`, `email`, `name`, and `status`), plus `total` and `page`.</span>
+<span style="color: #c0392b;">**TODO:** Engineering's test passed the user's workato identity ID to the probe directly, so it never ran this lookup. Run it once against a live workspace to confirm the lookup returns the expected user. Workato's Workato Identity IAM API reference documents the response as an object with a `data` array of users (each with `id`, `email`, `name`, and `status`), plus `total` and `page`.</span>
 
 The lookup result doesn't change often, so you can cache it by email. Don't cache the Okta tokens.
 
@@ -435,7 +435,7 @@ In API key mode, Workato trusts your wrapper to name the right user. For a stron
 
 This variant needs a one-time SAML federation between Okta and Workato Identity, and a user-facing sign-in step. This guide doesn't cover it.
 
-<span style="color: #c0392b;">**TODO:** Decide whether to document the PKCE variant in this guide or link to Workato's documentation. Engineering didn't run it.</span>
+<span style="color: #c0392b;">**TODO:** Decide whether to document the PKCE variant in this guide or link to workato's documentation. Engineering didn't run it.</span>
 
 ## Wire it into the FastAPI entry point
 
@@ -529,7 +529,7 @@ A successful response includes the genie's answer. In this example, the genie na
 
 To confirm that the identity comes from Okta and Workato, check that the email in the answer matches the `email` claim in the `id_token`, and that the access token has the user as `sub` and the AI agent's `wlp` client ID as `cid`.
 
-<span style="color: #c0392b;">**TODO:** Capture a sample response from a live run of this guide's wrapper and replace the example values. Engineering ran the same sequence with a private probe script, not with this FastAPI wrapper. Also confirm where the conversation and the skill run appear in Workato. Engineering expects them under the genie and the recipe's job history, but didn't capture them. Workato's Developer API reference documents `GET /api/agentic/genies/{genie_id}/conversations` and `.../conversations/{conversation_id}/events`, which can retrieve the same information. The console location comes from an unverified lookup that says to open the genie's **Conversations** tab in Agent Studio and the `Who am I` recipe's **Jobs** tab.</span>
+<span style="color: #c0392b;">**TODO:** Capture a sample response from a live run of this guide's wrapper and replace the example values. Engineering ran the same sequence with a private probe script, not with this FastAPI wrapper. Also confirm where the conversation and the skill run appear in Workato. Engineering expects them under the genie and the recipe's job history, but didn't capture them. Workato's Developer API reference documents `GET /api/agentic/genies/{genie_id}/conversations` and `.../conversations/{conversation_id}/events`, which can retrieve the same information. The console location comes from an unverified lookup that says to open the genie's **conversations** tab in agent studio and the `Who am I` recipe's **jobs** tab.</span>
 
 ## Troubleshoot your integration
 
@@ -538,16 +538,16 @@ The following errors are specific to the Workato integration:
 | Error | Root cause | Fix |
 | --- | --- | --- |
 | Your client code can't find `conversation_id`, `state`, or `messages`, although the call returned `200` | Every Headless API response wraps its body in `{"result": {...}}` | Read `result.<field>` |
-| **Custom interface** isn't offered on the genie | The Headless API isn't enabled for the workspace, or the builder role lacks the privilege | Confirm that the Headless API is available for your workspace. Contact Workato if it isn't. Add **Custom chat interface** under **Genie building** to the role |
+| **Custom interface** isn't offered on the genie | The Headless API isn't enabled for the workspace, or the builder role lacks the privilege | Confirm that the Headless API is available for your workspace. Contact Workato if it isn't. Add a **Custom chat interface** under **Genie building** to the role |
 | You can't edit or add a chat interface | The genie is running | Stop the genie, edit, and then start it again |
 | You can't create the end-user group | A group needs at least one user | Create the end user first |
 | The send call returns `202` but there's no answer | With `stream` set to `false`, the call is asynchronous | Poll the conversation until `state` is `idle`, and then read the messages. Or send `"stream": true` |
 | `state` stays `awaiting_approval` | The skill requires user confirmation | Set **Require user confirmation before executing skill?** to **No**, or approve the call with the `.../skill_approval/{call_id}` endpoint |
 | The genie answers without calling the skill, or answers with an email that someone typed in the chat | The job description doesn't force the skill, or it allows identity from chat | Use the job description in [Create the genie](#create-the-genie). Map only **Context** datapills in the skill |
-| The genie client API key is lost | Workato shows the key only once | Create a new client key on the custom chat interface |
+| The genie client API key is lost | Workato shows the key only once | Create a client key on the custom chat interface |
 | The user lookup returns no user | The user's Okta email address doesn't match the email of a Workato Identity user | Add the user in Workato Identity, or provision users from Okta |
 
-<span style="color: #c0392b;">**TODO:** Add the Workato and Okta import error strings after a real Okta import run. The engineering notes don't include any import error messages, and the import is sourced from the provider code only.</span>
+<span style="color: #c0392b;">**TODO:** Add the workato and Okta import error strings after a real Okta import run. The engineering notes don't include any import error messages, and the import is sourced from the provider code only.</span>
 
 The following errors come from the Okta token exchange and are covered in [Set up imported AI agent token exchange: Troubleshooting](/docs/guides/ai-agent-third-party-token-exchange/main/#troubleshooting):
 
