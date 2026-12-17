@@ -47,8 +47,6 @@ redirects:
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/
   - from: /docs/api/rest/authn.html
     to: /docs/reference/api/authn/
-  - from: /docs/reference/api/index.html
-    to: /docs/reference/
   - from: /docs/api/rest/events.html
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/SystemLog/
   - from: /docs/api/resources/factor_admin.html
@@ -1217,15 +1215,11 @@ redirects:
     to: https://www.okta.com/integrate/documentation/promotion/
   - from: /docs/api/resources/index.html
     to: /docs/reference/
-  - from: /docs/reference/api/index.html
-    to: /docs/reference/
   - from: /docs/api/resources/oauth2/index.html
     to: https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/
   - from: /docs/api/resources/oauth2
     to: https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/
   - from: /docs/api/resources/oauth2.html
-    to: https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/
-  - from: /docs/api/resources/oauth2/index.html
     to: https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/
   - from: /docs/api/resources/social_authentication.html
     to: /docs/concepts/social-login/
@@ -1237,8 +1231,6 @@ redirects:
     to: /docs/reference/error-codes/
   - from: /use_cases/api_security/index.html
     to: /docs/concepts/api-access-management/
-  - from: /guides/custom-url-domain/overview/index.html
-    to: /docs/guides/custom-url-domain/main/
   - from: /guides/custom-url-domain/enable-the-custom-domain/index.html
     to: /docs/guides/custom-url-domain/main/#enable-the-custom-domain
   - from: /guides/custom-url-domain/gather-information/index.html
@@ -1267,32 +1259,6 @@ redirects:
     to: /docs/guides/custom-hosted-signin/overview/
   - from: /guides/custom-hosted-signin/use-macros-and-request-context/index.html
     to: /docs/guides/custom-hosted-signin/use-macros-and-request-context/
-  - from: /guides/sign-users-out/-/before-you-begin/index.html
-    to: /docs/guides/sign-users-out/-/before-you-begin/
-  - from: /guides/sign-users-out/-/next-steps/index.html
-    to: /docs/guides/sign-users-out/-/next-steps/
-  - from: /guides/sign-users-out/-/sign-out-of-okta/index.html
-    to: /docs/guides/sign-users-out/-/sign-out-of-okta/
-  - from: /guides/sign-users-out/-/sign-out-of-your-app/index.html
-    to: /docs/guides/sign-users-out/-/sign-out-of-your-app/
-  - from: /guides/sign-users-out/aspnet/before-you-begin/index.html
-    to: /docs/guides/sign-users-out/aspnet/before-you-begin/
-  - from: /guides/sign-users-out/aspnet/next-steps/index.html
-    to: /docs/guides/sign-users-out/aspnet/next-steps/
-  - from: /guides/sign-users-out/aspnet/sign-out-of-okta/index.html
-    to: /docs/guides/sign-users-out/aspnet/sign-out-of-okta/
-  - from: /guides/sign-users-out/aspnet/sign-out-of-your-app/index.html
-    to: /docs/guides/sign-users-out/aspnet/sign-out-of-your-app/
-  - from: /guides/sign-users-out/springboot/before-you-begin/index.html
-    to: /docs/guides/sign-users-out/springboot/before-you-begin/
-  - from: /guides/sign-users-out/springboot/next-steps/index.html
-    to: /docs/guides/sign-users-out/springboot/next-steps/
-  - from: /guides/sign-users-out/springboot/sign-out-of-okta/index.html
-    to: /docs/guides/sign-users-out/springboot/sign-out-of-okta/
-  - from: /use_cases/promote-oan-integration/index.html
-    to: https://www.okta.com/integrate/documentation/promotion/
-  - from: /guides/sign-users-out/springboot/sign-out-of-your-app/index.html
-    to: /docs/guides/sign-users-out/springboot/sign-out-of-your-app/
   - from: /guides/add-saml-idp/index.html
     to: /docs/guides/add-saml-idp/
   - from: /guides/create-an-api-token/index.html
@@ -1389,8 +1355,6 @@ redirects:
     to: /docs/
   - from: /documentation.html
     to: /docs/
-  - from: /reference
-    to: /docs/reference/
   - from: /reference.html
     to: /docs/reference/
   - from: /standards/OIDC
@@ -1903,8 +1867,6 @@ redirects:
     to: /docs/guides/submit-oin-app/openidconnect/main/
   - from: /docs/guides/build-sso-integration/openidconnect/submit-your-app/index.html
     to: /docs/guides/submit-oin-app/openidconnect/main/
-  - from: /docs/guides/build-sso-integration/saml2/submit-your-app/index.html
-    to: /docs/guides/submit-oin-app/saml2/main/
   - from: /docs/guides/build-provisioning-integration/prepare-guide/index.html
     to: /docs/guides/scim-provisioning-integration-test/main/#next-steps
   - from: /docs/api/resources/oidc.html/index.html
@@ -3171,8 +3133,6 @@ redirects:
     to: /docs/guides/secure-hooks/
   - from: /docs/guides/common-hook-set-up-steps/nodejs/main
     to: /docs/guides/secure-hooks/
-  - from: /docs/guides/unlock-mobile-app-with-biometrics/ios/next-steps/index.html
-    to: /docs/guides/unlock-mobile-app-with-biometrics/ios/main/
   - from: /docs/guides/shared-sso-android-ios/-/overview
     to: /docs/guides/shared-sso-android-ios/
   - from: /docs/guides/shared-sso-android-ios/-/session-and-persistent-sso
@@ -4747,54 +4707,6 @@ redirects:
     to: /docs/guides/sign-into-web-app-redirect/
   - from: /docs/guides/sign-into-web-app/index.html
     to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-web-app/index.html
-    to: /docs/guides/sign-into-web-app-redirect/
-  - from: /docs/guides/sign-into-spa/
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/index.html
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/index.html
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/index.html
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/index.html
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/
-    to: /docs/guides/sign-into-spa-redirect/
-  - from: /docs/guides/sign-into-spa/index.html
-    to: /docs/guides/sign-into-spa-redirect/
   - from: /docs/guides/sign-into-spa/
     to: /docs/guides/sign-into-spa-redirect/
   - from: /docs/guides/sign-into-spa/index.html
@@ -5313,8 +5225,6 @@ redirects:
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/
   - from: /docs/reference/api/user-types
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/
-  - from: /docs/reference/api/users
-    to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/User/
   - from: /docs/reference/api/xaas
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/IdentitySource/
   - from: /docs/reference/api/zones
