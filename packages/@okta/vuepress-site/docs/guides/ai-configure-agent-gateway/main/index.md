@@ -235,7 +235,7 @@ Replace `{id}` with the `id` from the create response. If the `id` is `rst1a2b3c
 orn:okta:idp:00o1n8sbwArJ7OQRw406:token-request-settings:rst1a2b3c4d5e6f7g8h9
 ```
 
-When an Okta custom authorization server protects the remote MCP server, add the gateway to that authorization server's policy. Use the existing custom authorization server settings in the Admin Console. See [Create access policies](/docs/guides/customize-authz-server/main/#create-access-policies).
+When an Okta custom authorization server protects the remote MCP server, add the gateway's OAuth client to an access policy on that authorization server. Okta doesn't do this for you. To find the client, search by the gateway's name. Don't select the AI agent's client, because the gateway redeems the ID-JAG, not the AI agent. If no policy allows the gateway's client, tool calls fail with the `no_matching_policy` error. In the System Log event for the denial, the `actor.detailEntry.subjectProfile` is `virtual_mcp_server`, and the `actor.id` is the gateway ID. See [Create access policies](/docs/guides/customize-authz-server/main/#create-access-policies).
 
 See [Create a virtual MCP connection](https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/tags/virtualmcpconnections/other/createvirtualmcpconnection).
 
