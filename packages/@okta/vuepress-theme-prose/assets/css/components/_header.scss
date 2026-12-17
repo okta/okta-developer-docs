@@ -16,11 +16,6 @@ header.page-header .header--logo {
   line-height: 0;
 }
 
-header.page-header .header--logo img {
-  width: 180px;
-  height: 28px;
-}
-
 header.page-header .menu--slideout {
   display: flex;
   flex: 1 0 auto;
@@ -197,11 +192,6 @@ header.page-header .link:focus {
     height: 60px;
   }
 
-  header.page-header .header--logo > img {
-    width: 180px;
-    height: 28px;
-  }
-
   header.page-header ul.menu--items > li + li {
     margin-left: 23px;
   }
@@ -247,11 +237,6 @@ header.page-header .link:focus {
 @include media("<desktop-lg") {
   header.page-header {
     padding: 0 16px;
-  }
-
-  header.page-header .header--logo > img {
-    width: 157px;
-    height: 22px;
   }
 
   header.page-header .mobile--toggles {
