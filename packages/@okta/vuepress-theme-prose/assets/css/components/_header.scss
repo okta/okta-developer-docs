@@ -10,10 +10,8 @@ header.page-header {
   background-color: #191919;
 }
 
-header.page-header .header--logo {
-  flex-shrink: 0;
-
-  line-height: 0;
+header.page-header .header--actions {
+  margin-left: auto;
 }
 
 header.page-header .menu--slideout {
@@ -28,7 +26,6 @@ header.page-header .menu--items:last-child {
 
 header.page-header .search--slideout {
   flex: 1 1 auto;
-  margin-left: 50px;
   max-width: 131px;
 
   @include media(">desktop-lg") {
@@ -197,7 +194,6 @@ header.page-header .link:focus {
   }
 
   header.page-header .search--slideout {
-    margin-left: 24px;
     max-width: 168px;
   }
 

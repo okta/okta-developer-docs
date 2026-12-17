@@ -1,11 +1,46 @@
 .header-nav {
   display: flex;
   align-items: center;
-  padding: 0 31px;
+  padding: 0 31px 0 50px;
   width: 100%;
   overflow-x: auto;
 
   background-color: #2b2b2b;
+}
+
+.header-nav a.header-nav--logo {
+  flex-shrink: 0;
+  margin-right: 100px;
+  // Match the nav links' asymmetric padding (18px top / 16px bottom)
+  // so the logo's center lines up with the link text.
+  padding: 2px 0 0;
+
+  line-height: 0;
+
+  img {
+    display: block;
+  }
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+@include media("<desktop-xl") {
+  .header-nav {
+    padding-left: 35px;
+  }
+
+  .header-nav a.header-nav--logo {
+    margin-right: 40px;
+  }
+}
+
+@include media("<desktop-lg") {
+  .header-nav {
+    padding-left: 16px;
+  }
 }
 
 .header-nav a {
