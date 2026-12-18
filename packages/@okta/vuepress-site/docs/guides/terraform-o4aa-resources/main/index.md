@@ -56,7 +56,7 @@ For guidance on organizing your files, see [Configure a basic Okta Terraform con
 
 #### Add or confirm the API scopes
 
-Your Terraform integration requires the OAuth 2.0 scopes for each resource that it manages. See [Okta for AI Agents API](/docs/api/secures-ai/).
+Your Terraform integration requires the OAuth 2.0 scopes for each resource that it manages. See [Okta for AI Agents API](https://developer.okta.com/docs/api/secures-ai/).
 
 | Resource area | Scopes |
 | --- | --- |
@@ -130,7 +130,7 @@ Each resource has a schema that lists its arguments. See the **Schema** section 
 
 You can import Okta for AI Agents objects into Terraform using the `import` command. See [Import existing Okta objects into Terraform](/docs/guides/terraform-import-existing-resources/main/).
 
-**Note:** Make sure that you have the ID of the object that you want to import. Get the ID from the Admin Console or [Okta for AI Agents API](/docs/api/secures-ai/).
+**Note:** Make sure that you have the ID of the object that you want to import. Get the ID from the Admin Console or [Okta for AI Agents API](https://developer.okta.com/docs/api/secures-ai/).
 
 1. Create a resource block in your Terraform configuration file for the object that you want to import. The configuration must match the state of the object in Okta.
 1. Open the resource page in the [Okta Terraform provider documentation](https://registry.terraform.io/providers/okta/okta/latest) and go to the **Import** section. Run the command that it provides.

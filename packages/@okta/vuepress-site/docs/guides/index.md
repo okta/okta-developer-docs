@@ -169,6 +169,7 @@ guides:
  - terraform-overview
  - terraform-syntax-tips
  - terraform-manage-itp
+ - terraform-o4aa-resources
  - test-your-migration-plan
  - token-inline-hook
  - unlock-mobile-app-with-biometrics
@@ -323,6 +324,7 @@ If you're using Okta as an identity layer for the first time, start with [How Ok
       * [Migrate to consolidated app sign-on policy rules](/docs/guides/terraform-migrate-consolidated-app-sign-on-policy-rules/main/)
       * [Manage Okta Identity Governance Resources using Terraform](/docs/guides/terraform-oig-resources/main/)
       * [Manage Identity Threat Protection resources using Terraform](/docs/guides/terraform-manage-itp/main/)
+      * [Manage Okta for AI Agents resources using Terraform](/docs/guides/terraform-o4aa-resources/main/)
       * [Manage identity source](/docs/guides/terraform-manage-id-source/main/)
       * [Import existing Okta objects into Terraform](/docs/guides/terraform-import-existing-resources/)
     * Optimize your configuration
