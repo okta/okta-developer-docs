@@ -33,8 +33,17 @@ try {
   if(JSON.stringify(Object.keys(parsed)) !== '["redirects"]' ) {
     throw new Error('a "redirect" and only a "redirect" property should be defined in the top level object');
   }
+  // Prod applies only the last rule for a given 'from', so earlier duplicates are dead entries
+  const seenFrom = new Map();
   // redirects is an array of from/to pairings
-  parsed.redirects.forEach( (pair) => { 
+  parsed.redirects.forEach( (pair) => {
+    if(pair && typeof pair.from === 'string') {
+      if(seenFrom.has(pair.from)) {
+        failures.push(`Error: duplicate 'from' path (only the last entry applies in prod): ${pair.from} -> ${seenFrom.get(pair.from)} and ${pair.to}`);
+      } else {
+        seenFrom.set(pair.from, pair.to);
+      }
+    }
     if(JSON.stringify(Object.keys(pair).sort()) !== '["from","to"]') {
       console.error(JSON.stringify(Object.keys(pair).sort()));
       failures.push(`Error: not a proper from/to pairing: ${JSON.stringify(pair)}`);
