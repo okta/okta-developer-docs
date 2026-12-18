@@ -729,7 +729,7 @@ export const guides = [
             guideName: "app-cimd-registration",
           },
           {
-            title: "Authenticate a client with a SPIFFE JWT-SVID",
+            title: "Authenticate a client with a SPIFFE SVID",
             guideName: "spiffe-jwt-client-auth",
           },
           {
