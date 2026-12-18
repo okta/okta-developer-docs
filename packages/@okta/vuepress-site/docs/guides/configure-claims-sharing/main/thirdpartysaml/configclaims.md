@@ -30,6 +30,7 @@ The following table describes the AMR claims values that Okta supports. Okta ign
 | `tel`         | Possession        | User presence  |
 | `pop`         | Possession        | User presence, Device-bound |
 | `phr`         | Possession        | User presence, Device-bound, Phishing-resistant |
+| `fido`        | Possession        | User presence, Device-bound |
 
 > **Note:** When trust claims is enabled for a **Factor only** IdP, knowledge-type AMR claims (`kba` and `pwd`) aren't forwarded.
 

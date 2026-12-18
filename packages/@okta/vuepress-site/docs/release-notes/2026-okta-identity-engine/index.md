@@ -13,6 +13,82 @@ title: Okta Identity Engine API release notes 2026
 
 ## December
 
+### Version 2026.51.0
+<!-- Published on: 2026-12-16T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Provisioning Tasks API is now GA in Preview](#provisioning-tasks-api-is-now-ga-in-preview) | December 16, 2026 |
+| [Application Grants API support for Client ID Metadata Document (CIMD) apps](#application-grants-api-support-for-client-id-metadata-document-cimd-apps) | December 16, 2026 |
+| [Resource indicators and multiple audiences for custom authorization servers is GA in Production](#resource-indicators-and-multiple-audiences-for-custom-authorization-servers-is-ga-in-production) | December 16, 2026 |
+| [On-demand identity verification is GA in Preview](#on-demand-identity-verification-is-ga-in-preview) | November 18, 2026 |
+| [Attack protection policy is GA in Preview](#attack-protection-policy-is-ga-in-preview) | November 11, 2026 |
+| [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
+| [Device Integrations API now returns the Device Posture Provider claim lifetime is GA in Preview](#device-integrations-api-now-returns-the-device-posture-provider-claim-lifetime-is-ga-in-preview) | December 16, 2026 |
+| [Device Assurance Policies API now supports grace period notification frequency is GA in Preview](#device-assurance-policies-api-now-supports-grace-period-notification-frequency-is-ga-in-preview) | December 16, 2026 |
+| [Developer documentation updates in 2026.51.0](#developer-documentation-updates-in-2026-51-0) | December 16, 2026 |
+| [Bug fixed in 2026.51.0](#bug-fixed-in-2026-51-0) | December 16, 2026 |
+
+#### Provisioning Tasks API is now GA in Preview
+
+A new [Provisioning Tasks API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ProvisioningTask/) has been added to list, retrieve, and run actions on app assignment, deprovision, and sync password tasks. It supports SCIM filters and cursor pagination, and it runs bulk actions as asynchronous requests that you can check by execution ID. Requests require the `okta.provisioningTasks.read` or `okta.provisioningTasks.manage` scope.
+<!-- OKTA-1337749 PROVISIONING_TASKS_PUBLIC_API -->
+
+#### Application Grants API support for Client ID Metadata Document (CIMD) apps
+
+The [Application Grants API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/applicationgrants) now supports apps that use a CIMD. This allows you to grant, list, retrieve, and revoke `okta.*` scopes for these apps, so that tokens that are issued to them include the granted scopes.
+<!-- OKTA-1187160 -->
+
+#### Resource indicators and multiple audiences for custom authorization servers is GA in Production
+
+Custom authorization servers now support multiple audiences and the OAuth 2.0 `resource` parameter ([RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)). Clients specify the resource that they want to access, and Okta issues a token scoped to that API or MCP server. This reduces the risk of the token being reused elsewhere and is especially useful for AI agents.
+
+You can set a `defaultAudience` and use the new `resourceValidationMode` property of the authorization server. In `LENIENT` mode (the default), Okta falls back to the default audience for an unrecognized `resource` value, so existing integrations keep working. In `STRICT` mode, Okta returns an `invalid_target` error for a `resource` value that isn't one of the audiences of the authorization server. See [Authorization Servers](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/AuthorizationServer/).
+<!-- OKTA-1212300 ENG_MULTIPLE_AUDIENCES_FOR_CUSTOM_AS -->
+
+#### On-demand identity verification is GA in Preview
+
+Your OIDC apps can now request identity verification (IDV) for a specific user at any point in the flow, such as before the user completes a high-risk action. Okta uses the IDV vendor configured in your org, and your app receives an ID token that indicates whether the user was verified.
+
+To start verification, send a `GET /oauth2/v1/authorize` request to the org authorization server with the new `acr_values` value `urn:okta:identity-assurance:idv`, plus the `idv_integration_id` and `login_hint` parameters. After the user completes verification, exchange the authorization code at `POST /oauth2/v1/token` using the new `urn:okta:params:oauth:grant-type:identity-assurance` grant type. The ID token is returned in the `access_token` field. To use the flow, add the new grant type to the app's `grant_types` in the Apps API. See [Request on-demand identity verification](/docs/guides/on-demand-identity-verification/main/).
+<!-- OKTA-1258338 IDV_TRANSACTIONAL_IDENTITY_ASSURANCE -->
+
+#### Attack protection policy is GA in Preview
+
+Bot protection currently uses one detection threshold and one action for every protected flow. Admins have to choose between letting more bots through on sign-up or adding friction to every sign-in. With the attack protection policy, admins create a rule for each sign-in, sign-up, and password reset flow, with its own bot likeliness threshold and action. See the [Policy API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy). This policy lets admins enforce Okta Challenge where bot traffic costs the most and monitor the rest. When you enable the feature, your existing bot protection settings migrate to the policy automatically, and, after you turn on Attack Protection, changes made with the [Bot Protection APIs](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/botprotection) no longer take effect. See also [Attack protection](https://help.okta.com/okta_help.htm?type=oie&id=itp-attack-protection).
+<!-- OKTA-1153230 ATTACK_PROTECTION_CONFIGURATION_RULES -->
+
+#### Rate limit notifications available for standard admin roles
+
+Rate limit warning and violation email notifications are now available to more standard admin roles. Previously, only super admins received these emails.
+
+A super admin can now turn on **Rate limit warning and violation** notifications for the app, org, read-only, mobile, API access management, and report admin roles. Admins with these roles can also opt in or out for themselves. The notifications are off by default for these roles, so no admin receives rate limit emails until a super admin enables the role or the admin opts in.
+
+You can manage these subscriptions with the [Subscriptions API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtyperole).
+
+See [Who receives email alerts](/docs/reference/rl2-monitor/#who-receives-email-alerts).
+<!-- OKTA-1299781 OKTA-1349139 -->
+
+#### Device Integrations API now returns the Device Posture Provider claim lifetime is GA in Preview
+
+The Device Integrations API now returns a `claimLifetime` property for the Device Posture Provider (`com.okta.deviceidp`) integration. The value is an ISO 8601 duration, from 5 minutes to 24 hours, that sets how long device posture claims stay valid before users are redirected to the provider again. Admins set the value in the Admin Console, and the property is read-only in the API. It is omitted when the value isn't configured for the org.
+<!-- OKTA-1341649 DEVICE_ASSURANCE_CONFIGURABLE_POSTURE_TTL -->
+
+#### Device Assurance Policies API now supports grace period notification frequency is GA in Preview
+
+The Device Assurance Policies API (`POST /api/v1/device-assurances` and `PUT /api/v1/device-assurances/{id}`) now supports a `gracePeriod.cooldown` object. Set `cooldown.type` to `BY_DURATION` and `cooldown.duration` to an ISO 8601 period (for example, `P1D`) to control how often users in a grace period are reminded to fix their device, instead of at every sign-in. If you omit `cooldown`, users are reminded at every sign-in. See [Device Assurance Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceassurance).
+<!-- OKTA-1296915 DEVICE_ASSURANCE_GRACE_PERIOD_NOTIFICATION -->
+
+#### Developer documentation updates in 2026.51.0
+
+* The new [Secure a Tines AI agent](/docs/guides/ai-agent-secure-tines/main/) guide is now available. Learn how to add Okta authentication to an existing Tines AI agent. <!-- OKTA-1302954 -->
+
+* The new [Secure a Microsoft Copilot Studio AI agent](/docs/guides/ai-agent-secure-microsoft-copilot-studio/main/) guide is now available. Learn how to add Okta authentication to an existing Microsoft Copilot Studio AI agent. <!-- OKTA-1322261 -->
+
+#### Bug fixed in 2026.51.0
+
+* Token exchange requests for ID-JAGs were rejected if any system scopes were included in a list of otherwise-valid requested scopes. (OKTA-1337121)
+
 ### Version 2026.50.1
 <!-- Published on: 2026-12-09T12:00:00Z -->
 
@@ -248,7 +324,7 @@ The device details page for managed Windows devices now shows Desktop MFA (DMFA)
 | [Passkey (FIDO2 WebAuthn) support for user identification policies is GA in Production](#passkey-fido2-webauthn-support-for-user-identification-policies-is-ga-in-production) | November 11, 2026 |
 | [Multiple platform mappings and external ID filter for AI agents](#multiple-platform-mappings-and-external-id-filter-for-ai-agents) | November 11, 2026 |
 | [AI agent attributes in custom claims is GA in preview](#ai-agent-attributes-in-custom-claims-is-ga-in-preview) | November 11, 2026 |
-| [Attack protection policy](#attack-protection-policy) | November 11, 2026 |
+| [Attack protection policy is EA](#attack-protection-policy-is-ea) | November 11, 2026 |
 | [Start API Integration Actions integrations from the Home page is GA in Production](#start-api-integration-actions-integrations-from-the-home-page-is-ga-in-production)| |
 | [Support cases for ISV integration and submission help](#support-cases-for-isv-integration-and-submission-help) |
 | [Bugs fixed in 2026.46.0](#bugs-fixed-in-2026-46-0)| November 11, 2026 |
@@ -278,7 +354,7 @@ In the [AI Agent Registrations API](https://developer.okta.com/docs/api/secures-
 
 Okta Expression Language now supports the `agent` object in custom claims. Use `agent.id` and `agent.profile` attributes, such as `agent.profile.name`, to add AI agent data to access tokens. This allows resource servers to identify which AI agent is calling them. <!-- SECURE_AI_AGENTS_EL_CONTEXT OKTA-1303899 OKTA-1293195 preview 11.12.2026 2026.46.0-->
 
-#### Attack protection policy
+#### Attack protection policy is EA
 
 Bot protection currently uses one detection threshold and one action for every protected flow. Admins have to choose between letting more bots through on sign-up or adding friction to every sign-in. With the attack protection policy, admins create a rule for each sign-in, sign-up, and password reset flow, with its own bot likeliness threshold and action. See the [Policy API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy).This policy lets admins enforce Okta Challenge where bot traffic costs the most and monitor the rest. When you enable the feature, your existing bot protection settings migrate to the policy automatically, and, after you turn on Attack Protection, changes made with the [Bot Protection APIs](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/botprotection) no longer take effect. See also [Attack protection](https://help.okta.com/okta_help.htm?type=oie&id=itp-attack-protection).
 
