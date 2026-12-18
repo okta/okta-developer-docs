@@ -113,7 +113,10 @@ To enable the Token Exchange grant type in your app, follow these steps:
 4. In the Grant type section, expand **Advanced**.
 5. Select the **Token Exchange** checkbox and click **Save**.
 
-> **Note**: To update the OIDC origin app using the Okta APIs, use the [Replace an app](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/#tag/Application/operation/replaceApplication!path=4/settings/oauthClient&t=request) method. In the `oauthClient` object of your PUT request, add the `urn:ietf:params:oauth:grant-type:token-exchange` value to the `grant_types` array.
+> **Notes:**
+>
+> * To update the OIDC origin app using the Okta APIs, use the [Replace an app](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/#tag/Application/operation/replaceApplication!path=4/settings/oauthClient&t=request) method. In the `oauthClient` object of your PUT request, add the `urn:ietf:params:oauth:grant-type:token-exchange` value to the `grant_types` array.
+> * By default, when a target web app sends an `interclient_token` to Okta, Okta signs the user in to that app only. To ensure that Okta also creates an Okta browser session for the user, set `settings.oauthClient.native_to_web_full_browser_session` to `true` in your [Replace an app](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Application/#tag/Application/operation/replaceApplication!path=4/settings/oauthClient/native_to_web_full_browser_session&t=request) request for the OIDC origin app. This ensures that the user can open other apps without signing in again. This setting is off by default and applies only to OIDC origin apps that request interclient tokens. Okta still evaluates the assignments and sign-on policy of each app that the user opens. <ApiLifecycle access="ea" />
 
 ## Configure the trust map
 
