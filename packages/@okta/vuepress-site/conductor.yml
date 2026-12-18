@@ -47,8 +47,6 @@ redirects:
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/SystemLog/
   - from: /docs/api/resources/factor_admin.html
     to: /docs/reference/api/factor-admin/index.html
-  - from: /docs/api/resources/factor_admin/index.html
-    to: /docs/reference/api/factor-admin/index.html
   - from: /docs/api/rest/factors.html
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserFactor/
   - from: /docs/api/rest/groups.html
@@ -72,8 +70,6 @@ redirects:
   - from: /docs/api/rest/templates.html
     to: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Template/
   - from: /docs/getting_started/tokens.html
-    to: /docs/guides/create-an-api-token/
-  - from: /docs/api/resources/tokens/index.html
     to: /docs/guides/create-an-api-token/
   - from: /docs/reference/api/tokens/index.html
     to: /docs/guides/create-an-api-token/
@@ -885,18 +881,6 @@ redirects:
     to: /docs/guides/add-saml-idp/-/overview/
   - from: /guides/create-an-api-token/-/overview/index.html
     to: /docs/guides/create-an-api-token/
-  - from: /guides/create-token-with-groups-claim/-/add-list-of-groups/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/add-list-of-groups/
-  - from: /guides/create-token-with-groups-claim/-/configure-custom-claim/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/configure-custom-claim/
-  - from: /guides/create-token-with-groups-claim/-/create-groups-claim/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/create-groups-claim/
-  - from: /guides/create-token-with-groups-claim/-/get-group-ids/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/get-group-ids/
-  - from: /guides/create-token-with-groups-claim/-/send-test-request/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/send-test-request/
-  - from: /guides/create-token-with-groups-claim/-/verify-jwt/index.html
-    to: /docs/guides/create-token-with-groups-claim/-/verify-jwt/
   - from: /guides/custom-error-pages/-/customization-examples/index.html
     to: /docs/guides/custom-error-pages/-/customization-examples/
   - from: /guides/custom-error-pages/-/edit-the-error-page/index.html
@@ -1253,8 +1237,6 @@ redirects:
     to: /docs/guides/add-saml-idp/
   - from: /guides/create-an-api-token/index.html
     to: /docs/guides/create-an-api-token/
-  - from: /guides/create-token-with-groups-claim/index.html
-    to: /docs/guides/customize-tokens-returned-from-okta/overview/
   - from: /guides/custom-error-pages/index.html
     to: /docs/guides/custom-error-pages/
   - from: /guides/custom-hosted-signin/index.html
@@ -1564,8 +1546,6 @@ redirects:
   - from: /docs/guides/add-an-external-idp/microsoft/use-idp-to-sign-in
     to: /docs/guides/social-login/microsoft/main/#test-the-integration
   - from: /docs/guides/federate-with-oidc/index.html
-    to: /docs/guides/add-an-external-idp/openidconnect/main/
-  - from: /docs/guides/add-an-external-idp/openidconnect/before-you-begin/index.html
     to: /docs/guides/add-an-external-idp/openidconnect/main/
   - from: /docs/guides/add-an-external-idp/openidconnect/before-you-begin
     to: /docs/guides/add-an-external-idp/openidconnect/main/
@@ -4565,18 +4545,6 @@ redirects:
     to: /docs/guides/third-party-risk-integration/
   - from: /docs/guides/third-party-risk-integration/overview/index.html
     to: /docs/guides/third-party-risk-integration/
-  - from: /docs/guides/third-party-risk-integration/create-service-app
-    to: /docs/guides/third-party-risk-integration/main/#create-a-service-app-for-a-third-party-risk-provider
-  - from: /docs/guides/third-party-risk-integration/create-service-app/index.html
-    to: /docs/guides/third-party-risk-integration/main/#create-a-service-app-for-a-third-party-risk-provider
-  - from: /docs/guides/third-party-risk-integration/update-default-provider
-    to: /docs/guides/third-party-risk-integration/main/#update-the-default-third-party-risk-provider
-  - from: /docs/guides/third-party-risk-integration/update-default-provider/index.html
-    to: /docs/guides/third-party-risk-integration/main/#update-the-default-third-party-risk-provider
-  - from: /docs/guides/third-party-risk-integration/test-integration
-    to: /docs/guides/third-party-risk-integration/main/#test-the-integration
-  - from: /docs/guides/third-party-risk-integration/test-integration/index.html
-    to: /docs/guides/third-party-risk-integration/main/#test-the-integration
   - from: /docs/guides/third-party-risk-integration/create-service-app
     to: https://help.okta.com/oie/en-us/okta_help_CSH.htm#csh-config-shared-signal-provider
   - from: /docs/guides/third-party-risk-integration/create-service-app/index.html
