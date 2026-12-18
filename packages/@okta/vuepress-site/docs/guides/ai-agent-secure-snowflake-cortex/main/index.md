@@ -151,7 +151,7 @@ Keep the following in mind:
 
 #### Enable the import in Okta
 
-1. In the Admin Console, go to **Applications** > **Applications**, and then select your Snowflake app integration.
+1. In the Admin Console, go to **Applications and Resources** > **Applications**, and then select your Snowflake app integration.
 1. On the **General** tab, set **Subdomain** to your Snowflake account identifier, so that `https://<Subdomain>.snowflakecomputing.com` is your account URL. Okta builds the account URL from this field. The import form has no account URL field.
 1. On the **AI agent import** tab, select **Enable AI agent import**.
 1. Under **Credentials**, enter the **Client ID** and **Client secret** from `SYSTEM$SHOW_OAUTH_CLIENT_SECRETS`.
@@ -164,7 +164,7 @@ The import runs, and the AI agents appear in Okta with the external ID `DATABASE
 
 After you import the AI agent, review it and set up its identity:
 
-1. In the Admin Console, go to **Directory** > **AI Agents**, and then select the imported AI agent. In orgs with unified AI agent identity, review it in the staging list first. Okta imports the AI agent as staged and inactive, and it has no key pair, so you add a public key and activate it in the following steps.
+1. In the Admin Console, go to **Directory** > **AI Agents**, and then select the imported AI agent. In orgs with a unified AI agent identity, review it in the staging list first. Okta imports the AI agent as staged and inactive, and it has no key pair, so you add a public key and activate it in the following steps.
 1. On the **User access** tab, click **Allow user access**, and then link the OIDC web app that signs users in. Either create an OIDC app linked to this AI agent, or select your existing OIDC app. Click **Save**.
 
    > **Important:** This action permanently links the AI agent to the app. To change the link, delete the AI agent and recreate it. Each app links to one AI agent, and each AI agent links to one app.
@@ -216,7 +216,7 @@ Run the following SQL as `ACCOUNTADMIN` in a Snowsight worksheet. The names are 
 
 ### Create the security integration
 
-An External OAuth security integration tells Snowflake to trust access tokens from your Okta custom authorization server. Replace `<okta-org>` with your Okta domain.
+An external OAuth security integration tells Snowflake to trust access tokens from your Okta custom authorization server. Replace `<okta-org>` with your Okta domain.
 
 ```sql
 USE ROLE ACCOUNTADMIN;
@@ -236,7 +236,7 @@ Snowflake treats these parameters as case-sensitive, so copy the issuer and URLs
 
 ### Create the role and user
 
-By default, Snowflake blocks `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN`, and `GLOBALORGADMIN` for External OAuth, so create a dedicated role.
+By default, Snowflake blocks `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN`, and `GLOBALORGADMIN` for external OAuth, so create a dedicated role.
 
 ```sql
 CREATE ROLE IF NOT EXISTS XAA_AGENT_ROLE;
@@ -325,7 +325,7 @@ Put `AGENT_PRIVATE_KEY_JWK` on one line and wrap the JSON in single quotes, for 
 
 ### Send the Okta access token to Snowflake
 
-Every Snowflake REST call uses the same four headers. The `X-Snowflake-Authorization-Token-Type: OAUTH` header tells Snowflake that the bearer value is an External OAuth token.
+Every Snowflake REST call uses the same four headers. The `X-Snowflake-Authorization-Token-Type: OAUTH` header tells Snowflake that the bearer value is an external OAuth token.
 
 ```python
 import os
@@ -484,9 +484,9 @@ if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
 ```
 
-> **Note:** Cache the ID-JAG and access token in process until their `exp` claim, keyed per user, so that your wrapper doesn't repeat the two-step exchange on every request. Never share a cached token between users. The ID-JAG is valid for only five minutes, and steps 1 and 2 are one retryable unit. If step 2 fails, repeat both steps from the `id_token`, because the ID-JAG may have expired.
+> **Note:** Cache the ID-JAG and access token in process until their `exp` claim, keyed per user, so that your wrapper doesn't repeat the two-step exchange on every request. Never share a cached token between users. The ID-JAG is valid for only five minutes, and steps 1 and 2 are one retryable unit. If step 2 fails, repeat both steps from the `id_token`, because the ID-JAG might have expired.
 
-> **Important:** Before you use this pattern in production, protect your wrapper against `id_token` replay. An `id_token` that the wrapper accepts in a request body can be replayed by anyone who steals it, until it expires, because the exchange proves that the token is valid, not that it came from the caller's own sign-in session. Take the `id_token` from your app's server-side session, as this example does. Validate its signature against the org's JWKS, and check `iss`, `aud` (your OIDC app's client ID), `exp`, and `nonce` (the one that you sent at sign-in). The example `SESSIONS` dictionary and `TEST_ID_TOKEN` setting are for local testing only.
+> **Important:** Before you use this pattern in production, protect your wrapper against `id_token` replay. An `id_token` that the wrapper accepts in a request body is open to replay. Anyone who steals it can reuse it until it expires, because the exchange proves that the token is valid, not that it came from the caller's own sign-in session. Take the `id_token` from your app's server-side session, as this example does. Validate its signature against the org's JWKS, and check `iss`, `aud` (your OIDC app's client ID), `exp`, and `nonce` (the one that you sent at sign-in). The example `SESSIONS` dictionary and `TEST_ID_TOKEN` setting are for local testing only.
 
 ## Verify the configuration
 
@@ -551,9 +551,9 @@ The following errors are specific to the Snowflake integration:
 | Snowflake returns `401` with `{"code":"390303","message":"Invalid OAuth access token. null"}`. The SQL API and the `:run` call return the same response. | The access token is expired, or the issuer, JWKS URL, or audience in the security integration doesn't match the token | Get a new access token. Set `EXTERNAL_OAUTH_ISSUER` to the token's `iss` claim and `EXTERNAL_OAUTH_AUDIENCE_LIST` to its `aud` claim (`api://default`). Parameters are case-sensitive. |
 | Snowflake accepts the token but can't find the user | No Snowflake user has a `login_name` equal to the token's `sub` claim | Set `LOGIN_NAME` on the Snowflake user to the Okta username |
 | Wrong role, or role errors | The token has no `session:role:<ROLE>` scope, or the role isn't granted to the user | Add the scope, and run `GRANT ROLE ... TO USER ...` |
-| You can't use `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN`, or `GLOBALORGADMIN` | Snowflake blocks these roles for External OAuth by default | Use a dedicated role |
+| You can't use `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN`, or `GLOBALORGADMIN` | Snowflake blocks these roles for external OAuth by default | Use a dedicated role |
 | The AI agent call returns `401` with `{"code":"399513","message":"The agent does not exist or access is not authorized for the current role. ...: DB.SCHEMA.AGENT"}` | The AI agent name is wrong, or the role lacks `USAGE` on the AI agent. Snowflake returns the same response for both cases. | Check the AI agent name, and run the `USAGE` grants in [Set up Snowflake for the AI agent](#set-up-snowflake-for-the-ai-agent) |
-| Your wrapper returns `401` with `Invalid id_token` or `No signed-in session` | The session has no `id_token`, or the `id_token` is expired, or its signature, `iss`, `aud`, or `nonce` check failed | Sign in again, and check that `OIDC_CLIENT_ID` is the client ID of the OIDC app that issued the `id_token` |
+| Your wrapper returns `401` with `Invalid id_token` or `No signed-in session` | The session has no `id_token`, or the `id_token` is expired or failed the signature, `iss`, `aud`, or `nonce` check | Sign in again, and check that `OIDC_CLIENT_ID` is the client ID of the OIDC app that issued the `id_token` |
 | The response is a stream, not JSON | `stream` defaults to `true` | Send `"stream": false` and `Accept: application/json` |
 | `scopes_supported` in the authorization server metadata doesn't list `session:role:...` | The metadata omits custom scopes | No action is needed. The scope still works. |
 
