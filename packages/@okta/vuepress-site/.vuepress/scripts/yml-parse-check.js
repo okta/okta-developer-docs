@@ -42,8 +42,13 @@ try {
       if(!pair.to.match(urlOrPathLike)) { 
         failures.push(`Error: 'to' path is not valid: ${pair.to}`);
       }
-      if(!pair.from.match(pathLike)) { 
+      if(!pair.from.match(pathLike)) {
         failures.push(`Error: 'from' path is not valid: ${pair.from}`);
+      }
+      // Prod looks up a request for /x/ as /x/index.html, so a 'from' ending in a slash never matches there
+      // (the Vercel preview matches it literally, so it would only work on preview)
+      if(pair.from.endsWith('/')) {
+        failures.push(`Error: 'from' path ends with a slash and never matches in prod: ${pair.from}`);
       }
     }
   });
