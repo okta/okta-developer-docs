@@ -9,8 +9,6 @@ This guide shows you how to build a FastAPI wrapper that authenticates users wit
 
 The Okta authentication is a two-step token exchange that's the same for any AI agent, regardless of the platform it runs on. This guide first introduces what the integration needs to do and provides sample code functions that implement the authentication. It then shows the Snowflake-specific code and configuration that consumes it.
 
-<span style="color: #c0392b;">**TODO:** Confirm the guide title and slug. Snowflake's product name is Cortex Agents, and the guide currently uses "Snowflake Cortex AI agent" and `ai-agent-secure-snowflake-cortex`. The slug is a permanent URL. Confirm whether the guide should also cover Snowflake Intelligence, which is a separate surface that this guide doesn't address.</span>
-
 > **Note**: To enable AI agent token exchange, you must first subscribe to Okta for AI Agents. Contact your Okta account team to enable the feature.
 
 ---
@@ -48,8 +46,7 @@ The integration has two parts:
 
 * Platform integration (Snowflake-specific). Snowflake hosts no customer code for Cortex AI agents, so the token exchange runs in your wrapper. Your wrapper sends the Okta access token to the Snowflake REST API as the credential. Snowflake's External OAuth integration validates the token's issuer, signing keys, and audience, maps its `sub` claim to a Snowflake user, and takes the session role from a `session:role:` scope. See [Integrate the token exchange with Snowflake](#integrate-the-token-exchange-with-snowflake).
 
-<!-- TODO: Replace this text-based diagram with an image.
-
+<!--
 ```text
 User
   { "prompt": "..." } + server-side session (id_token, nonce)
@@ -163,8 +160,6 @@ Keep the following in mind:
 
 The import runs, and the AI agents appear in Okta with the external ID `DATABASE.SCHEMA.AGENT_NAME`, for example, `XAA_DB.AGENTS.GREETER`.
 
-<span style="color: #c0392b;">**TODO (Brian):** Confirm the Admin Console labels in this import section on a current org, including **Subdomain**, **AI agent import**, **Credentials**, the database and schema scopes field, and **Test and Save**. Engineering's description uses the internal field name `importScopes` for the scopes field.</span>
-
 ### Register your AI agent in Okta
 
 After you import the AI agent, review it and set up its identity:
@@ -194,8 +189,6 @@ Snowflake sets the session role from a scope named `session:role:<ROLE>`. Use th
 > **Important:** Don't skip step 3. Without it, step 1 of the token exchange fails with `invalid_scope: The following scopes are not allowed for this request: [session:role:XAA_AGENT_ROLE]`, even though the scope exists on the authorization server.
 
 The issuer stays `https://{yourOktaDomain}/oauth2/default` and the audience stays `api://default`. No other Okta change is needed.
-
-<span style="color: #c0392b;">**TODO (Brian):** Confirm the Admin Console labels in this section on a current org. The engineering page uses the same labels, but they come from the PoC org.</span>
 
 ## Collect your configuration values
 
