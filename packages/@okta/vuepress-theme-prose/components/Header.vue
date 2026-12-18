@@ -1,16 +1,5 @@
 <template>
   <header class="page-header">
-    <SmartLink
-      :item="{ link: '/' }"
-      classes="header--logo"
-    >
-      <img
-        src="/img/logotype.svg"
-        width="180"
-        height="28"
-        alt="Okta developer logotype"
-      >
-    </SmartLink>
     <div :class="{ 'menu--slideout': true, opened: menuOpened }">
       <div class="search--slideout opened">
         <SearchBar />
@@ -18,7 +7,7 @@
 
       <HeaderMenu />
     </div>
-    <div class="flex align-items-center">
+    <div class="header--actions flex align-items-center">
       <SmartLink
         :item="{ link: '/signup/' }"
         classes="sign-up--button"
