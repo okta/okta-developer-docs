@@ -1298,6 +1298,10 @@ export const guides = [
                 guideName: "terraform-manage-itp",
               },
               {
+                title: "Manage Okta for AI Agents resources",
+                guideName: "terraform-o4aa-resources",
+              },
+              {
                 title: "Manage identity source",
                 guideName: "terraform-manage-id-source",
               },
