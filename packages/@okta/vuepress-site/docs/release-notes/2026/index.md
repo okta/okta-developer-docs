@@ -21,8 +21,8 @@ title: Okta Classic Engine API release notes 2026
 
 #### Provisioning Tasks API is now GA in Preview
 
-A new [Provisioning Tasks API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ProvisioningTask/) has been added to list, retrieve, and run actions on app assignment, deprovision, and sync password tasks. It supports SCIM filters and cursor pagination, and it runs bulk actions as asynchronous requests that you can check by execution ID. Requests require the `okta.provisioningTasks.read` or `okta.provisioningTasks.manage` scope.
-<!-- OKTA-1337749 -->
+A new Provisioning Tasks API has been added to list, retrieve, and run actions on app assignment, deprovision, and sync password tasks. It supports SCIM filters and cursor pagination, and it runs bulk actions as asynchronous requests that you can check by execution ID. Requests require the `okta.provisioningTasks.read` or `okta.provisioningTasks.manage` scope.
+<!-- OKTA-1337749 API link: https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ProvisioningTask/ -->
 
 #### Rate limit notifications available for standard admin roles
 
