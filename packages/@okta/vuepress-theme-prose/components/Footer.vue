@@ -13,8 +13,6 @@
             <img
               class="column--header"
               src="/img/logotype.svg"
-              width="180"
-              height="28"
               alt="Okta developer logotype"
             >
           </a>
