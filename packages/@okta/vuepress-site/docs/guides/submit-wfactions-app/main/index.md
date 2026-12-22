@@ -71,7 +71,7 @@ Start your integration submission for OIN publication:
     * Click **Add Integration** to add an additional integration to an existing app. The **Add Integration** page appears.
     * Click **Manage** > **Integration** to edit your integration in the OIN Wizard, or click **Manage** > **Catalog info** to edit only your catalog listing.
 
-        > **Note:** **Catalog info** is available only if your integration is already published. Otherwise, this option is disabled. See [Update catalog information only](/docs/guides/update-oin-app/wfactions/main/#update-catalog-information-only) for API integration actions, or [Update catalog information only](/docs/guides/update-oin-app/openidconnect/main/#update-catalog-information-only) for OIDC integrations.
+        > **Note:** **Catalog info** is available only if your integration is already published. Otherwise, this option is disabled. See [Update catalog information only](/docs/guides/update-oin-app/wfactions/main/#update-catalog-information-only).
 
 1. Select the capability (**Universal Logout** or **Provisioning** ) and **API integration actions** as the builder tool from the **Add integration capabilities** section.
 

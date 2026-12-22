@@ -128,7 +128,7 @@ The status of your integration is shown in the **Your OIN Integrations** dashboa
 | OIN to review | Final Review | The Okta OIN team conducts a final internal QA test based on previously requested changes. The OIN team emails you when the final QA review is complete. If the review is successful, your integration is automatically published in the OIN. |
 | Published | Published | Congratulations, your integration is published in the OIN. <br>The OIN team verified that the integration works as intended for your Okta customers.|
 
-You can delete an app only before you submit it. See [Delete your app](/docs/guides/submit-oin-app/openidconnect/main/#delete-your-app).
+You can delete an integration only before you submit it. See [Delete your integration](/docs/guides/submit-oin-app/openidconnect/main/#delete-your-integration).
 
 ## Protocols supported
 
