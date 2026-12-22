@@ -116,13 +116,9 @@ Configure integration variables if your URLs are dynamic for each tenant. The va
 
 Configure your integration settings. Settings appear based on your capability selection.
 
-#### Authentiation properties
+#### Authentication method
 
-1. Specify authentication settings to your app.
-
-    | Property | Description |
-    | --- | --- |
-    | **Client secret** | This is a confidential, unique string that's used to prove your app’s identity during a secure exchange. This option generates a unique secret key for each instance of your app. Only client-secret authentication is supported for API service integrations. |
+API service integrations use client secret authentication. Your app uses the client secret to prove its identity during a secure exchange. Okta generates a unique client secret each time an admin installs your integration.
 
 #### API service integration properties
 
