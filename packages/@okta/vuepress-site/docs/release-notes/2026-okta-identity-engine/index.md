@@ -71,12 +71,12 @@ See [Who receives email alerts](/docs/reference/rl2-monitor/#who-receives-email-
 
 #### Device Integrations API now returns the Device Posture Provider claim lifetime is GA in Preview
 
-The Device Integrations API now returns a `claimLifetime` property for the Device Posture Provider (`com.okta.deviceidp`) integration. The value is an ISO 8601 duration, from 5 minutes to 24 hours, that sets how long device posture claims stay valid before users are redirected to the provider again. Admins set the value in the Admin Console, and the property is read-only in the API. It is omitted when the value isn't configured for the org.
+The [Device Integrations API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceintegrations) now returns a `claimLifetime` property for the Device Posture Provider (`com.okta.deviceidp`) integration. The value is an ISO 8601 duration, from 5 minutes to 24 hours, that sets how long device posture claims stay valid before users are redirected to the provider again. Admins set the value in the Admin Console, and the property is read-only in the API. It is omitted when the value isn't configured for the org.
 <!-- OKTA-1341649 DEVICE_ASSURANCE_CONFIGURABLE_POSTURE_TTL -->
 
 #### Device Assurance Policies API now supports grace period notification frequency is GA in Preview
 
-The Device Assurance Policies API (`POST /api/v1/device-assurances` and `PUT /api/v1/device-assurances/{id}`) now supports a `gracePeriod.cooldown` object. Set `cooldown.type` to `BY_DURATION` and `cooldown.duration` to an ISO 8601 period (for example, `P1D`) to control how often users in a grace period are reminded to fix their device, instead of at every sign-in. If you omit `cooldown`, users are reminded at every sign-in. See [Device Assurance Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceassurance).
+The [Device Assurance Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceassurance) (`POST /api/v1/device-assurances` and `PUT /api/v1/device-assurances/{id}`) now supports a `gracePeriod.cooldown` object. Set `cooldown.type` to `BY_DURATION` and `cooldown.duration` to an ISO 8601 period (for example, `P1D`) to control how often users in a grace period are reminded to fix their device, instead of at every sign-in. If you omit `cooldown`, users are reminded at every sign-in. See [Device Assurance Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceassurance).
 <!-- OKTA-1296915 DEVICE_ASSURANCE_GRACE_PERIOD_NOTIFICATION -->
 
 #### Developer documentation updates in 2026.51.0
