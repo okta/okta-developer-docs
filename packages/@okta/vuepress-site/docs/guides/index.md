@@ -14,6 +14,7 @@ guides:
  - ai-agent-secure-salesforce-agentforce
  - ai-agent-secure-snowflake-cortex
  - ai-agent-secure-servicenow-ai-agent-studio
+ - ai-agent-secure-workato
  - ai-agent-secure-third-party
  - ai-agent-secure-tines
  - ai-agent-third-party-token-exchange
