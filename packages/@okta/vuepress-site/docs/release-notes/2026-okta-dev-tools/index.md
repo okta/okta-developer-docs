@@ -13,7 +13,7 @@ These release notes list customer-visible changes to the Developer Tools. The Ok
 
 ## December
 
-### Monthly release 2026.51.0
+### Monthly release 2026.50.1
 <!-- Published on: 2026-12-22T12:00:00Z -->
 
 | Change | Expected in Preview Orgs |
