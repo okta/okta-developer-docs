@@ -211,6 +211,18 @@ Alternatively, to deactivate an app instance without the OIN Wizard, see [Deacti
 
 <StackSnippet snippet="test-scim"/>
 
+## Delete your integration
+
+You can delete an integration before you submit it. After you submit or publish an integration, you can't delete it.
+
+Deleting an integration permanently deletes it, including all its capabilities and settings. You can't undo this.
+
+1. In the Admin Console, go to one of the following:
+    * The **Getting Started** page
+    * **Applications and Resources** > **Your OIN Integrations**
+1. Click **Manage** next to the integration that you want to delete, and then select **Delete app**.
+1. In the **Delete {app-name}?** dialog, click **Delete**.
+
 ## Submit your integration
 
 After you successfully test your integration, you're ready to submit.

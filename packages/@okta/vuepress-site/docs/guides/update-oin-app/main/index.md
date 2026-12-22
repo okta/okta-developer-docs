@@ -79,7 +79,7 @@ To update only your app's catalog listing:
 
 2. Locate your published integration in the **Your apps** section.
 
-3. Click **Edit** next to the app, and then select **Catalog Info**.
+3. Click **Manage** next to the app, and then select **Catalog info**.
 
 Use this streamlined workflow to update the following catalog fields:
 
@@ -90,7 +90,7 @@ Use this streamlined workflow to update the following catalog fields:
 
 When you modify only these catalog fields on a published integration, the OIN Wizard bypasses configuration and testing. A confirmation dialog appears for you to submit your changes. Your submission goes directly to the OIN team. Your app displays an in-review status in **Your apps** section. Your changes are tracked through an automated operations ticket and deployed upon OIN Ops team approval. The live version remains active in the public OIN catalog during this review.
 
-> **Important:** If your update includes changes to functional configurations such as SAML settings, SCIM provisioning, or URLs, you must select **Edit** > **Integration** instead and complete the full end-to-end testing workflow described in the **Update functional configuration** section below.
+> **Important:** If your update includes changes to functional configurations such as SAML settings, SCIM provisioning, or URLs, you must select **Manage** > **Integration** instead and complete the full end-to-end testing workflow described in the **Update functional configuration** section below.
 
 ### Update functional configuration
 
@@ -104,8 +104,8 @@ When you modify only these catalog fields on a published integration, the OIN Wi
 
 1. Go to your published integration using one of the following paths:
 
-    - Go to the **Home** page, locate the **Your apps** section, click **Edit** next to the app, and select **Integration**.
-    - Go to **Applications > Your OIN Integrations**, click your published integration, and select the standard editing option.
+    - Go to the **Home** page, locate the **Your apps** section, click **Manage** next to the app, and select **Integration**.
+    - Go to **Applications > Your OIN Integrations**, click **Manage** next to your published integration, and select **Integration**.
 
    > **Note:** If you have a draft submission and want to go straight to testing, see [Navigate directly to test your integration](/docs/guides/submit-oin-app/openidconnect/main/#navigate-directly-to-test-your-integration).
 
