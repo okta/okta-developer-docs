@@ -26,6 +26,7 @@ title: Okta Identity Engine API release notes 2026
 | [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
 | [Device Integrations API now returns the Device Posture Provider claim lifetime is GA in Preview](#device-integrations-api-now-returns-the-device-posture-provider-claim-lifetime-is-ga-in-preview) | December 16, 2026 |
 | [Device Assurance Policies API now supports grace period notification frequency is GA in Preview](#device-assurance-policies-api-now-supports-grace-period-notification-frequency-is-ga-in-preview) | December 16, 2026 |
+| [Authentication method update for API service integrations in the OIN Wizard](#authentication-method-update-for-api-service-integrations-in-the-oin-wizard)| |
 | [Developer documentation updates in 2026.51.0](#developer-documentation-updates-in-2026-51-0) | December 16, 2026 |
 | [Bug fixed in 2026.51.0](#bug-fixed-in-2026-51-0) | December 16, 2026 |
 
@@ -78,6 +79,11 @@ The Device Integrations API now returns a `claimLifetime` property for the Devic
 
 The Device Assurance Policies API (`POST /api/v1/device-assurances` and `PUT /api/v1/device-assurances/{id}`) now supports a `gracePeriod.cooldown` object. Set `cooldown.type` to `BY_DURATION` and `cooldown.duration` to an ISO 8601 period (for example, `P1D`) to control how often users in a grace period are reminded to fix their device, instead of at every sign-in. If you omit `cooldown`, users are reminded at every sign-in. See [Device Assurance Policies API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/deviceassurance).
 <!-- OKTA-1296915 DEVICE_ASSURANCE_GRACE_PERIOD_NOTIFICATION -->
+
+#### Authentication method update for API service integrations in the OIN Wizard
+
+The OIN Wizard no longer shows the **Authentication properties** section when ISVs configure an API service integration. Instead, the side panel shows that API service integrations use client secret authentication. API requests are unchanged.
+<!-- OKTA-1339426 Remove "Public key / Private key" client authentication option (Coming soon) from API Service integrations in the Integration Wizard -->
 
 #### Developer documentation updates in 2026.51.0
 
