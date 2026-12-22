@@ -54,6 +54,8 @@ See [External IdP in the IdP role](/docs/concepts/xaa/#external-idp-in-the-idp-r
 
 > **Note:** Another Okta org can fill the IdP role for org-to-org (Org2Org) scenarios. In your org, that Okta org is an Okta Integration IdP. See [Configure the issuing Okta org for Org2Org](#configure-the-issuing-okta-org-for-org2org).
 
+> **Note:** This guide applies only if your IdP can issue an ID-JAG. If your IdP can't issue an ID-JAG, such as Microsoft Entra, see [Set up AI agent token exchange with an external IdP](/docs/guides/ai-agent-external-authority-token-exchange/).
+
 Complete the following steps to configure and use an external IdP for XAA:
 
 1. [Configure the external IdP for XAA](#configure-the-external-idp-for-xaa).

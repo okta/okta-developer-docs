@@ -16,6 +16,7 @@ guides:
  - ai-agent-secure-servicenow-ai-agent-studio
  - ai-agent-secure-third-party
  - ai-agent-secure-tines
+ - ai-agent-external-authority-token-exchange
  - ai-agent-third-party-token-exchange
  - ai-agent-token-exchange
  - ai-agent-v2api-migration
