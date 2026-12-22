@@ -11,6 +11,19 @@ title: Okta Developer Tools API release notes 2026
 
 These release notes list customer-visible changes to the Developer Tools. The Okta's developer tooling ecosystem includes Terraform, SDKs, and CLI.
 
+## December
+
+### Monthly release 2026.51.0
+<!-- Published on: 2026-12-22T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Okta for AI Agents managed with Terraform]| |
+
+#### Okta for AI Agents managed with Terraform
+
+You can now use the Okta Terraform provider to manage AI agents. You can define AI agents and their credentials, MCP, API, and A2A server registrations, Agent Gateway, and resource connections. Admins can review AI agent access changes before applying them and promote the same configuration across orgs, such as from a Preview org to a Production org. See [Manage Okta for AI Agents resources using Terraform](/docs/guides/terraform-o4aa-resources/main/).
+
 ## October
 
 ### Version 2026.41.0
