@@ -1,6 +1,6 @@
 {
-  "release" : "2026.50.1",
-  "build" : "2026.50.1-begin-555-g5679e6d6b935",
+  "release" : "2026.52.1",
+  "build" : "2026.52.1-begin-361-ge94f4109d9aa",
   "errors" : [ {
     "title" : "Access denied",
     "statusCode" : 403,
@@ -393,6 +393,13 @@
     "internalErrorCode" : "interclient_token_user_canceled_request",
     "errorCode" : "access_denied",
     "errorDescription" : "User canceled the authentication."
+  }, {
+    "title" : "Interclient token session user mismatch",
+    "statusCode" : 403,
+    "statusReasonPhrase" : "Forbidden",
+    "internalErrorCode" : "interclient_token_session_user_mismatch",
+    "errorCode" : "access_denied",
+    "errorDescription" : "The browser is already signed in as a different user. Sign out, then start again from the app."
   }, {
     "title" : "Online access authentication required",
     "statusCode" : 403,

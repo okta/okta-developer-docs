@@ -11,6 +11,30 @@ title: Okta Classic Engine API release notes 2026
 
 ## December
 
+### Version 2026.51.0
+<!-- Published on: 2026-12-16T12:00:00Z -->
+
+| Change | Expected in Preview Orgs |
+| ------ | ------------------------ |
+| [Provisioning Tasks API is now GA in Preview](#provisioning-tasks-api-is-now-ga-in-preview) | December 16, 2026 |
+| [Rate limit notifications available for standard admin roles](#rate-limit-notifications-available-for-standard-admin-roles) | December 16, 2026 |
+
+#### Provisioning Tasks API is now GA in Preview
+
+A new [Provisioning Tasks API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/ProvisioningTask/) has been added to list, retrieve, and run actions on app assignment, deprovision, and sync password tasks. It supports SCIM filters and cursor pagination, and it runs bulk actions as asynchronous requests that you can check by execution ID. Requests require the `okta.provisioningTasks.read` or `okta.provisioningTasks.manage` scope.
+<!-- OKTA-1337749 PROVISIONING_TASKS_PUBLIC_API -->
+
+#### Rate limit notifications available for standard admin roles
+
+Rate limit warning and violation email notifications are now available to more standard admin roles. Previously, only super admins received these emails.
+
+A super admin can now turn on **Rate limit warning and violation** notifications for the app, org, read-only, mobile, API access management, and report admin roles. Admins with these roles can also opt in or out for themselves. The notifications are off by default for these roles, so no admin receives rate limit emails until a super admin enables the role or the admin opts in.
+
+You can manage these subscriptions with the [Subscriptions API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtyperole).
+
+See [Who receives email alerts](/docs/reference/rl2-monitor/#who-receives-email-alerts).
+<!-- OKTA-1299781 OKTA-1349139 -->
+
 ### Version 2026.50.1
 <!-- Published on: 2026-12-09T12:00:00Z -->
 

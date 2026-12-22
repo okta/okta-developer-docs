@@ -19,6 +19,25 @@ Okta’s alerting and notification features help you detect, investigate, and re
 | Burst      | Short-lived increase in the rate limit threshold for supported endpoints. | The default rate limit for a bucket is exceeded (authentication and authorization endpoints only). | Once per day per bucket     | Admin Console dashboard, rate limit dashboard, System Log, Email  |
 | Violation  | The default rate limit exceeded and requests were denied with 429 response code. | The default rate limit for a bucket is exceeded.                         | Once per hour per bucket    | Admin Console dashboard, rate limit dashboard, System Log, Email  |
 
+### Who receives email alerts
+
+By default, Okta sends rate limit warning, burst, and violation emails to super admins. A super admin can also turn on these emails for the following standard admin roles:
+
+* App Admin (`APP_ADMIN`)
+* Mobile Admin (`MOBILE_ADMIN`)
+* Org Admin (`ORG_ADMIN`)
+* Read-only Admin (`READ_ONLY_ADMIN`)
+* API Access Management Admin (`API_ACCESS_MANAGEMENT_ADMIN`)
+* Report Admin (`REPORT_ADMIN`)
+
+Okta doesn't send these emails to standard admin roles by default. After a super admin turns on **Rate limit warning and violation** for a role, admins who have that role start receiving the emails. Each admin can opt out in their own notification preferences.
+
+For the steps to turn on these emails in the Admin Console, see [Configure email notifications for an admin role](https://help.okta.com/okta_help.htm?type=oie&id=administrator-email-settings).
+
+To manage these settings programmatically, use the [Subscriptions API](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription) operations to [subscribe a role](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtyperole) or [subscribe a user](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/subscription/other/subscribebynotificationtypeuser) to the `RATELIMIT_NOTIFICATION` notification type.
+
+Only super admins and org admins can turn off rate limit notifications for the entire org.
+
 ## Rate limit dashboard
 
 The rate limit dashboard helps you monitor, troubleshoot, and optimize API traffic across your Okta org. It’s built to give real-time insight into rate limit usage so you can prevent disruptions and resolve incidents quickly.

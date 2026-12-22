@@ -660,6 +660,10 @@ export const guides = [
                 guideName: "ai-agent-secure-servicenow-ai-agent-studio",
               },
               {
+                title: "Secure a Snowflake Cortex AI agent",
+                guideName: "ai-agent-secure-snowflake-cortex",
+              },
+              {
                 title: "Secure a Tines AI agent",
                 guideName: "ai-agent-secure-tines",
               },
