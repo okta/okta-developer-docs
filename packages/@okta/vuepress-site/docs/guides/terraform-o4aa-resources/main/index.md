@@ -22,7 +22,7 @@ Learn how to create, import, retrieve, and modify Okta for AI Agents resources u
 - An Okta org that's subscribed to Okta for AI Agents.
 - A Terraform configuration that can access your Okta org. See [Okta provider configuration](#okta-provider-configuration).
 - Terraform 1.8.5 or later.
-- Okta Terraform provider 9.1.0 or later.
+- Okta Terraform provider 8.2.0 or later.
 
 ### Overview
 
